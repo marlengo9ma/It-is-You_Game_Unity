@@ -38,6 +38,7 @@ namespace ItIsYou.Core
         private const string KeyMuted = "settings.muted";
         private const string KeyTextSpeed = "settings.textSpeed";
         private const string KeyAutoAdvance = "settings.autoAdvance";
+        private const string KeyFastForward = "settings.interrogationFastForward";
         private const string KeyGuideMode = "settings.guideMode";
 
         /// <summary>16:9 후보. 실제 모니터보다 큰 것은 목록에서 빠진다.</summary>
@@ -75,6 +76,21 @@ namespace ItIsYou.Core
         /// <summary>AUTO 모드에서 한 줄이 다 나온 뒤 다음 줄까지 기다리는 시간(초). 0.5~5.</summary>
         public static float AutoAdvanceSeconds { get; set; } = 2f;
 
+        public const float FastForwardMin = 1.5f;
+        public const float FastForwardMax = 4f;
+        public const float FastForwardDefault = 2f;
+        private static float _fastForward = FastForwardDefault;
+
+        /// <summary>
+        /// 심문 중 좌클릭을 꾹 누르고 있을 때의 빨리 감기 배속 (2026-11-27). 1.5 ~ 4배, 0.5 단위.
+        /// 글자 출력 · 문장부호 쉼 · 줄 사이 대기와 캐릭터 애니메이션이 모두 이 배속을 따른다.
+        /// </summary>
+        public static float InterrogationFastForward
+        {
+            get => _fastForward;
+            set => _fastForward = Mathf.Clamp(Mathf.Round(value * 2f) / 2f, FastForwardMin, FastForwardMax);
+        }
+
         /// <summary>가이드 모드 (기획 중). 지금은 값만 저장해 둔다.</summary>
         public static bool GuideMode { get; set; }
 
@@ -109,6 +125,7 @@ namespace ItIsYou.Core
             Muted = PlayerPrefs.GetInt(KeyMuted, 0) == 1;
             TextSpeed = PlayerPrefs.GetFloat(KeyTextSpeed, 1f);
             AutoAdvanceSeconds = PlayerPrefs.GetFloat(KeyAutoAdvance, 2f);
+            InterrogationFastForward = PlayerPrefs.GetFloat(KeyFastForward, FastForwardDefault);
             GuideMode = PlayerPrefs.GetInt(KeyGuideMode, 0) == 1;
             Loaded = true;
         }
@@ -126,6 +143,7 @@ namespace ItIsYou.Core
             PlayerPrefs.SetInt(KeyMuted, Muted ? 1 : 0);
             PlayerPrefs.SetFloat(KeyTextSpeed, TextSpeed);
             PlayerPrefs.SetFloat(KeyAutoAdvance, AutoAdvanceSeconds);
+            PlayerPrefs.SetFloat(KeyFastForward, InterrogationFastForward);
             PlayerPrefs.SetInt(KeyGuideMode, GuideMode ? 1 : 0);
             PlayerPrefs.SetInt(KeyDisplayVersion, DisplayDefaultsVersion);
             PlayerPrefs.Save();
@@ -145,6 +163,7 @@ namespace ItIsYou.Core
             Muted = false;
             TextSpeed = 1f;
             AutoAdvanceSeconds = 2f;
+            InterrogationFastForward = FastForwardDefault;
             GuideMode = false;
         }
 

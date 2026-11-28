@@ -73,6 +73,9 @@ namespace ItIsYou.UI
         [SerializeField] private TMP_Text textSpeedValue;
         [SerializeField] private Slider autoAdvanceSlider;
         [SerializeField] private TMP_Text autoAdvanceValue;
+        [Tooltip("심문 빨리 감기 배속 — 슬라이더 값 3~8 이 1.5~4배(0.5 단위).")]
+        [SerializeField] private Slider fastForwardSlider;
+        [SerializeField] private TMP_Text fastForwardValue;
         [SerializeField] private OptionCycler guideMode;
 
         [Header("탭 강조색")]
@@ -143,6 +146,7 @@ namespace ItIsYou.UI
 
             Hook(textSpeedSlider, v => { GameSettings.TextSpeed = v; if (textSpeedValue != null) textSpeedValue.text = $"{v:0.0}×"; });
             Hook(autoAdvanceSlider, v => { GameSettings.AutoAdvanceSeconds = v; if (autoAdvanceValue != null) autoAdvanceValue.text = $"{v:0.0}초"; });
+            Hook(fastForwardSlider, v => { GameSettings.InterrogationFastForward = v * 0.5f; if (fastForwardValue != null) fastForwardValue.text = $"{GameSettings.InterrogationFastForward:0.0}×"; });
             if (guideMode != null) guideMode.Changed += i => { if (_suppress) return; GameSettings.GuideMode = i == 1; };
         }
 
@@ -239,6 +243,8 @@ namespace ItIsYou.UI
             Set(textSpeedSlider, GameSettings.TextSpeed);
             Set(autoAdvanceSlider, GameSettings.AutoAdvanceSeconds);
             if (autoAdvanceValue != null) autoAdvanceValue.text = $"{GameSettings.AutoAdvanceSeconds:0.0}초";
+            Set(fastForwardSlider, GameSettings.InterrogationFastForward * 2f);
+            if (fastForwardValue != null) fastForwardValue.text = $"{GameSettings.InterrogationFastForward:0.0}×";
             if (textSpeedValue != null) textSpeedValue.text = $"{GameSettings.TextSpeed:0.0}×";
             if (guideMode != null) guideMode.SetOptions(OnOff, GameSettings.GuideMode ? 1 : 0);
 

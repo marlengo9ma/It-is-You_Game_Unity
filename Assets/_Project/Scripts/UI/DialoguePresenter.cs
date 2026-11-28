@@ -79,8 +79,11 @@ namespace ItIsYou.UI
         [Tooltip("좌클릭을 이만큼 유지하면 빨리 감기가 걸린다(초).")]
         [SerializeField] private float holdToFastForwardSeconds = 2f;
 
-        [Tooltip("빨리 감기 배속.")]
+        [Tooltip("빨리 감기 배속 — 지금은 설정 창(게임 › 심문 빨리 감기)의 값을 쓴다. 이 칸은 쓰이지 않는다.")]
         [SerializeField] private float fastForwardMultiplier = 2f;
+
+        /// <summary>심문 빨리 감기 배속. 설정 창에서 1.5 ~ 4배, 0.5 단위 (2026-11-27).</summary>
+        private static float FastForwardRate => Mathf.Max(1f, GameSettings.InterrogationFastForward);
 
         [Tooltip("심문처럼 넘길 수 없는 구간에서, 대사가 전부 출력된 뒤 다음 줄로 넘어가기까지 두는 시간(초).")]
         [SerializeField] private float interrogationHoldSeconds = 2f;
@@ -303,7 +306,7 @@ namespace ItIsYou.UI
             {
                 // 평범한 대화만 설정의 글자 속도를 따른다. 심문의 말하는 속도는 연출이라 고정이다.
                 var basis = _slowSpeech ? speakingCharactersPerSecond : charactersPerSecond * Mathf.Max(0.25f, GameSettings.TextSpeed);
-                return _fastForward ? basis * Mathf.Max(1f, fastForwardMultiplier) : basis;
+                return _fastForward ? basis * FastForwardRate : basis;
             }
         }
 
@@ -311,7 +314,7 @@ namespace ItIsYou.UI
         {
             if (_fastForward == on) return;
             _fastForward = on;
-            FastForwardChanged?.Invoke(on ? Mathf.Max(1f, fastForwardMultiplier) : 1f);
+            FastForwardChanged?.Invoke(on ? FastForwardRate : 1f);
         }
 
         /// <summary>
@@ -514,7 +517,7 @@ namespace ItIsYou.UI
                 while (t < hold)
                 {
                     if (PauseMenu.IsPaused) { yield return null; continue; }
-                    t += Time.unscaledDeltaTime * (_fastForward ? Mathf.Max(1f, fastForwardMultiplier) : 1f);
+                    t += Time.unscaledDeltaTime * (_fastForward ? FastForwardRate : 1f);
                     yield return null;
                 }
             }
@@ -613,7 +616,7 @@ namespace ItIsYou.UI
                 {
                     var pause = PauseFor(BreathAt(bodyLabel.textInfo.characterInfo, shown - 1, total));
                     if (pause > 0f)
-                        wait += _fastForward ? pause / Mathf.Max(1f, fastForwardMultiplier) : pause;
+                        wait += _fastForward ? pause / FastForwardRate : pause;
                 }
 
                 if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
