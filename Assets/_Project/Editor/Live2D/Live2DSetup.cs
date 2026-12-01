@@ -65,11 +65,14 @@ namespace ItIsYou.EditorTools
         public static bool HasCubism =>
             AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "Live2D.Cubism");
 
-        /// <summary>SDK 가 있으면 LIVE2D_CUBISM 을 켜고, 없으면 끈다. 바뀌면 다시 컴파일된다.</summary>
+        /// <summary>
+        /// SDK 가 있으면 LIVE2D_CUBISM 을 켜고, 없으면 끈다. 바뀌면 다시 컴파일된다.
+        /// 빌드 대상마다 따로 저장되는 값이라 PC · 웹(WebGL) 둘 다 맞춘다 — 웹에 빠지면 웹 빌드에서 Live2D 가 통째로 빠진다(2026-12-01).
+        /// </summary>
         public static void SyncDefine()
         {
             var want = HasCubism;
-            foreach (var target in new[] { NamedBuildTarget.Standalone })
+            foreach (var target in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.WebGL })
             {
                 PlayerSettings.GetScriptingDefineSymbols(target, out var defines);
                 var list = defines.ToList();

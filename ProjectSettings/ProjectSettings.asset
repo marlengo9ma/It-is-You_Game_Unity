@@ -844,6 +844,7 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
     Standalone: LIVE2D_CUBISM
+    WebGL: LIVE2D_CUBISM
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
