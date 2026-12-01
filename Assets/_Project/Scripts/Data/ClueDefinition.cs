@@ -40,6 +40,14 @@ namespace ItIsYou.Data
         [Tooltip("정황(증언·리액션)이 누구에게서 나온 것인가. 추론 서류철의 Leads 장이 이 사람의 인적 사항 아래로 묶는다. 물품이면 비워 둔다.")]
         [SerializeField] private string sourceSuspectId;
 
+        [Header("심증 — 부수 문단 (2026-11-30)")]
+        [Tooltip("같은 심증을 다시 수집할 때마다 하나씩 아래에 덧붙는 문단 (예: 1_1, 1_2). 수집 순서대로 덧붙는다. 비우면 한 번 수집으로 끝.")]
+        [TextArea(1, 4)]
+        [SerializeField] private System.Collections.Generic.List<string> details = new System.Collections.Generic.List<string>();
+
+        [Tooltip("끄면 추론(가설 조합)에 쓸 수 없는 일반 수집품/기록이다 — 노션의 파란색 표시.")]
+        [SerializeField] private bool usableInDeduction = true;
+
         [Header("규칙")]
         [Tooltip("켜면 이 단서 없이는 수집률과 무관하게 다음 페이즈로 넘어갈 수 없다.")]
         [SerializeField] private bool isKeyClue;
@@ -57,6 +65,9 @@ namespace ItIsYou.Data
         public bool IsKeyClue => isKeyClue;
         public bool CountsTowardCompletion => countsTowardCompletion;
         public string SourceSuspectId => sourceSuspectId;
+        public System.Collections.Generic.IReadOnlyList<string> Details => details;
+        public int DetailCount => details != null ? details.Count : 0;
+        public bool UsableInDeduction => usableInDeduction;
 
         /// <summary>툴팁에 강조 구간이 있는가 — 즉 '단서 오브젝트'로 승격할 수 있는 수집품인가.</summary>
         public bool HasUsableHighlight => !string.IsNullOrEmpty(tooltip) && tooltip.Contains("<hl>");

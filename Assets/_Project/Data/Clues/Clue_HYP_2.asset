@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e905b03c8b5cee4380ffdc07426baf9, type: 3}
+  m_Name: Clue_HYP_2
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.ClueDefinition
+  id: HYP_2
+  kind: 3
+  unreadName: "\uACE0\uC591\uC774\uC758 \uB09C\uB3D9"
+  readName: "\uACE0\uC591\uC774\uC758 \uB09C\uB3D9"
+  tooltip: "\uC5CE\uC9C8\uB7EC\uC9C4 \uCEE4\uD53C\uC794\uACFC \uB09C\uC7A5\uD310\uC774
+    \uB418\uC5B4\uC788\uB358 \uC11C\uB958\uB4E4\uACFC \uAC1D\uC2E4 \uC548. \uC800
+    \uACE0\uC591\uC774\uAC00 \uC6D0\uC778\uC778\uAC74 \uD655\uC2E4\uD558\uB2E4. \uBD84\uBA85
+    \uC5B4\uB514\uC120\uAC00 \uB4E4\uC5B4\uC640\uC11C \uB09C\uB3D9\uC744 \uBD80\uB9B0
+    \uAC83\uC774\uB2E4."
+  icon: {fileID: 0}
+  closeUpImage: {fileID: 0}
+  sourceSuspectId: 
+  details: []
+  usableInDeduction: 1
+  isKeyClue: 0
+  countsTowardCompletion: 0

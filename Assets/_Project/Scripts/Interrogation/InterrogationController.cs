@@ -60,6 +60,17 @@ namespace ItIsYou.Interrogation
         private bool _skipOpening;
         public bool IsRunning => _session != null && !_session.IsOver;
 
+        /// <summary>지금 심문 중인 용의자 id. 심문 밖이면 null. (2026-11-30 — 듣는 반응 · 주인공 손)</summary>
+        public string CurrentSuspectId => IsRunning ? _suspectId : null;
+
+        /// <summary>선택지를 고르기를 기다리는 중인가(대사 · 연출이 돌지 않는다). 주인공 손이 책상을 두드리는 때.</summary>
+        public bool AwaitingChoice => IsRunning && !_busy;
+
+        /// <summary>선택지를 골랐다 (성향). 듣는 반응 · 주인공 손이 받는다.</summary>
+        public event Action<ChoiceTone> ChoicePicked;
+
+        private string _suspectId;
+
         // ------------------------------------------------------------- 시작
 
         public void Begin(ChapterDefinition chapter, SuspectDefinition suspect,
@@ -69,6 +80,7 @@ namespace ItIsYou.Interrogation
             _inventory = inventory;
             _characterView = characterView;
             _skipOpening = skipOpening;
+            _suspectId = suspect != null ? suspect.Id : null;
 
             _session = new InterrogationSession(chapter, suspect, inventory, round, sharedTokens, untimed, activeHypothesisId);
             _session.Idle.Elapsed += OnIdleElapsed;
@@ -78,6 +90,12 @@ namespace ItIsYou.Interrogation
             RefreshHotspots();
 
             dialogue.SyncCollected(inventory.OwnedIds);
+            // 2026-11-30 — 심증의 수집 자리는 'LEAD_2@b' 처럼 자리마다 이름이 다르다. 이미 집은 자리 · 다 모은 심증은 밑줄이 없다.
+            dialogue.CanCollect = key =>
+            {
+                var c = database != null ? database.GetClue(key) : null;
+                return c == null || _inventory.CanCollect(c, key);
+            };
 
             // 심문은 듣는 구간이다. 말하는 속도로 나오고, 넘길 수 없다.
             dialogue?.SetPacing(slowSpeech: true, allowSkip: false);
@@ -261,6 +279,7 @@ namespace ItIsYou.Interrogation
         private void OnChoiceSelected(ChoiceDefinition choice)
         {
             if (_busy || !IsRunning) return;
+            ChoicePicked?.Invoke(choice.Tone);
             StartCoroutine(RunStep(_session.SelectChoice(choice), choice.Tone));
         }
 
@@ -287,7 +306,7 @@ namespace ItIsYou.Interrogation
                 return;
             }
 
-            if (_session.CollectTestimony(clue))
+            if (_session.CollectTestimony(clue, clueId))
                 dialogue.NotifyCollected(clueId);
         }
 
@@ -350,9 +369,9 @@ namespace ItIsYou.Interrogation
             if (clue == null) return;
 
             var entry = _session.Log.Append(line, _session.Suspect.Id, null);
-            if (_session.CollectReaction(entry, clue))
+            if (_session.CollectReaction(entry, clue, line.Reaction.ClueId))
             {
-                dialogue.NotifyCollected(clue.Id);
+                dialogue.NotifyCollected(line.Reaction.ClueId);
                 _characterView?.SetReactionCollectable(false);
             }
         }

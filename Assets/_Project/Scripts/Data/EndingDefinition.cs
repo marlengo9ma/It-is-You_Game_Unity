@@ -31,7 +31,11 @@ namespace ItIsYou.Data
         [InspectorName("화면 흔들림")] Shake = 1,
         [InspectorName("하얗게 번쩍임")] Flash = 2,
         [InspectorName("천천히 어두워짐")] Darken = 3,
-        [InspectorName("어두워진 것 걷기")] Brighten = 4
+        [InspectorName("어두워진 것 걷기")] Brighten = 4,
+        /// <summary>어두운 글리치 필터 — 이 단계부터 계속 지글거린다 (2026-11-30 노션 '&lt;컷씬 #1&gt;+어두운 글리치 필터').</summary>
+        [InspectorName("어두운 글리치")] Glitch = 5,
+        /// <summary>글리치가 서서히 심해지며 까만 화면으로 가득 찬다 — 이 단계의 대사가 흐르는 동안.</summary>
+        [InspectorName("글리치 → 까만 화면")] GlitchToBlack = 6
     }
 
     /// <summary>
@@ -99,6 +103,9 @@ namespace ItIsYou.Data
         [TextArea(1, 3)]
         [SerializeField] private string gameOverMessage;
 
+        [Tooltip("대본 판 — 데이터 빌더가 대본을 바꿨을 때만 이 엔딩을 다시 채우는 데 쓴다. 손대지 않아도 된다.")]
+        [HideInInspector] [SerializeField] private string scriptVersion;
+
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string Title => title;
         public string Code => code;
@@ -107,6 +114,7 @@ namespace ItIsYou.Data
         public IReadOnlyList<EndingStep> Steps => steps;
         public bool ShowTitleCard => showTitleCard;
         public string GameOverMessage => gameOverMessage;
+        public string ScriptVersion => scriptVersion;
 
 #if UNITY_EDITOR
         private void OnValidate()

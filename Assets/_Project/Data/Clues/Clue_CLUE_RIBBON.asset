@@ -33,5 +33,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: d86dc223b8a354c4eaf1ceac3959207e, type: 3}
   closeUpImage: {fileID: 21300000, guid: b659fcfa65c345a4fabe0b706b7e26c1, type: 3}
   sourceSuspectId: 
+  details: []
+  usableInDeduction: 1
   isKeyClue: 1
   countsTowardCompletion: 1

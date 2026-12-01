@@ -130,6 +130,12 @@ namespace ItIsYou.UI
         /// <summary>한 줄의 출력이 모두 끝났다.</summary>
         public event Action<DialogueLine> LineCompleted;
 
+        /// <summary>
+        /// 글자 하나가 화면에 찍혔다 (줄, 글자, 다음 글자까지의 시간(초)). 립싱크 · 듣는 반응이 이 신호를 쓴다 (2026-11-30).
+        /// 클릭으로 한 번에 다 보이게 하면 나머지 글자는 신호 없이 지나간다.
+        /// </summary>
+        public event Action<DialogueLine, char, float> CharacterRevealed;
+
         /// <summary>플레이어가 화면을 눌러 다음으로 넘겼다.</summary>
         public event Action Advanced;
 
@@ -278,6 +284,14 @@ namespace ItIsYou.UI
         /// <summary>리액션 수집 창이 지금 열려 있는가.</summary>
         public bool ReactionWindowOpen => !string.IsNullOrEmpty(_openReactionClueId);
 
+        /// <summary>
+        /// 대사 속 수집 자리(밑줄 · 리액션)를 지금 집을 수 있는가 — 심문이 정한다(2026-11-30).
+        /// false 면 밑줄을 긋지 않고 리액션 창도 열지 않는다(그 심증의 문단을 다 모았을 때).
+        /// </summary>
+        public Func<string, bool> CanCollect;
+
+        private bool Available(string key) => CanCollect == null || CanCollect(key);
+
         /// <summary>플레이어가 대사창을 치워 둔 상태인가.</summary>
         public bool IsHidden => _hidden;
 
@@ -370,7 +384,7 @@ namespace ItIsYou.UI
 
             // 이미 출력된 본문을 다시 그려 밑줄을 없앤다.
             if (_currentLine != null && _lineFullyShown && ActiveBody != null)
-                ActiveBody.text = DialogueMarkup.ToRichText(_currentLine.Text, _collectedIds);
+                ActiveBody.text = DialogueMarkup.ToRichText(_currentLine.Text, _collectedIds, true, Available);
         }
 
         // -------------------------------------------------------------- 재생
@@ -465,7 +479,8 @@ namespace ItIsYou.UI
             var displayText = DialogueMarkup.ToRichText(
                 corruption > 0f ? Corrupt(line.Text, corruption) : line.Text,
                 _collectedIds,
-                collectable);
+                collectable,
+                Available);
 
             var body = ActiveBody;
             if (body != null)
@@ -476,7 +491,7 @@ namespace ItIsYou.UI
 
             LineStarted?.Invoke(line);
 
-            var reactionRoutine = line.HasReaction && line.Reaction.IsCollectableAtRecallDepth(recallDepth)
+            var reactionRoutine = line.HasReaction && line.Reaction.IsCollectableAtRecallDepth(recallDepth) && Available(line.Reaction.ClueId)
                 ? StartCoroutine(ReactionRoutine(line.Reaction))
                 : null;
 
@@ -619,6 +634,7 @@ namespace ItIsYou.UI
                         wait += _fastForward ? pause / FastForwardRate : pause;
                 }
 
+                CharacterRevealed?.Invoke(_currentLine, bodyLabel.textInfo.characterInfo[shown - 1].character, wait);
                 if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
             }
 
@@ -666,7 +682,7 @@ namespace ItIsYou.UI
             var linkIndex = TMP_TextUtilities.FindIntersectingLink(label, eventData.position, ResolveCamera());
             if (linkIndex < 0) return false;
             var id = label.textInfo.linkInfo[linkIndex].GetLinkID();
-            if (string.IsNullOrEmpty(id) || _collectedIds.Contains(id)) return false;
+            if (string.IsNullOrEmpty(id) || _collectedIds.Contains(id) || !Available(id)) return false;
             TestimonyClicked?.Invoke(id);
             return true;
         }

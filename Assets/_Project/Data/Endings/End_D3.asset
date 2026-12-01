@@ -309,3 +309,4 @@ MonoBehaviour:
       endsInterrogation: 0
   showTitleCard: 1
   gameOverMessage: "\uC5C9\uB6B1\uD55C \uADFC\uAC70\uB85C \uC2E0\uB8B0\uB97C \uC783\uC5C8\uC2B5\uB2C8\uB2E4."
+  scriptVersion: 

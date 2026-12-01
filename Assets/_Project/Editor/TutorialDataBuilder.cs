@@ -78,56 +78,65 @@ namespace ItIsYou.EditorTools
             FillArt(typewriter, "icon", "UI/Key 1.png");   FillArt(typewriter, "closeUpImage", "UI/key.png");
             FillArt(roomInfo, "icon", "UI/Door 1.png");    FillArt(roomInfo, "closeUpImage", "UI/Door.png");
 
-            // 심문에서만 얻을 수 있는 단서 두 가지. 툴팁은 [임시] — 노션에 항목이 없다.
-            var sawIt = Clue("TES_SAW_IT", ClueKind.Testimony,
-                unread: "조수의 말",
-                read: "\"아까 봤던 것 같긴 한데요\"",
-                keyClue: false,
-                tooltip:
-                "만년필의 행방을 묻자 조수가 흘린 말.\n\n" +
-                "<hl>본 적이 있다는 것은 인정했으나, 어디서 봤는지는 끝내 답하지 않았다.</hl> " +
-                "모른다는 반응과는 분명히 다르다.");
+            // ---- 심증 (심문에서 얻는 정황 증거) — 노션 시스템 기획 2026-11-27 '심문 페이즈에서의 수집 가능한 정황증거(심증) 목록' ----
+            // 대사 속 초록색 #N 자리(밑줄 · 리액션)를 집을 때마다 수집 순서대로 부수 문단(N_1, N_2)이 아래에 덧붙는다.
+            ClueDefinition Lead(string id, ClueKind kind, string unread, string read, string source, string body, params string[] details)
+            {
+                var c = Clue(id, kind, unread: unread, read: read, keyClue: false, tooltip: body);
+                c.Set("sourceSuspectId", source).Set("details", new List<string>(details)).Set("usableInDeduction", true);
+                return c;
+            }
+            var lead1 = Lead("LEAD_1", ClueKind.Testimony, "조수의 말", "만년필의 행방", "SEPI",
+                "만년필의 행방에 대해서 무언가 알고 있는 듯하다. 본 적이 있다는 것에 대해서는 인정했으나, 자세한 행방에 대해서는 답을 피하고 있다.",
+                "‘모른다’라는 말은 거짓으로 보인다.",
+                "’만년필의 ‘현재‘ 위치는 모른다.’ 며 모호한 답을 했다.");
+            var lead2 = Lead("LEAD_2", ClueKind.Reaction, "고양이?", "고양이를 신경쓰는 듯한 언행", "SEPI",
+                "고양이에 대한 언급마다 당황한 듯한 표정과 어색한 언행이 두드러진다. 검은 고양이와 무언가 직접적으로 관련이 있어 보인다.",
+                "‘검은 고양이’에 대한 직접적인 언급을 했다.",
+                "‘검은 고양이’를 계속해서 힐끗 바라보는 행동을 보인다.");
+            var lead3 = Lead("LEAD_3", ClueKind.Testimony, "의심되는 정황", "만년필의 상태", "SEPI",
+                "아무래도 만년필의 행방과 상태에 대해서 예상되는 상황이 있었던 듯하다. 언행이 과장되고 부자연스러웠다.",
+                "리본에 대한 언급에 시선이 흔들리고 어색한 웃음을 감추지 못했다.",
+                "고양이와 놀았음과 동시에 부주의했음을 인정했다. ‘그 때’에 무언가 일어난 듯 보인다.");
+            var lead4 = Lead("LEAD_4", ClueKind.Reaction, "야옹", "불편한 듯한 자세", "CAT",
+                "무언가 불편해보인다. 당신이 대화를 시도하면 시선을 피하고 있다. 꼼지락 거리는 고양이 아래에는 미처 정리하지 못한 서류와 신문, 그리고 반짝이는 무언가가 언듯 보인다.",
+                "‘만년필’에 대한 언급에 반응이 있다.",
+                "놀래키거나 소리를 질러도 자리를 피하지 않는다.");
 
-            var catFlinch = Clue("REA_CAT_FLINCH", ClueKind.Reaction,
-                unread: "???",
-                read: "고양이 이야기에 굳는 표정",
-                keyClue: true,
-                tooltip:
-                "리본의 상태를 이야기하며 '고양이'라는 단어를 꺼냈을 때, " +
-                "<hl>조수의 표정이 부자연스럽게 굳고 시선이 흔들렸다.</hl>\n\n" +
-                "리본이 더러워진 것 자체는 숨길 일이 아니다. <hl>다른 이유가 있는 듯한 반응이다.</hl>");
+            // ---- 일반 수집품/기록 (노션 파란색 — 추론 사용불가) — 세피의 <시간 경과*2회차> 대사 속 두 구간 ----
+            // [시안] 노션에는 이름(밑줄 구간)만 있어, 툴팁은 그 대사를 그대로 옮겼다.
+            ClueDefinition Record(string id, string name)
+            {
+                var c = Clue(id, ClueKind.Object, unread: name, read: name, keyClue: false,
+                    tooltip: "세피 : “…아니면 새로 사시는 건 어때요? 아까 보니까 기차내 매점에서 다양한 잡화도 팔던 걸요?”");
+                c.Set("usableInDeduction", false).Set("countsTowardCompletion", false).Set("sourceSuspectId", "SEPI");
+                return c;
+            }
+            var recStore = Record("REC_STORE", "기차내 매점");
+            var recGoods = Record("REC_GOODS", "다양한 잡화");
 
-            // 정황은 누구에게서 나온 것인지 적어 둔다 — 추론 서류철의 Leads 장이 그 사람의 인적 사항 아래로 묶는다.
-            sawIt.Set("sourceSuspectId", "SEPI");
-            catFlinch.Set("sourceSuspectId", "SEPI");
+            // 예전 심증 두 개(조수의 말 · 굳는 표정)와 예전 가설 세 개는 새 목록으로 바뀌었다 — 지운다.
+            foreach (var old in new[] { "Clue_TES_SAW_IT", "Clue_REA_CAT_FLINCH", "Clue_DED_PEN_UNDER_CAT", "Clue_DED_SEPI_HIDES_CAT", "Clue_DED_SPILL_MOMENT" })
+                DeleteIfExists(ClueFolder + "/" + old + ".asset");
+            foreach (var old in new[] { "Hyp_PenUnderCat", "Hyp_SepiHidesCat", "Hyp_SpillMoment" })
+                DeleteIfExists(DeductionFolder + "/" + old + ".asset");
+            foreach (var old in new[] { "Acc_Pen_Sepi", "Acc_Pen_Cat", "Acc_Hides_Sepi", "Acc_Hides_Cat", "Acc_Spill_Sepi", "Acc_Spill_Cat" })
+                DeleteIfExists(AccusationFolder + "/" + old + ".asset");
+            foreach (var old in new[] { "Choice_CH_SEPI2_FRIENDLY", "Choice_CH_SEPI2_AGGRESSIVE", "Choice_CH_SEPI2_DEDUCED", "Choice_CH_SEPI2_CAT" })
+                DeleteIfExists(ChoiceFolder + "/" + old + ".asset");
 
-            // [임시] 단서 조합의 결과 — '추론' 카드. 노션에 항목이 없다. 개선안: 결과가 목록에 남고 2차 심문의 단서 제시가 여기에 열린다.
-            var penUnderCat = Clue("DED_PEN_UNDER_CAT", ClueKind.Deduced,
-                unread: "가설",
-                read: "만년필은 고양이 아래에",
-                keyClue: false,
-                tooltip:
-                "'언듯 보이는 무언가'와 '본 적은 있다'는 말을 이어 세운 가설.\n\n" +
-                "만년필은 사라진 것이 아니라, 처음부터 저 고양이가 깔고 앉아 있었다. " +
-                "커피가 쏟아진 것도, 리본에 고양이 털이 박힌 것도 그 무렵의 일이다.\n\n" +
-                "조수는 이 사실을 알고 있었던 듯한 얼굴을 했다. 다시 물어볼 차례다.");
+            // ---- 가설 (추론 결과) — 노션 '조합 가능 가설 목록'. 이름은 원문, 설명은 조합 성공 대사를 옮긴 [시안] ----
+            ClueDefinition Hyp(string id, string title, string body)
+                => Clue(id, ClueKind.Deduced, unread: title, read: title, keyClue: false, tooltip: body);   // 직접 세운 가설 — 처음부터 이름으로
+            var hyp1 = Hyp("HYP_1", "숨기고 있는 이야기",
+                "리본의 털과 오염, 계속 이야기를 피하는 듯한 언행. 어떤 상황이였던 저 리본을 가지고서 고양이랑 놀아준 것은 너무나 투명해 보인다.");
+            var hyp2 = Hyp("HYP_2", "고양이의 난동",
+                "엎질러진 커피잔과 난장판이 되어있던 서류들과 객실 안. 저 고양이가 원인인건 확실하다. 분명 어디선가 들어와서 난동을 부린 것이다.");
+            var hyp3 = Hyp("HYP_3", "엉망이 된 주변",
+                "그녀의 발언과 어색했던 반응, 엎질러진 커피잔과 난장판이 되어있었던 서류들과 객실 안의 상태. 만년필의 상태도 파손되었거나 원래의 상태가 아닐 확률이 높다.");
+            var hyp4 = Hyp("HYP_4", "보이는 진실",
+                "보이는 부분이 펜으로는 보이지 않지만… 아무리 봐도 고양이 아래에 깔린 게 의심스럽다. 어떻게든 숨기려고 하는 것 같아 보인다.");
 
-            var sepiHidesCat = Clue("DED_SEPI_HIDES_CAT", ClueKind.Deduced,
-                unread: "가설",
-                read: "세피는 고양이 일을 숨기고 있다",
-                keyClue: false,
-                tooltip:
-                "리본과 굳은 표정을 이어 세운 가설.\n\n" +
-                "리본에 고양이 털이 박힌 것은 숨길 일이 아니다. 그런데 '고양이'라는 말에 조수의 얼굴이 굳었다. " +
-                "더러워진 리본이 아니라, 고양이가 이 객실에 있다는 사실 자체를 숨기고 있는 듯하다.");
-
-            var spillMoment = Clue("DED_SPILL_MOMENT", ClueKind.Deduced,
-                unread: "가설",
-                read: "커피가 쏟아진 그때",
-                keyClue: false,
-                tooltip:
-                "커피잔과 '본 적은 있다'는 말을 이어 세운 가설.\n\n" +
-                "만년필이 테이블에서 사라진 것은 커피가 쏟아진 무렵이다. 그 소동 속에서 무언가가 자리를 옮겼다.");
 
             // ==================================================== 수집 오브젝트
             // 겉모습으로는 둘을 구분할 수 없어야 한다. 마우스 오버 반응도 동일하다.
@@ -174,8 +183,8 @@ namespace ItIsYou.EditorTools
                 passes: TutorialScript.ChoiceBRounds());
 
             // C — 단서 제시. 리본을 열람창에서 '단서 오브젝트'로 정리해 두어야 나타난다.
+            // 심증 #2 의 리액션 자리는 대본(TutorialScript)에 붙어 있다 (2026-11-30).
             var cRounds = TutorialScript.ChoiceCRounds();
-            Reacting(cRounds[0].Sequence.Lines[6], clueId: "REA_CAT_FLINCH", openDelay: 0.35f, window: 2.6f);
 
             var choiceRibbon = Choice("CH_SEPI_RIBBON", ChoiceTone.Evidence,
                 label: TutorialScript.ChoiceCLabel,
@@ -194,53 +203,68 @@ namespace ItIsYou.EditorTools
                 requiredClueIds: Ed.L("CLUE_COFFEE"),
                 requiredPromotedClueIds: Ed.L("CLUE_COFFEE"));
 
-            // ---- [임시] 2차 심문 선택지. 노션에 2차 스크립트가 없어 짧게 지어 넣었다. 토큰은 1차의 절반. ----
-            var choice2Friendly = Choice("CH_SEPI2_FRIENDLY", ChoiceTone.Friendly,
-                label: TutorialScript.Choice2ALabel,
-                passes: TutorialScript.Single(TutorialScript.Choice2APass()));
-            var choice2Aggressive = Choice("CH_SEPI2_AGGRESSIVE", ChoiceTone.Aggressive,
-                label: TutorialScript.Choice2BLabel,
-                passes: TutorialScript.Single(TutorialScript.Choice2BPass()));
-            // 추론 카드가 있어야 열린다. 없으면 ??? 로 잠긴 채 보인다 — 조합의 결과가 여기서 보인다.
-            var choice2Deduced = Choice("CH_SEPI2_DEDUCED", ChoiceTone.Evidence,
-                label: TutorialScript.Choice2CLabel,
-                passes: TutorialScript.Single(TutorialScript.Choice2CPass()),
-                requiredClueIds: Ed.L("DED_PEN_UNDER_CAT"));
-            choice2Deduced.Set("showLockedPlaceholder", true).Set("lockedLabel", "???");
-            // 가설 2 로 열리는 단서 제시 — 심문은 이어진다.
-            var choice2Cat = Choice("CH_SEPI2_CAT", ChoiceTone.Evidence,
-                label: TutorialScript.Choice2DLabel,
-                passes: TutorialScript.Single(TutorialScript.Choice2DPass()),
-                requiredClueIds: Ed.L("DED_SEPI_HIDES_CAT"));
-            choice2Cat.Set("showLockedPlaceholder", true).Set("lockedLabel", "???");
+            // ---- 2차 심문 (노션 2026-11-30) — 기본 선택지 + 가설마다 선택지. 두 번 묻는다. 한 번 고른 것은 사라진다. ----
+            ChoiceDefinition Second(string id, ChoiceTone tone, string label, DialogueSequence seq, string requiredHyp = null)
+            {
+                var c = Choice(id, tone, label: label, passes: TutorialScript.Single(seq),
+                    requiredClueIds: requiredHyp != null ? Ed.L(requiredHyp) : null);
+                c.Set("consumeOnUse", true);
+                return c;
+            }
+            var choice2Base = Second("CH_SEPI2_BASE", ChoiceTone.Friendly, TutorialScript.Choice2BaseLabel, TutorialScript.Choice2BasePass());
+            var choice2H1 = Second("CH_SEPI2_H1", ChoiceTone.Evidence, TutorialScript.Choice2H1Label, TutorialScript.Choice2H1Pass(), "HYP_1");
+            var choice2H2 = Second("CH_SEPI2_H2", ChoiceTone.Evidence, TutorialScript.Choice2H2Label, TutorialScript.Choice2H2Pass(), "HYP_2");
+            var choice2H3 = Second("CH_SEPI2_H3", ChoiceTone.Evidence, TutorialScript.Choice2H3Label, TutorialScript.Choice2H3Pass(), "HYP_3");
+            var choice2H4 = Second("CH_SEPI2_H4", ChoiceTone.Evidence, TutorialScript.Choice2H4Label, TutorialScript.Choice2H4Pass(), "HYP_4");
 
-            // ========================================================== 단서 조합 (가설)
-            // [임시] 조합식 3개. 물품 + 정황 → 추론. 튜토리얼은 가설 2개까지 저장 — 셋째를 세우면 하나를 지운다.
-            var hypPen = Ed.CreateOrLoad<HypothesisRecipe>(DeductionFolder, "Hyp_PenUnderCat");
-            hypPen.Set("id", "HYP_PEN_UNDER_CAT")
-                  .Set("title", "만년필은 고양이 아래에")
-                  .Set("objectClueId", "CLUE_GLIMPSE")
-                  .Set("leadClueId", "TES_SAW_IT")
-                  .Set("result", penUnderCat)
-                  .Set("onSuccess", TutorialScript.HypPenUnderCat());
-
-            var hypHides = Ed.CreateOrLoad<HypothesisRecipe>(DeductionFolder, "Hyp_SepiHidesCat");
-            hypHides.Set("id", "HYP_SEPI_HIDES_CAT")
-                    .Set("title", "세피는 고양이 일을 숨기고 있다")
-                    .Set("objectClueId", "CLUE_RIBBON")
-                    .Set("leadClueId", "REA_CAT_FLINCH")
-                    .Set("result", sepiHidesCat)
-                    .Set("onSuccess", TutorialScript.HypSepiHidesCat());
-
-            var hypSpill = Ed.CreateOrLoad<HypothesisRecipe>(DeductionFolder, "Hyp_SpillMoment");
-            hypSpill.Set("id", "HYP_SPILL_MOMENT")
-                    .Set("title", "커피가 쏟아진 그때")
-                    .Set("objectClueId", "CLUE_COFFEE")
-                    .Set("leadClueId", "TES_SAW_IT")
-                    .Set("result", spillMoment)
-                    .Set("onSuccess", TutorialScript.HypSpillMoment());
+            // ========================================================== 추론 조합표 (노션 '조합에 따른 추론 결과 목록')
+            // 물품 3 × 심증 4 = 12 칸. 가설이 생기는 칸 5, 실패 대사가 정해진 칸 7. 같은 가설로 이어지는 칸이 둘 있다(리본·커피 + #2 → 가설#1).
+            var recipes = new List<HypothesisRecipe>();
+            void Recipe(string file, string objectId, string leadId, ClueDefinition result, DialogueSequence lines)
+            {
+                var r = Ed.CreateOrLoad<HypothesisRecipe>(DeductionFolder, file);
+                r.Set("id", file.ToUpperInvariant())
+                 .Set("title", result != null ? result.ReadName : string.Empty)
+                 .Set("objectClueId", objectId)
+                 .Set("leadClueId", leadId)
+                 .Set("result", result)
+                 .Set("onSuccess", result != null ? lines : new DialogueSequence())
+                 .Set("onFail", result == null ? lines : new DialogueSequence());
+                recipes.Add(r);
+            }
+            Recipe("Hyp_Ribbon_L1", "CLUE_RIBBON", "LEAD_1", null, TutorialScript.RibbonLead1());
+            Recipe("Hyp_Ribbon_L2", "CLUE_RIBBON", "LEAD_2", hyp1, TutorialScript.RibbonLead2());
+            Recipe("Hyp_Ribbon_L3", "CLUE_RIBBON", "LEAD_3", null, TutorialScript.RibbonLead3());
+            Recipe("Hyp_Ribbon_L4", "CLUE_RIBBON", "LEAD_4", null, TutorialScript.RibbonLead4());
+            Recipe("Hyp_Coffee_L1", "CLUE_COFFEE", "LEAD_1", hyp2, TutorialScript.CoffeeLead1());
+            Recipe("Hyp_Coffee_L2", "CLUE_COFFEE", "LEAD_2", hyp1, TutorialScript.CoffeeLead2());
+            Recipe("Hyp_Coffee_L3", "CLUE_COFFEE", "LEAD_3", hyp3, TutorialScript.CoffeeLead3());
+            Recipe("Hyp_Coffee_L4", "CLUE_COFFEE", "LEAD_4", null, TutorialScript.CoffeeLead4());
+            Recipe("Hyp_Glimpse_L1", "CLUE_GLIMPSE", "LEAD_1", null, TutorialScript.GlimpseLead1());
+            Recipe("Hyp_Glimpse_L2", "CLUE_GLIMPSE", "LEAD_2", null, TutorialScript.GlimpseLead2());
+            Recipe("Hyp_Glimpse_L3", "CLUE_GLIMPSE", "LEAD_3", null, TutorialScript.GlimpseLead3());
+            Recipe("Hyp_Glimpse_L4", "CLUE_GLIMPSE", "LEAD_4", hyp4, TutorialScript.GlimpseLead4());
 
             DeleteIfExists(DeductionFolder + "/Deduction_TUT_Q1.asset");
+
+            // ============================================================ 엔딩 (2026-11-27 · 11-30)
+            // 노션 엔딩 분기: #1+세피 A-2 · #1+고양이 B-2 · #2+세피 A-2 · #2+고양이 B-1 · #3+세피 A-1 · #3+고양이 B-1 · #4+세피 A-3(C 자백) · #4+고양이 B-2.
+            // 대본을 바꾼 엔딩은 판(version)을 올려 다시 채운다 — 판이 같으면 인스펙터에서 고친 엔딩은 그대로 남는다.
+            var endA1 = Ending("End_A1", "부주의 판결", "ENDING  A-1", EndingKind.Normal, "SEPI", null, TutorialScript.EndingA1, "1201");
+            var endA2 = Ending("End_A2", "놀이의 대가", "ENDING  A-2", EndingKind.Normal, "SEPI", null, TutorialScript.EndingA2, "1201");
+            var endA3 = Ending("End_A3", "세피의 자백", "ENDING  C", EndingKind.Normal, "SEPI", null, TutorialScript.EndingA3, "1201");
+            var endB1 = Ending("End_B1", "침입자 퇴장", "ENDING  B-1", EndingKind.Normal, "CAT", null, TutorialScript.EndingB1, "1201");
+            var endB2 = Ending("End_B2", "시치미", "ENDING  B-2", EndingKind.Normal, "CAT", null, TutorialScript.EndingB2, "1130");
+            var endD1 = Ending("End_D1", "보조 인력 교체 요청", "GAME OVER  D-1", EndingKind.GameOver, null, TutorialScript.EndingD1Message, TutorialScript.EndingD1);
+            var endD2 = Ending("End_D2", "자존감 하락 — 추론", "GAME OVER  D-2", EndingKind.GameOver, null, TutorialScript.EndingD2Message, TutorialScript.EndingD2, "1130");
+            var endD3 = Ending("End_D3", "엉뚱한 근거", "GAME OVER  D-3", EndingKind.GameOver, null, TutorialScript.EndingD3Message, TutorialScript.EndingD3);
+            var endD4 = Ending("End_D4", "자존감 하락 — 심문", "GAME OVER  D-4", EndingKind.GameOver, null, TutorialScript.EndingD4Message, TutorialScript.EndingD4, "1130");
+            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro);
+            ch1Intro.Set("showTitleCard", false);
+            var endingsByName = new Dictionary<string, EndingDefinition>
+            {
+                { "End_A1", endA1 }, { "End_A2", endA2 }, { "End_A3", endA3 }, { "End_B1", endB1 }, { "End_B2", endB2 },
+            };
 
             // ========================================================== 지목 갈래
             // [임시] 가설 3 × 용의자 2 = 6쌍 + 기본 갈래. 갈래마다 추론 2개.
@@ -259,6 +283,8 @@ namespace ItIsYou.EditorTools
                                && oldOptions[idx].EndingCutscenes.Count > 0
                         ? new List<Sprite>(oldOptions[idx].EndingCutscenes) : null;
                     opt.Set("endingCutscenes", o.Returns ? new List<Sprite>() : kept ?? EndingCuts(suspectId));
+                    if (!string.IsNullOrEmpty(o.Ending) && endingsByName.TryGetValue(o.Ending, out var endingDef)) opt.Set("ending", endingDef);
+                    else opt.Set("ending", (EndingDefinition)null);
                     opt.Set("label", o.Label)
                        .Set("speech", o.Speech ?? new DialogueSequence())
                        .Set("plea", o.Plea ?? new DialogueSequence())
@@ -275,13 +301,16 @@ namespace ItIsYou.EditorTools
                 return b;
             }
 
-            var accPenSepi = Branch("Acc_Pen_Sepi", "DED_PEN_UNDER_CAT", "SEPI", TutorialScript.AccPenSepi());
-            var accPenCat = Branch("Acc_Pen_Cat", "DED_PEN_UNDER_CAT", "CAT", TutorialScript.AccPenCat());
-            var accHidesSepi = Branch("Acc_Hides_Sepi", "DED_SEPI_HIDES_CAT", "SEPI", TutorialScript.AccHidesSepi());
-            var accHidesCat = Branch("Acc_Hides_Cat", "DED_SEPI_HIDES_CAT", "CAT", TutorialScript.AccHidesCat());
-            var accSpillSepi = Branch("Acc_Spill_Sepi", "DED_SPILL_MOMENT", "SEPI", TutorialScript.AccSpillSepi());
-            var accSpillCat = Branch("Acc_Spill_Cat", "DED_SPILL_MOMENT", "CAT", TutorialScript.AccSpillCat());
+            var accH1Sepi = Branch("Acc_H1_Sepi", "HYP_1", "SEPI", TutorialScript.AccH1Sepi());
+            var accH1Cat = Branch("Acc_H1_Cat", "HYP_1", "CAT", TutorialScript.AccH1Cat());
+            var accH2Sepi = Branch("Acc_H2_Sepi", "HYP_2", "SEPI", TutorialScript.AccH2Sepi());
+            var accH2Cat = Branch("Acc_H2_Cat", "HYP_2", "CAT", TutorialScript.AccH2Cat());
+            var accH3Sepi = Branch("Acc_H3_Sepi", "HYP_3", "SEPI", TutorialScript.AccH3Sepi());
+            var accH3Cat = Branch("Acc_H3_Cat", "HYP_3", "CAT", TutorialScript.AccH3Cat());
+            var accH4Sepi = Branch("Acc_H4_Sepi", "HYP_4", "SEPI", TutorialScript.AccH4Sepi());
+            var accH4Cat = Branch("Acc_H4_Cat", "HYP_4", "CAT", TutorialScript.AccH4Cat());
             var accDefault = Branch("Acc_Default", null, null, TutorialScript.AccDefault());
+            var branches = Ed.L(accH1Sepi, accH1Cat, accH2Sepi, accH2Cat, accH3Sepi, accH3Cat, accH4Sepi, accH4Cat);
 
             // ========================================================== 용의자
 
@@ -294,10 +323,11 @@ namespace ItIsYou.EditorTools
                     "그 중 순간 기억 능력에는 공인 도장이 찍혀 있다.\n시간 약속에 대한 개념이 부족함.")
                 .Set("timeTokens", 6)
                 .Set("choices", Ed.L(choiceFriendly, choiceAggressive, choiceRibbon))
-                // [임시] 2차 심문 — 선택지 3, 토큰 3 (1차의 절반), 첫 마디 별도
-                .Set("secondRoundChoices", Ed.L(choice2Friendly, choice2Aggressive, choice2Deduced, choice2Cat))
-                .Set("secondRoundTokens", 3)
+                // 2차 심문 (노션 2026-11-30) — 기본 + 가설마다 선택지, 두 번 묻는다, 공용 마무리(가설#4 는 자백으로 끝나 나오지 않는다)
+                .Set("secondRoundChoices", Ed.L(choice2Base, choice2H1, choice2H2, choice2H3, choice2H4))
+                .Set("secondRoundTokens", 2)
                 .Set("onEnterSecondInterrogation", TutorialScript.SepiSecondOpening())
+                .Set("onEndSecondInterrogation", TutorialScript.SepiSecondEnding())
                 // ---- 아래 반응 대사는 [임시]. 노션에 "용의자의 의문 및 당황에 대한 반응" 같은 지시만 있고 문장은 없다. ----
                 // 2026-10-11: 강압 3회째의 [임시] 경고 줄은 뺐다. 노션의 B선택지 3회 연속 대사가 그 자리를 채우고,
                 // 규칙상 경고는 '팝업'이다 — 대사 뒤에 한 줄을 더 얹으면 같은 말을 두 번 하게 된다.
@@ -379,7 +409,9 @@ namespace ItIsYou.EditorTools
                    .Set("flashbacks", Flashbacks(chapter,
                         ("회상씬 E#1", TutorialScript.FlashbackE1(), "Cutscenes/회상E1.png"),
                         ("회상씬 E#2", TutorialScript.FlashbackE2(), "Cutscenes/회상E2.png"),
-                        ("회상씬 E#3", TutorialScript.FlashbackE3(), "Cutscenes/회상E3.png")))
+                        ("회상씬 E#3", TutorialScript.FlashbackE3(), "Cutscenes/회상E3_1.png")))
+                   // 회상 E#3 — 용의자의 "으앗! 자,잠깐! 여기는 위험ㅎ…!" 에서 작은 컷(회상E3_2)이 위에서 떨어진다 (2026-11-30 제작자).
+                   .Set("flashbacks", WithInset(chapter.Flashbacks, 2, "Cutscenes/회상E3_2.png", 2))
                    .Set("afterFlashbackTalk", KeepStand(TutorialScript.AfterFlashbackTalk(), chapter.AfterFlashbackTalk, DialogueStand.None))
                    .Set("collectionGuide", TutorialScript.CollectionGuide())
                    .Set("intro", KeepStand(WithIllustration(TutorialScript.Incident(), chapter.Intro, 0, "Cutscenes/Scene#2.png"), chapter.Intro, DialogueStand.None))
@@ -389,6 +421,7 @@ namespace ItIsYou.EditorTools
                    .Set("gateWarn", TutorialScript.GateWarn())
                    .Set("gateBlocked", TutorialScript.GateBlocked())
                    .Set("beforeSuspectSelect", TutorialScript.BeforeSuspectSelect())
+                   .Set("beforeSuspectSelectRetry", TutorialScript.BeforeSuspectSelectRetry())
                    .Set("suspectSelectTalk", TutorialScript.SuspectSelectTalk())
                    .Set("suspectSelectPrompt", "누구부터 이야기를 들어볼까.")
                    .Set("firstRoundSuspects", Ed.L(sepi, cat))
@@ -398,7 +431,7 @@ namespace ItIsYou.EditorTools
                    .Set("tutorialPopups", TutorialScript.TutorialPopups())
                    .Set("accusationTargets", Ed.L(sepi, cat))
                    // [임시] 단서 조합 — 잉크 4, 가설 최대 2, 조합식 3, 진입/실패/마무리/자기 비하 대사
-                   .Set("hypotheses", Ed.L(hypPen, hypHides, hypSpill))
+                   .Set("hypotheses", recipes)
                    .Set("deductionInk", 4)
                    .Set("maxHypotheses", 2)
                    .Set("deductionFailures", TutorialScript.DeductionFailures())
@@ -407,6 +440,7 @@ namespace ItIsYou.EditorTools
                 .Set("noSuspectsLeft", TutorialScript.NoSuspectsLeft())
                    .Set("deductionInkOut", TutorialScript.DeductionInkOut())
                    .Set("deductionIntro", TutorialScript.DeductionIntro())
+                   .Set("deductionIntroRetry", TutorialScript.DeductionIntroRetry())
                    .Set("deductionAfterTutorial", TutorialScript.DeductionAfterTutorial())
                    .Set("deductionOutro", TutorialScript.DeductionOutro())
                    // 자기 비하의 [임시] 독백은 게임오버 엔딩 D-2([시안])가 대신한다 (2026-11-27). 다시 쓰려면 아래 줄의 빈 묶음을 TutorialScript.SelfLoathingEnding() 으로.
@@ -414,35 +448,30 @@ namespace ItIsYou.EditorTools
                    // [임시] 2차 심문 — 공용 타임 토큰 6, 지목 전 대사
                    .Set("secondRoundSelectPrompt", "가설을 들고, 누구에게 다시 물어볼까.")
                    .Set("hypothesisPickPrompt", "어떤 가설로 물어볼까.")
+                   .Set("secondRoundPicksHypothesis", false)
+                   .Set("confessionLocksAccusation", true)
+                   .Set("accusationLockedReason", "…이미 답은 나왔다.")
                    .Set("beforeAccusation", TutorialScript.BeforeAccusation())
                    // [임시] 지목 — 가설 → 용의자 → 추론 두 갈래 → 호소 → 단서로 반박(맞을 때까지) → 결과
                    .Set("accusationHypothesisPrompt", "어떤 가설로 답을 낼까.")
                    .Set("accusationPrompt", "누가 가져갔다고 보십니까?")
                    .Set("accusationReasoningPrompt", "그렇다면, 어떻게 된 일인가.")
                    .Set("refutePrompt", "우측에서 반박할 단서를 고른다.")
-                   .Set("accusationBranches", Ed.L(accPenSepi, accPenCat, accHidesSepi, accHidesCat, accSpillSepi, accSpillCat))
+                   .Set("accusationBranches", branches)
                    .Set("defaultAccusationBranch", accDefault);
             // 엔딩 컷씬(#End) — 엔딩 분기 컷씬들 뒤의 마지막 한 장 (2026-10-19 제작자: Scene #6).
             FillArt(chapter, "endingCutscene", "Cutscenes/Scene #6.png");
 
-            // ============================================================ 엔딩 (2026-11-27)
-            // 지목 결과 엔딩 A(세피) · B(고양이), 게임오버 D-1 ~ D-3, 1챕터 인트로. 에셋이 비어 있을 때만 [시안] 대본으로 채운다 —
-            // 인스펙터에서 고친 엔딩은 메뉴 1 · 5 를 다시 돌려도 그대로 남는다. 처음 시안으로 되돌리려면 End_ 에셋을 지우고 메뉴 1.
-            var endA = Ending("End_A1", "부주의 판결", "ENDING  A-1", EndingKind.Normal, "SEPI", null, TutorialScript.EndingA1);
-            var endB = Ending("End_B1", "침입자 퇴장", "ENDING  B-1", EndingKind.Normal, "CAT", null, TutorialScript.EndingB1);
-            var endD1 = Ending("End_D1", "보조 인력 교체 요청", "GAME OVER  D-1", EndingKind.GameOver, null, TutorialScript.EndingD1Message, TutorialScript.EndingD1);
-            var endD2 = Ending("End_D2", "잉크가 마른 밤", "GAME OVER  D-2", EndingKind.GameOver, null, TutorialScript.EndingD2Message, TutorialScript.EndingD2);
-            var endD3 = Ending("End_D3", "엉뚱한 근거", "GAME OVER  D-3", EndingKind.GameOver, null, TutorialScript.EndingD3Message, TutorialScript.EndingD3);
-            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro);
-            ch1Intro.Set("showTitleCard", false);
+            // 엔딩 목록 · 게임오버 엔딩 연결 (엔딩 에셋은 위 '엔딩' 에서 만들었다)
             {
                 var so = new SerializedObject(chapter);
                 var list = so.FindProperty("endings");
-                if (list != null && list.arraySize == 0)
+                if (list != null)
                 {
-                    list.arraySize = 2;
-                    list.GetArrayElementAtIndex(0).objectReferenceValue = endA;
-                    list.GetArrayElementAtIndex(1).objectReferenceValue = endB;
+                    // 갈래에 엔딩이 붙어 있어 이 목록은 '갈래에 엔딩이 없을 때 지목한 사람으로 찾는' 예비다.
+                    var want = new Object[] { endA1, endA2, endA3, endB1, endB2 };
+                    list.arraySize = want.Length;
+                    for (int i = 0; i < want.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = want[i];
                 }
                 void FillRef(string field, Object value)
                 {
@@ -452,32 +481,34 @@ namespace ItIsYou.EditorTools
                 FillRef("trustLostEnding", endD1);
                 FillRef("selfLoathingGameOver", endD2);
                 FillRef("wrongEvidenceEnding", endD3);
+                FillRef("noLeadsGameOver", endD4);
                 FillRef("chapterOneIntro", ch1Intro);
                 FillRef("demoEndImage", Art("Cutscenes/Scene_End.png"));   // [임시]
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
-            Ed.Save(endA, endB, endD1, endD2, endD3, ch1Intro, chapter);
+            Ed.Save(endA1, endA2, endA3, endB1, endB2, endD1, endD2, endD3, endD4, ch1Intro, chapter);
 
             // ============================================================ 색인
 
             var db = Ed.CreateOrLoad<GameDatabase>(Root, "GameDatabase");
             db.EditorSetAll(
                 Ed.L(chapter),
-                Ed.L(ribbon, coffee, glimpse, newspaper, typewriter, roomInfo, sawIt, catFlinch, penUnderCat, sepiHidesCat, spillMoment),
-                Ed.L(choiceFriendly, choiceAggressive, choiceRibbon, catFriendly, catAggressive, catCoffee, choice2Friendly, choice2Aggressive, choice2Deduced, choice2Cat),
+                Ed.L(ribbon, coffee, glimpse, newspaper, typewriter, roomInfo, lead1, lead2, lead3, lead4, recStore, recGoods, hyp1, hyp2, hyp3, hyp4),
+                Ed.L(choiceFriendly, choiceAggressive, choiceRibbon, catFriendly, catAggressive, catCoffee, choice2Base, choice2H1, choice2H2, choice2H3, choice2H4),
                 Ed.L(objRibbon, objCoffee, objGlimpse, objNewspaper, objTypewriter, objRoomInfo, intCat, intProfile, intSepi),
                 Ed.L(sepi, cat));
 
-            Ed.Save(ribbon, coffee, glimpse, newspaper, typewriter, roomInfo, sawIt, catFlinch, penUnderCat, sepiHidesCat, spillMoment,
+            Ed.Save(ribbon, coffee, glimpse, newspaper, typewriter, roomInfo, lead1, lead2, lead3, lead4, recStore, recGoods, hyp1, hyp2, hyp3, hyp4,
                     objRibbon, objCoffee, objGlimpse, objNewspaper, objTypewriter, objRoomInfo, intCat, intProfile, intSepi,
-                    choiceFriendly, choiceAggressive, choiceRibbon, catFriendly, catAggressive, catCoffee, choice2Friendly, choice2Aggressive, choice2Deduced, choice2Cat,
-                    hypPen, hypHides, hypSpill, accPenSepi, accPenCat, accHidesSepi, accHidesCat, accSpillSepi, accSpillCat, accDefault,
+                    choiceFriendly, choiceAggressive, choiceRibbon, catFriendly, catAggressive, catCoffee, choice2Base, choice2H1, choice2H2, choice2H3, choice2H4,
+                    accH1Sepi, accH1Cat, accH2Sepi, accH2Cat, accH3Sepi, accH3Cat, accH4Sepi, accH4Cat, accDefault,
                     sepi, cat, chapter, db);
+            Ed.Save(recipes.ToArray());
             BubbleKeeper.Restore(bubbles);
             AssetDatabase.Refresh();
 
             Debug.Log("[It is You] 튜토리얼 데이터 생성 완료 — " +
-                      "수집품 6(단서 3/일반 3) + 증언·리액션 2 + 가설 3, 선택지 3+4, 조합식 3, 지목 갈래 7, 용의자 2, 튜토리얼 팝업 6, 챕터 1");
+                      "수집품 6(단서 3/일반 3) + 심증 4 + 기록 2 + 가설 4, 선택지 3+3+5, 조합표 12, 지목 갈래 8, 엔딩 A3·B2·D4, 용의자 2, 챕터 1");
             return chapter;
         }
 
@@ -487,6 +518,18 @@ namespace ItIsYou.EditorTools
         /// 회상 장면 목록. 이미 끼워 둔 그림은 같은 자리(순서)에 남긴다 — 빌더는 글자만 다시 쓴다.
         /// 그림 칸이 비어 있으면 art(Art/ 아래 경로)의 기본 그림을 넣는다.
         /// </summary>
+        /// <summary>회상 한 컷에 작은 컷을 붙인다 — 이미 끼워 둔 작은 컷이 있으면 그대로 둔다.</summary>
+        private static List<FlashbackScene> WithInset(IReadOnlyList<FlashbackScene> scenes, int index, string art, int line)
+        {
+            var list = new List<FlashbackScene>(scenes);
+            if (index < list.Count && list[index] != null && list[index].Inset == null)
+            {
+                var sprite = Art(art);
+                if (sprite != null) list[index].Set("inset", sprite).Set("insetAtLine", line).Set("insetDropSeconds", 0.45f);
+            }
+            return list;
+        }
+
         private static List<FlashbackScene> Flashbacks(ChapterDefinition chapter, params (string name, DialogueSequence seq, string art)[] scenes)
         {
             var old = chapter.Flashbacks;
@@ -495,8 +538,15 @@ namespace ItIsYou.EditorTools
             {
                 var fb = new FlashbackScene();
                 fb.Set("name", scenes[i].name).Set("sequence", scenes[i].seq);
-                if (old != null && i < old.Count && old[i] != null && old[i].Image != null) fb.Set("image", old[i].Image);
-                else if (!string.IsNullOrEmpty(scenes[i].art) && Art(scenes[i].art) != null) fb.Set("image", Art(scenes[i].art));
+                var fresh = !string.IsNullOrEmpty(scenes[i].art) ? Art(scenes[i].art) : null;
+                var kept = old != null && i < old.Count && old[i] != null ? old[i].Image : null;
+                // 새 그림이 예전 그림을 대신하는 이름(예: 회상E3 → 회상E3_1)이면 새 그림으로 바꾼다 (2026-11-30).
+                var superseded = kept != null && fresh != null && fresh.name.StartsWith(kept.name + "_");
+                if (kept != null && !superseded) fb.Set("image", kept);
+                else if (fresh != null) fb.Set("image", fresh);
+                // 작은 컷 — 인스펙터에서 바꿔 둔 값이 있으면 남긴다.
+                if (old != null && i < old.Count && old[i] != null && old[i].Inset != null)
+                    fb.Set("inset", old[i].Inset).Set("insetAtLine", old[i].InsetLineIndex + 1).Set("insetDropSeconds", old[i].InsetDropSeconds);
                 list.Add(fb);
             }
             return list;
@@ -566,10 +616,12 @@ namespace ItIsYou.EditorTools
         /// 엔딩 에셋. 단계가 하나도 없을 때만(새로 만들었을 때) 대본 시안으로 채운다 — 제작자가 인스펙터에서 고친 엔딩은 건드리지 않는다.
         /// </summary>
         private static EndingDefinition Ending(string fileName, string title, string code, EndingKind kind, string suspectId,
-            string gameOverMessage, System.Func<System.Func<string, Sprite>, List<EndingStep>> steps)
+            string gameOverMessage, System.Func<System.Func<string, Sprite>, List<EndingStep>> steps, string version = "")
         {
             var e = Ed.CreateOrLoad<EndingDefinition>(EndingFolder, fileName);
-            if (e.Steps != null && e.Steps.Count > 0) return e;
+            // 단계가 있고 대본 판이 같으면 그대로 둔다(인스펙터에서 고친 것). 대본이 바뀌어 판이 올라가면 한 번 다시 채운다.
+            if (e.Steps != null && e.Steps.Count > 0 && (e.ScriptVersion ?? string.Empty) == (version ?? string.Empty)) return e;
+            e.Set("scriptVersion", version ?? string.Empty);
             e.Set("id", fileName)
              .Set("title", title)
              .Set("code", code ?? string.Empty)

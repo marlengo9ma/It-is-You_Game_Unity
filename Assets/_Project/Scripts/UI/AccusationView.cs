@@ -76,8 +76,12 @@ namespace ItIsYou.UI
             if (clueTray != null) clueTray.ClueSelected -= OnRefuteClue;
         }
 
-        public void Begin(ChapterDefinition chapter, ClueInventory inventory)
+        private ICollection<string> _allowed;
+
+        /// <param name="allowedSuspectIds">지목할 수 있는 사람 — null 이면 모두 (2026-11-30: 2차 심문에서 자백을 들었으면 그 사람만).</param>
+        public void Begin(ChapterDefinition chapter, ClueInventory inventory, ICollection<string> allowedSuspectIds = null)
         {
+            _allowed = allowedSuspectIds;
             _chapter = chapter;
             _inventory = inventory;
             Accused = null;
@@ -95,7 +99,12 @@ namespace ItIsYou.UI
                 if (cards[i] == null) continue;
                 var has = targets != null && i < targets.Count && targets[i] != null;
                 cards[i].gameObject.SetActive(has);
-                if (has) cards[i].Bind(targets[i], selectableOverride: true);   // 지목에서는 고양이도 고를 수 있다
+                // 지목에서는 고양이도 고를 수 있다 — 단, 자백을 들었으면 그 사람만.
+                if (has)
+                {
+                    var ok = _allowed == null || _allowed.Contains(targets[i].Id);
+                    cards[i].Bind(targets[i], selectableOverride: ok, lockedReasonOverride: ok ? null : _chapter.AccusationLockedReason);
+                }
                 cards[i].SetArmed(false);
             }
         }

@@ -27,11 +27,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b759028a5b302aa41a0eebc5ab6620ab, type: 2}
   - {fileID: 11400000, guid: 44ac597c82db03e418d181f55871762f, type: 2}
   secondRoundChoices:
-  - {fileID: 11400000, guid: 001942c2380f469418853cc26bc1bc28, type: 2}
-  - {fileID: 11400000, guid: 1b0b3f51c663028469fc714708048f67, type: 2}
-  - {fileID: 11400000, guid: f00e17d12cde6ef488fb1606aebd3afa, type: 2}
-  - {fileID: 11400000, guid: c92b67bc232fc7d45afcad3e8ece0cc5, type: 2}
-  secondRoundTokens: 3
+  - {fileID: 11400000, guid: 91429d10ce3c81142a3d93fd15fcdec9, type: 2}
+  - {fileID: 11400000, guid: 6473c1f77ce28b443836e4591241be78, type: 2}
+  - {fileID: 11400000, guid: 3a755a83f6afdbc4fa9e7a670613af71, type: 2}
+  - {fileID: 11400000, guid: bdf359fc9ad51064e97e4e4152d5dc2b, type: 2}
+  - {fileID: 11400000, guid: f6960ce8bed91e3469d6f920129f58bd, type: 2}
+  secondRoundTokens: 2
   onEnterSecondInterrogation:
     note: "[\uC784\uC2DC] 2\uCC28 \uC2EC\uBB38 \uC9C4\uC785"
     lines:
@@ -40,6 +41,30 @@ MonoBehaviour:
       text: "\u2026\uB610 \uBB3C\uC5B4\uBCF4\uC2E4 \uAC8C \uC788\uC73C\uC138\uC694?"
       expression: 2
       stageDirection: "(\uC790\uB9AC\uC5D0 \uB2E4\uC2DC \uC549\uC73C\uBA70)"
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0
+  onEndSecondInterrogation:
+    note: "2\uCC28 \uC2EC\uBB38 \uACF5\uC6A9 \uB9C8\uBB34\uB9AC"
+    lines:
+    - speaker: 1
+      speakerName: 
+      text: "\uC774\uC81C \uB410\uC2B5\uB2C8\uB2E4. \uC5EC\uAE30\uAE4C\uC9C0 \uD558\uC8E0.
+        \uC5B4\uCC28\uD53C \uB2E4 \uC54C\uC544\uB0C8\uC2B5\uB2C8\uB2E4."
+      expression: 0
+      stageDirection: 
       animationId: 
       reaction:
         clueId: 
@@ -411,8 +436,9 @@ MonoBehaviour:
     - speaker: 3
       speakerName: 
       text: "\u2026\uC544\uB2C8\uBA74 \uC0C8\uB85C \uC0AC\uC2DC\uB294 \uAC74 \uC5B4\uB54C\uC694?
-        \uC544\uAE4C \uBCF4\uB2C8\uAE4C \uAE30\uCC28\uB0B4 \uB9E4\uC810\uC5D0\uC11C
-        \uB2E4\uC591\uD55C \uC7A1\uD654\uB3C4 \uD314\uB358 \uAC78\uC694?"
+        \uC544\uAE4C \uBCF4\uB2C8\uAE4C <clue=REC_STORE>\uAE30\uCC28\uB0B4 \uB9E4\uC810</clue>\uC5D0\uC11C
+        <clue=REC_GOODS>\uB2E4\uC591\uD55C \uC7A1\uD654</clue>\uB3C4 \uD314\uB358
+        \uAC78\uC694?"
       expression: 1
       stageDirection: 
       animationId: 

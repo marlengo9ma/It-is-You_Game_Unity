@@ -13435,6 +13435,7 @@ GameObject:
   - component: {fileID: 648375255159240890}
   - component: {fileID: 4726879455403380810}
   - component: {fileID: 1586432148138765313}
+  - component: {fileID: 8014123853168205449}
   m_Layer: 0
   m_Name: Sepi 1
   m_TagString: Untagged
@@ -14336,7 +14337,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5ebe254d34723249a16ad2f6ba8058b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Live2D.Cubism::Live2D.Cubism.Framework.Motion.CubismMotionController
-  LayerCount: 1
+  LayerCount: 3
+--- !u!114 &8014123853168205449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8648706558504605094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07246cb9671a24341a95e1f7d693843b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Characters.Live2DLiveFace
+  mouthId: ParamMouthOpenY
+  eyeLId: ParamEyeLOpen
+  eyeRId: ParamEyeROpen
+  angleXId: ParamAngleX
+  angleYId: ParamAngleY
+  angleZId: ParamAngleZ
+  eyeBallXId: ParamEyeBallX
+  eyeBallYId: ParamEyeBallY
+  mouthBase: 0
+  mouthGain: 1
+  mouthSharpness: 22
+  blinkEvery: 4
+  blinkCloseSeconds: 0.07
+  blinkOpenSeconds: 0.11
+  gazeBase: {x: 0, y: 0}
+  gazeSharpness: 6
+  headSharpness: 9
+  saccadeSize: 0.06
+  speed: 1
 --- !u!1 &8661230894400491512
 GameObject:
   m_ObjectHideFlags: 0

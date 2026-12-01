@@ -78,6 +78,9 @@ namespace ItIsYou.Data
         [Tooltip("단서 수집이 끝나고, 두 사람을 자리에 앉히기까지의 대사.")]
         [SerializeField] private DialogueSequence beforeSuspectSelect = new DialogueSequence();
 
+        [Tooltip("심증 0개 게임오버 뒤 '심문부터 다시'로 돌아왔을 때 위 대사 대신 나오는 대사 — 기시감 독백이 끼어 있다(노션 2026-11-30). 비우면 위 대사.")]
+        [SerializeField] private DialogueSequence beforeSuspectSelectRetry = new DialogueSequence();
+
         [Tooltip("용의자 선택 화면에서 먼저 오가는 대화.")]
         [SerializeField] private DialogueSequence suspectSelectTalk = new DialogueSequence();
 
@@ -206,6 +209,19 @@ namespace ItIsYou.Data
         [Tooltip("게임오버 — 지목의 반박에서 엉뚱한 단서를 거듭 냈을 때 (D-3).")]
         [SerializeField] private EndingDefinition wrongEvidenceEnding;
 
+        [Tooltip("게임오버 — 1차 심문에서 심증을 하나도 모으지 못한 채 추론으로 가려 할 때 (자존감 하락, 노션 2026-11-30). '심문부터 다시'.")]
+        [SerializeField] private EndingDefinition noLeadsGameOver;
+
+        [Header("2차 심문 · 지목 (2026-11-30)")]
+        [Tooltip("켜면 2차 심문에 들어가기 전에 가설을 하나 고른다(예전 방식). 끄면 가설마다의 선택지가 심문 안에 함께 뜬다(노션 2026-11-30).")]
+        [SerializeField] private bool secondRoundPicksHypothesis = false;
+
+        [Tooltip("켜면 2차 심문에서 자백한(이야기를 마무리 짓는 선택지를 들은) 용의자만 지목할 수 있다 — 노션 C 엔딩: '범인 선택에서 고양이가 선택이 불가해진다'.")]
+        [SerializeField] private bool confessionLocksAccusation = true;
+
+        [Tooltip("지목에서 고를 수 없게 된 인물을 눌렀을 때의 한 줄.")]
+        [SerializeField] private string accusationLockedReason = "…이미 답은 나왔다.";
+
         [Tooltip("지목의 반박에서 엉뚱한 단서를 이만큼 내면 게임오버(D-3). 0 이면 꺼짐 — 맞는 단서를 낼 때까지 계속 고른다(2026-09-23 확정 규칙).")]
         [SerializeField] private int wrongRefuteGameOverAt = 0;
 
@@ -222,6 +238,9 @@ namespace ItIsYou.Data
 
         [Tooltip("조합 페이즈에 들어갈 때의 대사.")]
         [SerializeField] private DialogueSequence deductionIntro = new DialogueSequence();
+
+        [Tooltip("추론 게임오버 뒤 '추론부터 다시'로 돌아왔을 때 위 대사 대신 — 기시감 독백이 붙어 있다(노션 2026-11-30). 비우면 위 대사.")]
+        [SerializeField] private DialogueSequence deductionIntroRetry = new DialogueSequence();
 
         [Tooltip("추론 튜토리얼 팝업이 닫힌 뒤의 대사(노션 '하단 대화창'). 처음 들어올 때만.")]
         [SerializeField] private DialogueSequence deductionAfterTutorial = new DialogueSequence();
@@ -259,6 +278,11 @@ namespace ItIsYou.Data
         public DialogueSequence NoSuspectsLeft => noSuspectsLeft;
         public DialogueSequence DeductionInkOut => deductionInkOut;
         public DialogueSequence DeductionIntro => deductionIntro;
+        public DialogueSequence DeductionIntroFor(bool retry)
+            => retry && deductionIntroRetry != null && !deductionIntroRetry.IsEmpty ? deductionIntroRetry : deductionIntro;
+        public bool SecondRoundPicksHypothesis => secondRoundPicksHypothesis;
+        public bool ConfessionLocksAccusation => confessionLocksAccusation;
+        public string AccusationLockedReason => accusationLockedReason;
         public DialogueSequence DeductionAfterTutorial => deductionAfterTutorial;
         public DialogueSequence DeductionOutro => deductionOutro;
         public DialogueSequence SelfLoathingEnding => selfLoathingEnding;
@@ -352,6 +376,7 @@ namespace ItIsYou.Data
             GameOverKind.Standard => trustLostEnding,
             GameOverKind.SelfLoathing => selfLoathingGameOver,
             GameOverKind.WrongEvidence => wrongEvidenceEnding,
+            GameOverKind.NoLeads => noLeadsGameOver,
             _ => null
         };
 
@@ -359,7 +384,7 @@ namespace ItIsYou.Data
         public EndingDefinition FindEndingById(string endingId)
         {
             if (string.IsNullOrEmpty(endingId)) return null;
-            foreach (var e in new[] { defaultEnding, trustLostEnding, selfLoathingGameOver, wrongEvidenceEnding, chapterOneIntro })
+            foreach (var e in new[] { defaultEnding, trustLostEnding, selfLoathingGameOver, wrongEvidenceEnding, noLeadsGameOver, chapterOneIntro })
                 if (e != null && e.Id == endingId) return e;
             if (endings != null)
                 for (int i = 0; i < endings.Count; i++)
@@ -382,6 +407,8 @@ namespace ItIsYou.Data
         public DialogueSequence GateBlocked => gateBlocked;
 
         public DialogueSequence BeforeSuspectSelect => beforeSuspectSelect;
+        public DialogueSequence BeforeSuspectSelectFor(bool retry)
+            => retry && beforeSuspectSelectRetry != null && !beforeSuspectSelectRetry.IsEmpty ? beforeSuspectSelectRetry : beforeSuspectSelect;
         public DialogueSequence SuspectSelectTalk => suspectSelectTalk;
         public string SuspectSelectPrompt => suspectSelectPrompt;
 

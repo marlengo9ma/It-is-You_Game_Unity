@@ -86,6 +86,14 @@ namespace ItIsYou.Core
         // ---- 세이브 ----
         private SaveData _current;      // 지금 자리 — 수동 저장이 이것을 적는다
         private string _retryJson;      // 단서 수집 시작의 세이브 — 게임오버의 '단서 수집부터 다시'
+        private string _retryInterrogationJson;   // 1차 심문 시작 — 심증 0개 게임오버의 '심문부터 다시' (2026-11-30)
+        private string _retryDeductionJson;       // 추론 시작(잉크 가득) — 추론 게임오버의 '추론부터 다시' (2026-11-30)
+
+        /// <summary>게임오버 뒤 다시 시작한 판의 표시 — 기시감 독백이 붙는다 (노션 2026-11-30).</summary>
+        public const string FlagRetryInterrogation = "RETRY_INTERROGATION";
+        public const string FlagRetryDeduction = "RETRY_DEDUCTION";
+        /// <summary>2차 심문에서 이야기를 마무리 짓는 선택지(자백)를 들은 용의자 — "CONFESSED:세피id".</summary>
+        public const string FlagConfessedPrefix = "CONFESSED:";
         private string _storyStep;      // 지금 재생 중인 스토리 장면
         private bool _storyActive;
         private bool _wired;
@@ -114,6 +122,8 @@ namespace ItIsYou.Core
             Setup(chapter);
             Session.RestoreFrom(data, database);
             _retryJson = data.retryJson;
+            _retryInterrogationJson = data.retryInterrogationJson;
+            _retryDeductionJson = data.retryDeductionJson;
             if (clueTray != null) clueTray.Rebuild(Session.Clues);
             fader?.Cover();
             _chapterRoutine = StartCoroutine(RunFromSave(data));
@@ -141,6 +151,7 @@ namespace ItIsYou.Core
             // 화면에는 아무 일도 일어나지 않은 것처럼 보인다 — 실제로 그랬다.
             Session.Clues.ClueAdded += OnClueAdded;
             Session.Clues.ClueRemoved += OnClueRemoved;
+            Session.Clues.ClueDetailAdded += OnClueDetailAdded;
 
             SaveSystem.CurrentProvider = ProvideSave;
         }
@@ -251,7 +262,16 @@ namespace ItIsYou.Core
                     var id = "flashback" + i;
                     if (fb == null || fb.IsEmpty || !Due(id)) continue;
                     yield return Enter(GamePhase.Cutscene, null, () => cutsceneView?.Show(fb.Name, fb.Image, recall: true), first); first = false;
-                    yield return PlayStory(id, fb.Sequence, LineOf(id));
+
+                    // 작은 컷 — 정해 둔 줄이 시작될 때 위에서 떨어져 내려온다(2026-11-30, 회상E3_2). 그 줄을 지나서 이어 가면 제자리에 바로.
+                    var fbStart = LineOf(id);
+                    var insetLine = fb.Inset != null && fb.Sequence != null && fb.InsetLineIndex < fb.Sequence.Count
+                        ? fb.Sequence.Lines[fb.InsetLineIndex] : null;
+                    if (insetLine != null && fbStart > fb.InsetLineIndex) cutsceneView?.DropInset(fb.Inset, instant: true);
+                    void OnInsetLine(DialogueLine l) { if (insetLine != null && l == insetLine) cutsceneView?.DropInset(fb.Inset, fb.InsetDropSeconds); }
+                    if (insetLine != null && dialogue != null) dialogue.LineStarted += OnInsetLine;
+                    yield return PlayStory(id, fb.Sequence, fbStart);
+                    if (insetLine != null && dialogue != null) dialogue.LineStarted -= OnInsetLine;
                 }
                 if (!IsEmpty(chapter.AfterFlashbackTalk) && Due("afterFlashback"))
                 {
@@ -403,6 +423,9 @@ namespace ItIsYou.Core
                             // 추론에서 돌아왔는데 더 심문할 사람이 없다 — 한마디 하고 「추론 진행하기」만 남긴다.
                             var noneLeft = deductionEntered && FirstLeftToInterrogate(interrogated) == null;
 
+                            // 처음 인물 선택에 들어온 자리 — 심증 0개 게임오버의 '심문부터 다시'가 돌아올 곳.
+                            if (!talkDone && interrogated.Count == 0) RememberRetry(ref _retryInterrogationJson, FlagRetryInterrogation, null);
+                            suspectSelect.Retry = Session.HasFlag(FlagRetryInterrogation);
                             suspectSelect.BeginRound(chapter, chapter.FirstRoundSuspects, interrogated, noneLeft ? string.Empty : chapter.SuspectSelectPrompt,
                                 skipTalk: talkDone, allowDeduction: deductionEntered || interrogated.Count > 0,
                                 opening: noneLeft ? chapter.NoSuspectsLeft : null);
@@ -434,8 +457,23 @@ namespace ItIsYou.Core
                 }
                 toDeduction = false;
 
+                // ---- 심증 0개 — 추론에 들어가기 전, 자존감 하락 게임오버 (노션 2026-11-30) ----
+                // "최소 한 가지 이상의 심증을 수집해야만 진행 가능". 튜토리얼이므로 심문 페이즈를 처음부터 다시.
+                if (!resumeDeduction && CountLeads() == 0 && chapter.FindGameOverEnding(GameOverKind.NoLeads) != null)
+                {
+                    yield return RunGameOver(GameOverKind.NoLeads);
+                    yield break;
+                }
+
                 // ---- 추론 ----
                 Checkpoint(SavePoint.Deduction, fill: FillRound);
+                // 잉크가 가득한 새 추론 — 추론 게임오버의 '추론부터 다시'가 돌아올 곳. 세운 가설과 잉크는 지운다.
+                if (!resumeDeduction) RememberRetry(ref _retryDeductionJson, FlagRetryDeduction, d =>
+                {
+                    d.deductionInk = -1; d.deductionFails = 0; d.deductionTried = new List<string>();
+                    if (d.clues != null && database != null)
+                        d.clues.RemoveAll(id => { var c = database.GetClue(id); return c != null && c.Kind == ClueKind.Deduced; });
+                });
                 yield return Transition(GamePhase.Deduction);
                 if (deduction == null) break;
 
@@ -443,6 +481,7 @@ namespace ItIsYou.Core
                 void OnExit(DeductionExit e) => exit = e;
                 deduction.Exited += OnExit;
                 // 「돌아가기」는 언제나 눌린다 — 심문할 사람이 없으면 인물 선택에서 그렇다고 말해 준다 (2026-10-11 제작자 지시).
+                deduction.Retry = Session.HasFlag(FlagRetryDeduction);
                 deduction.Begin(chapter, Session.Clues, canReturn: true, resume: resumeDeduction, restore: resumeDeduction ? null : pendingRestore);
                 pendingRestore = null;
                 deductionEntered = true;
@@ -463,6 +502,39 @@ namespace ItIsYou.Core
             }
 
             yield return RunSecondRoundAndAccusation(null);
+        }
+
+        /// <summary>추론에 쓸 수 있는 심증(증언 · 리액션)을 몇 개 모았는가.</summary>
+        private int CountLeads()
+        {
+            var n = 0;
+            foreach (var id in Session.Clues.OrderedIds)
+            {
+                var c = Session.Clues.Get(id);
+                if (c != null && c.UsableInDeduction && (c.Kind == ClueKind.Testimony || c.Kind == ClueKind.Reaction)) n++;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 지금 자리(방금 적은 자동 저장)를 게임오버 뒤 돌아올 자리로 기억한다 — 다시 시작한 판임을 표시해 둔다(기시감).
+        /// </summary>
+        private void RememberRetry(ref string slot, string flag, Action<SaveData> tweak)
+        {
+            if (_current == null) return;
+            var d = _current.Clone();
+            d.retryInterrogationJson = null;
+            d.retryDeductionJson = null;
+            if (d.flags == null) d.flags = new List<string>();
+            if (!d.flags.Contains(flag)) d.flags.Add(flag);
+            tweak?.Invoke(d);
+            slot = JsonUtility.ToJson(d);
+            if (_current != null)
+            {
+                _current.retryInterrogationJson = _retryInterrogationJson;
+                _current.retryDeductionJson = _retryDeductionJson;
+                SaveSystem.Write(SaveSystem.AutoSlot, _current);
+            }
         }
 
         /// <summary>추론 상태를 세이브에 적는다 — 「돌아가기」로 떠나 둔 추론이 있으면 그 잉크 · 실패한 짝을.</summary>
@@ -535,9 +607,13 @@ namespace ItIsYou.Core
                     suspectSelect.BeginRound(chapter, secondRound, visited, chapter.SecondRoundSelectPrompt, skipTalk: true);
                     while (target == null) yield return null;
 
-                    var hyps = new List<ClueDefinition>(Session.Clues.OfKind(ClueKind.Deduced));
-                    suspectSelect.BeginHypothesisPick(hyps, id => Session.Clues.DisplayName(id), chapter.HypothesisPickPrompt);
-                    while (hypothesis == null && hyps.Count > 0) yield return null;
+                    // 노션 2026-11-30: 가설마다의 선택지가 심문 안에 함께 뜬다 — 들어가기 전에 고르지 않는다.
+                    if (chapter.SecondRoundPicksHypothesis)
+                    {
+                        var hyps = new List<ClueDefinition>(Session.Clues.OfKind(ClueKind.Deduced));
+                        suspectSelect.BeginHypothesisPick(hyps, id => Session.Clues.DisplayName(id), chapter.HypothesisPickPrompt);
+                        while (hypothesis == null && hyps.Count > 0) yield return null;
+                    }
                     suspectSelect.Picked -= OnPicked2;
                     suspectSelect.HypothesisPicked -= OnHyp;
                 }
@@ -546,7 +622,8 @@ namespace ItIsYou.Core
                     for (int i = 0; i < secondRound.Count && target == null; i++)
                         if (secondRound[i] != null && secondRound[i].Selectable && !visited.Contains(secondRound[i].Id)) target = secondRound[i];
                     if (target == null) break;
-                    foreach (var c in Session.Clues.OfKind(ClueKind.Deduced)) { hypothesis = c; break; }
+                    if (chapter.SecondRoundPicksHypothesis)
+                        foreach (var c in Session.Clues.OfKind(ClueKind.Deduced)) { hypothesis = c; break; }
                 }
 
                 yield return Transition(GamePhase.Interrogation2);
@@ -564,6 +641,8 @@ namespace ItIsYou.Core
 
                 Session.AddTrust(interrogation.Session.TrustDelta);
                 if (clueTray != null) clueTray.Rebuild(Session.Clues);
+                // 이야기를 마무리 짓는 선택지(자백)를 들었다 — 지목에서 다른 사람을 고를 수 없게 된다 (노션 C 엔딩).
+                if (interrogation.Session.Concluded) Session.SetFlag(FlagConfessedPrefix + target.Id);
 
                 if (reason2 == InterrogationEndReason.GameOverByErraticTone)
                 {
@@ -573,6 +652,16 @@ namespace ItIsYou.Core
             }
 
             yield return RunAccusationAndEnding();
+        }
+
+        /// <summary>지목할 수 있는 사람 — 자백한 사람이 있고 챕터가 그렇게 정했으면 그 사람만. null 이면 모두.</summary>
+        private HashSet<string> AccusableIds()
+        {
+            if (!chapter.ConfessionLocksAccusation || chapter.AccusationTargets == null) return null;
+            HashSet<string> only = null;
+            foreach (var s in chapter.AccusationTargets)
+                if (s != null && Session.HasFlag(FlagConfessedPrefix + s.Id)) (only ??= new HashSet<string>()).Add(s.Id);
+            return only;
         }
 
         /// <summary>범인 지목 → 엔딩.</summary>
@@ -592,7 +681,7 @@ namespace ItIsYou.Core
                 var done = false;
                 void OnAccused(SuspectDefinition s, string title) { accused = s; resultTitle = title; done = true; }
                 accusation.Finished += OnAccused;
-                accusation.Begin(chapter, Session.Clues);
+                accusation.Begin(chapter, Session.Clues, AccusableIds());
                 while (!done) yield return null;
                 accusation.Finished -= OnAccused;
 
@@ -668,7 +757,7 @@ namespace ItIsYou.Core
 
         private GameOverKind GameOverKindOf(EndingDefinition def)
         {
-            foreach (var k in new[] { GameOverKind.Standard, GameOverKind.SelfLoathing, GameOverKind.WrongEvidence })
+            foreach (var k in new[] { GameOverKind.Standard, GameOverKind.SelfLoathing, GameOverKind.WrongEvidence, GameOverKind.NoLeads })
                 if (chapter.FindGameOverEnding(k) == def) return k;
             return GameOverKind.Standard;
         }
@@ -696,6 +785,8 @@ namespace ItIsYou.Core
                     if (autosave) Checkpoint(SavePoint.Story, id, 0);
                     if (Phase == GamePhase.Ending && ending != null) yield return ending.WaitClick();
                 }
+                // 글리치가 까맣게 가득 찰 때까지 (노션 2026-11-30: '괜찮…을…' 과 함께 검은 화면으로 가득찬다).
+                if (step.Effect == EndingEffect.GlitchToBlack && ending != null) yield return ending.WaitGlitchFull();
             }
         }
 
@@ -781,13 +872,19 @@ namespace ItIsYou.Core
             Session.TriggerGameOver(kind);
             if (def != null) yield return PlayEndingSteps(def, fromStep, fromLine, autosave: false);
 
+            // 돌아갈 자리 — 심증 0개는 1차 심문의 시작, 추론의 자기 비하는 추론의 시작(튜토리얼, 노션 2026-11-30), 그 밖은 단서 수집의 시작.
+            var retryJson = _retryJson;
+            var retryText = "단서 수집부터 다시";
+            if (kind == GameOverKind.NoLeads && !string.IsNullOrEmpty(_retryInterrogationJson)) { retryJson = _retryInterrogationJson; retryText = "심문부터 다시"; }
+            else if (kind == GameOverKind.SelfLoathing && !string.IsNullOrEmpty(_retryDeductionJson)) { retryJson = _retryDeductionJson; retryText = "추론부터 다시"; }
+
             var retry = false;
-            yield return ShowGameOver(allowRetry: !string.IsNullOrEmpty(_retryJson), retryText: "단서 수집부터 다시",
+            yield return ShowGameOver(allowRetry: !string.IsNullOrEmpty(retryJson), retryText: retryText,
                 onRetry: () => retry = true, message: def != null ? def.GameOverMessage : null);
             if (!retry) yield break;
 
             SaveData back = null;
-            try { back = JsonUtility.FromJson<SaveData>(_retryJson); } catch { back = null; }
+            try { back = JsonUtility.FromJson<SaveData>(retryJson); } catch { back = null; }
             if (back != null) SaveSystem.LoadAndPlay(back);
         }
 
@@ -938,6 +1035,8 @@ namespace ItIsYou.Core
                 _retryJson = JsonUtility.ToJson(d);
             }
             else d.retryJson = _retryJson;
+            d.retryInterrogationJson = _retryInterrogationJson;
+            d.retryDeductionJson = _retryDeductionJson;
             _current = d;
             SaveSystem.Write(SaveSystem.AutoSlot, d);
         }
@@ -1020,6 +1119,13 @@ namespace ItIsYou.Core
             ClueCollected?.Invoke(clue);
         }
 
+        /// <summary>이미 가진 심증에 부수 문단이 덧붙었다 (2026-11-30) — 새로 얻은 것처럼 알린다(수첩에 적는 손 등).</summary>
+        private void OnClueDetailAdded(ClueDefinition clue, int count)
+        {
+            if (clueTray != null) clueTray.Rebuild(Session.Clues);
+            ClueCollected?.Invoke(clue);
+        }
+
         private void SetPhase(GamePhase phase)
         {
             if (Phase == phase) return;
@@ -1074,6 +1180,7 @@ namespace ItIsYou.Core
                 Session.GameOverTriggered -= OnGameOver;
                 Session.Clues.ClueAdded -= OnClueAdded;
                 Session.Clues.ClueRemoved -= OnClueRemoved;
+                Session.Clues.ClueDetailAdded -= OnClueDetailAdded;
             }
             if (SaveSystem.CurrentProvider != null && ReferenceEquals(SaveSystem.CurrentProvider.Target, this))
                 SaveSystem.CurrentProvider = null;

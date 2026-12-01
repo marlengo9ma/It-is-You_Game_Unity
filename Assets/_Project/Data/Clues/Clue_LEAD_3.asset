@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e905b03c8b5cee4380ffdc07426baf9, type: 3}
+  m_Name: Clue_LEAD_3
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.ClueDefinition
+  id: LEAD_3
+  kind: 1
+  unreadName: "\uC758\uC2EC\uB418\uB294 \uC815\uD669"
+  readName: "\uB9CC\uB144\uD544\uC758 \uC0C1\uD0DC"
+  tooltip: "\uC544\uBB34\uB798\uB3C4 \uB9CC\uB144\uD544\uC758 \uD589\uBC29\uACFC
+    \uC0C1\uD0DC\uC5D0 \uB300\uD574\uC11C \uC608\uC0C1\uB418\uB294 \uC0C1\uD669\uC774
+    \uC788\uC5C8\uB358 \uB4EF\uD558\uB2E4. \uC5B8\uD589\uC774 \uACFC\uC7A5\uB418\uACE0
+    \uBD80\uC790\uC5F0\uC2A4\uB7EC\uC6E0\uB2E4."
+  icon: {fileID: 0}
+  closeUpImage: {fileID: 0}
+  sourceSuspectId: SEPI
+  details:
+  - "\uB9AC\uBCF8\uC5D0 \uB300\uD55C \uC5B8\uAE09\uC5D0 \uC2DC\uC120\uC774 \uD754\uB4E4\uB9AC\uACE0
+    \uC5B4\uC0C9\uD55C \uC6C3\uC74C\uC744 \uAC10\uCD94\uC9C0 \uBABB\uD588\uB2E4."
+  - "\uACE0\uC591\uC774\uC640 \uB180\uC558\uC74C\uACFC \uB3D9\uC2DC\uC5D0 \uBD80\uC8FC\uC758\uD588\uC74C\uC744
+    \uC778\uC815\uD588\uB2E4. \u2018\uADF8 \uB54C\u2019\uC5D0 \uBB34\uC5B8\uAC00
+    \uC77C\uC5B4\uB09C \uB4EF \uBCF4\uC778\uB2E4."
+  usableInDeduction: 1
+  isKeyClue: 0
+  countsTowardCompletion: 0

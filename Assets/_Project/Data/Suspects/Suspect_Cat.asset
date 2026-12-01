@@ -32,6 +32,13 @@ MonoBehaviour:
     stand: 0
     trustDelta: 0
     endsInterrogation: 0
+  onEndSecondInterrogation:
+    note: 
+    lines: []
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0
   interrogationObjects:
   - {fileID: 11400000, guid: 20fd32ba6a555234e93460ca18dbc5e0, type: 2}
   aggressionWarning:

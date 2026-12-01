@@ -144,6 +144,9 @@ namespace ItIsYou.Core
         /// 2차 심문 등 — 대상과 재촉 문구를 따로 주고, 대화는 건너뛸 수 있다.
         /// finishedIds 에 든 상대는 '이미 이야기를 마쳤다' 로 잠긴다.
         /// </summary>
+        /// <summary>게임오버 뒤 '심문부터 다시'로 돌아온 판 — 두 사람을 앉히는 대사에 기시감 독백이 끼어 있다 (2026-11-30).</summary>
+        public bool Retry { get; set; }
+
         public void BeginRound(ChapterDefinition chapter, IReadOnlyList<SuspectDefinition> suspects,
             ISet<string> finishedIds, string prompt, bool skipTalk, bool allowDeduction = false, DialogueSequence opening = null)
         {
@@ -169,8 +172,9 @@ namespace ItIsYou.Core
 
             if (!_skipTalk)
             {
-                if (_chapter.BeforeSuspectSelect != null && !_chapter.BeforeSuspectSelect.IsEmpty)
-                    yield return dialogue.Play(_chapter.BeforeSuspectSelect);
+                var before = _chapter.BeforeSuspectSelectFor(Retry);
+                if (before != null && !before.IsEmpty)
+                    yield return dialogue.Play(before);
 
                 if (_chapter.SuspectSelectTalk != null && !_chapter.SuspectSelectTalk.IsEmpty)
                     yield return dialogue.Play(_chapter.SuspectSelectTalk);

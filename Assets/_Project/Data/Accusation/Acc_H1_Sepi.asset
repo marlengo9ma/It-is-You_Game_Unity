@@ -1,0 +1,241 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c595ae848591b14c961ba21aff663a4, type: 3}
+  m_Name: Acc_H1_Sepi
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.AccusationBranch
+  id: ACC_H1_SEPI
+  hypothesisClueId: HYP_1
+  suspectId: SEPI
+  options:
+  - label: "\uC138\uD53C\uAC00 \uACE0\uC591\uC774\uC640 \uB180\uB2E4 \uC77C\uC744
+      \uBC8C\uC600\uB2E4."
+    speech:
+      note: "[\uC2DC\uC548] \uCD94\uB860 #1\xD7\uC138\uD53C"
+      lines:
+      - speaker: 1
+        speakerName: 
+        text: "\uC138\uD53C \uC528. \uB9AC\uBCF8\uC758 \uD138\uACFC \uC5BC\uB8E9,
+          \uACC4\uC18D \uC774\uC57C\uAE30\uB97C \uD53C\uD558\uB358 \uC5B8\uD589\u2026
+          \uB2F9\uC2E0\uC774 \uC800 \uACE0\uC591\uC774\uC640 \uB180\uC544\uC900 \uAC74
+          \uB108\uBB34\uB098 \uD22C\uBA85\uD569\uB2C8\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 3
+        speakerName: 
+        text: "\uADF8, \uADF8\uAC74\u2026"
+        expression: 3
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    plea:
+      note: "[\uC2DC\uC548] \uD638\uC18C #1\xD7\uC138\uD53C"
+      lines:
+      - speaker: 3
+        speakerName: 
+        text: "\uACE0\uC591\uC774\uB791 \uB180\uC544\uC900 \uAC74 \uB9DE\uC544\uC694.
+          \uD558\uC9C0\uB9CC \uB9CC\uB144\uD544\uC740 \uC815\uB9D0 \uBAB0\uB77C\uC694\u2026"
+        expression: 2
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    refuteClueIds:
+    - CLUE_RIBBON
+    - LEAD_2
+    refuteWrong:
+      note: "[\uC2DC\uC548] \uBC18\uBC15 \uC2E4\uD328 #1\xD7\uC138\uD53C"
+      lines:
+      - speaker: 3
+        speakerName: 
+        text: "\u2026\uADF8\uAC8C \uBB34\uC2A8 \uC0C1\uAD00\uC774\uC8E0?"
+        expression: 2
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 2
+        speakerName: 
+        text: "..\uC544\uB2C8\uB2E4. \uC774\uAC78\uB85C\uB294 \uC548 \uB41C\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    refuteSuccess:
+      note: "[\uC2DC\uC548] \uBC18\uBC15 \uC131\uACF5 #1\xD7\uC138\uD53C"
+      lines:
+      - speaker: 1
+        speakerName: 
+        text: "\uACE0\uC591\uC774 \uC774\uC57C\uAE30\uB9CC \uB098\uC624\uBA74 \uC2DC\uC120\uC774
+          \uC800 \uACE0\uC591\uC774\uB85C \uAC00\uB354\uAD70\uC694."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 3
+        speakerName: 
+        text: "\u2026\uB124. \uC81C\uAC00 \uC798\uBABB\uD588\uC5B4\uC694."
+        expression: 5
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    resultTitle: 
+    result:
+      note: 
+      lines: []
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    returnsToSelection: 0
+    ending: {fileID: 11400000, guid: 15bce725c2d5d6e428ce3fbbb220c9ef, type: 2}
+    endingCutscenes:
+    - {fileID: 21300000, guid: 3a876c99defd70949873943f24ac97cc, type: 3}
+    - {fileID: 21300000, guid: 3680ff97c1cb5354c98b56ba352e71c9, type: 3}
+    - {fileID: 21300000, guid: 3849e8e20f7c9e248aa4e2ca3c86fdc3, type: 3}
+    - {fileID: 21300000, guid: bd1fdbf379c267642be6eb9d30545f8a, type: 3}
+  - label: "\u2026\uC544\uC9C1 \uD655\uC2E0\uC774 \uC5C6\uB2E4."
+    speech:
+      note: "[\uC2DC\uC548] \uB418\uB3CC\uC544\uAC00\uAE30"
+      lines:
+      - speaker: 2
+        speakerName: 
+        text: "..\uC138\uD53C\uAC00 \uC228\uAE30\uB294 \uAC74 \uBD84\uBA85\uD558\uB2E4.
+          \uD558\uC9C0\uB9CC \uADF8\uAC78\uB85C \uCDA9\uBD84\uD55C\uAC00."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    plea:
+      note: 
+      lines: []
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    refuteClueIds: []
+    refuteWrong:
+      note: 
+      lines: []
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    refuteSuccess:
+      note: 
+      lines: []
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    resultTitle: 
+    result:
+      note: 
+      lines: []
+      animationId: 
+      stand: 0
+      trustDelta: 0
+      endsInterrogation: 0
+    returnsToSelection: 1
+    ending: {fileID: 0}
+    endingCutscenes: []

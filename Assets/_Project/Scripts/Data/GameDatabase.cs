@@ -25,7 +25,16 @@ namespace ItIsYou.Data
         public IReadOnlyList<ChapterDefinition> Chapters => chapters;
         public IReadOnlyList<ClueDefinition> Clues => clues;
 
-        public ClueDefinition GetClue(string id) => Lookup(ref _clueById, clues, c => c.Id, id);
+        /// <summary>단서를 id 로 찾는다. 대사 속 수집 표시는 'LEAD_2@b' 처럼 자리 이름이 붙어 있을 수 있다 — @ 뒤는 떼고 찾는다.</summary>
+        public ClueDefinition GetClue(string id) => Lookup(ref _clueById, clues, c => c.Id, BaseClueId(id));
+
+        /// <summary>'LEAD_2@b' → 'LEAD_2'.</summary>
+        public static string BaseClueId(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return key;
+            var at = key.IndexOf('@');
+            return at > 0 ? key.Substring(0, at) : key;
+        }
         public ChoiceDefinition GetChoice(string id) => Lookup(ref _choiceById, choices, c => c.Id, id);
         public InteractableDefinition GetInteractable(string id) => Lookup(ref _interactableById, interactables, c => c.Id, id);
         public SuspectDefinition GetSuspect(string id) => Lookup(ref _suspectById, suspects, c => c.Id, id);

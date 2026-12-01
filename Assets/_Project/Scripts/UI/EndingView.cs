@@ -48,9 +48,21 @@ namespace ItIsYou.UI
         [Range(0f, 1f)]
         [SerializeField] private float darkenAlpha = 0.82f;
 
+        [Header("글리치 (2026-11-30)")]
+        [Tooltip("어두운 글리치의 기본 어둡기(0~1).")]
+        [Range(0f, 1f)] [SerializeField] private float glitchDark = 0.4f;
+        [Tooltip("'글리치 → 까만 화면'이 까맣게 가득 차기까지(초).")]
+        [SerializeField] private float glitchRampSeconds = 4.5f;
+        [Tooltip("그림이 튀는 크기(픽셀).")]
+        [SerializeField] private float glitchPixels = 28f;
+
         private bool _advance;
         private Image _front;
         private Image _overlay;
+        private Coroutine _glitch;
+        private float _glitchLevel, _glitchTarget, _glitchRamp;
+        private Image _ghostR, _ghostC, _band;
+        private readonly List<(RectTransform rt, Vector2 origin)> _jittered = new List<(RectTransform, Vector2)>();
 
         private void Awake()
         {
@@ -136,12 +148,142 @@ namespace ItIsYou.UI
                 case EndingEffect.Flash: yield return Flash(); break;
                 case EndingEffect.Darken: yield return OverlayTo(new Color(0f, 0f, 0f, darkenAlpha), darkenSeconds); break;
                 case EndingEffect.Brighten: yield return OverlayTo(new Color(0f, 0f, 0f, 0f), darkenSeconds * 0.6f); break;
+                // 글리치는 기다리지 않는다 — 대사가 흐르는 동안 계속된다.
+                case EndingEffect.Glitch: StartGlitch(0.3f, 0.6f); break;
+                case EndingEffect.GlitchToBlack: StartGlitch(1f, glitchRampSeconds); break;
+            }
+        }
+
+        // ---------------------------------------------------------------- 글리치
+
+        /// <summary>'글리치 → 까만 화면'이 다 까매질 때까지 기다린다 — 대사를 빨리 넘겨도 까만 화면으로 가득 찬 뒤에 끝난다.</summary>
+        public IEnumerator WaitGlitchFull(float holdSeconds = 0.6f)
+        {
+            while (_glitch != null && _glitchTarget >= 0.999f && _glitchLevel < 0.999f) yield return null;
+            if (_glitch != null) yield return new WaitForSecondsRealtime(holdSeconds);
+        }
+
+        private void StartGlitch(float target, float rampSeconds)
+        {
+            _glitchTarget = Mathf.Clamp01(target);
+            _glitchRamp = Mathf.Max(0.05f, rampSeconds);
+            if (_glitch == null) _glitch = StartCoroutine(GlitchRoutine());
+        }
+
+        private void StopGlitch()
+        {
+            if (_glitch != null) { StopCoroutine(_glitch); _glitch = null; }
+            _glitchLevel = 0f;
+            RestoreJitter();
+            if (_ghostR != null) _ghostR.gameObject.SetActive(false);
+            if (_ghostC != null) _ghostC.gameObject.SetActive(false);
+            if (_band != null) _band.gameObject.SetActive(false);
+        }
+
+        private void RestoreJitter()
+        {
+            foreach (var (rt, origin) in _jittered) if (rt != null) rt.anchoredPosition = origin;
+            _jittered.Clear();
+        }
+
+        private void Jitter(RectTransform rt, Vector2 offset)
+        {
+            if (rt == null) return;
+            var i = _jittered.FindIndex(e => e.rt == rt);
+            if (i < 0) { _jittered.Add((rt, rt.anchoredPosition)); i = _jittered.Count - 1; }
+            rt.anchoredPosition = _jittered[i].origin + offset;
+        }
+
+        private Image Ghost(ref Image ghost, string name, Color tint)
+        {
+            if (_front == null) return null;
+            if (ghost == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                ghost = go.GetComponent<Image>();
+                ghost.raycastTarget = false;
+            }
+            var src = _front.rectTransform;
+            var rt = ghost.rectTransform;
+            if (rt.parent != src.parent) rt.SetParent(src.parent, false);
+            rt.anchorMin = src.anchorMin; rt.anchorMax = src.anchorMax; rt.pivot = src.pivot;
+            rt.offsetMin = src.offsetMin; rt.offsetMax = src.offsetMax;
+            rt.localScale = src.localScale;
+            rt.SetSiblingIndex(src.GetSiblingIndex() + 1);
+            ghost.sprite = _front.sprite;
+            ghost.preserveAspect = _front.preserveAspect;
+            ghost.color = tint;
+            ghost.gameObject.SetActive(true);
+            return ghost;
+        }
+
+        private IEnumerator GlitchRoutine()
+        {
+            var o = Overlay();
+            var nextJump = 0f;
+            while (true)
+            {
+                var dt = Time.unscaledDeltaTime;
+                _glitchLevel = Mathf.MoveTowards(_glitchLevel, _glitchTarget, dt / _glitchRamp);
+                var lv = _glitchLevel;
+
+                // 어둡기 — 기본 어둡기에서, 끝까지 가면 까맣게.
+                if (o != null)
+                {
+                    o.gameObject.SetActive(true);
+                    var a = Mathf.Lerp(glitchDark, 1f, Mathf.Clamp01((lv - 0.3f) / 0.7f));
+                    o.color = new Color(0f, 0f, 0f, Mathf.Min(1f, a * (0.92f + Random.value * 0.08f)));
+                }
+
+                // 색이 어긋난 잔상 두 장.
+                var split = 4f + 22f * lv;
+                var gr = Ghost(ref _ghostR, "GlitchGhostR", new Color(1f, 0.15f, 0.2f, 0.28f * lv + 0.08f));
+                var gc = Ghost(ref _ghostC, "GlitchGhostC", new Color(0.1f, 0.9f, 1f, 0.22f * lv + 0.06f));
+                if (gr != null) gr.rectTransform.anchoredPosition = (_front != null ? _front.rectTransform.anchoredPosition : Vector2.zero) + new Vector2(split, 0f);
+                if (gc != null) gc.rectTransform.anchoredPosition = (_front != null ? _front.rectTransform.anchoredPosition : Vector2.zero) - new Vector2(split, 0f);
+
+                // 가끔 튄다 — 그림과 대사창.
+                if (Time.unscaledTime >= nextJump)
+                {
+                    nextJump = Time.unscaledTime + Random.Range(0.04f, 0.22f) / (0.5f + lv);
+                    if (Random.value < 0.35f + 0.5f * lv)
+                    {
+                        if (_front != null) Jitter(_front.rectTransform, new Vector2(Random.Range(-1f, 1f) * glitchPixels * lv, Random.Range(-0.3f, 0.3f) * glitchPixels * lv));
+                        if (overlayBelow != null && Random.value < 0.3f + 0.5f * lv) Jitter(overlayBelow, new Vector2(Random.Range(-1f, 1f) * 6f * lv, 0f));
+                    }
+                    else RestoreJitter();
+
+                    // 가로 띠
+                    if (_band == null && _front != null)
+                    {
+                        var go = new GameObject("GlitchBand", typeof(RectTransform), typeof(Image));
+                        _band = go.GetComponent<Image>();
+                        _band.raycastTarget = false;
+                        go.transform.SetParent(_front.rectTransform.parent, false);
+                    }
+                    if (_band != null)
+                    {
+                        var on = Random.value < 0.2f + 0.6f * lv;
+                        _band.gameObject.SetActive(on);
+                        if (on)
+                        {
+                            var rt = _band.rectTransform;
+                            rt.SetAsLastSibling();
+                            rt.anchorMin = new Vector2(0f, 0.5f); rt.anchorMax = new Vector2(1f, 0.5f);
+                            rt.sizeDelta = new Vector2(0f, Random.Range(2f, 18f + 60f * lv));
+                            rt.anchoredPosition = new Vector2(Random.Range(-30f, 30f) * lv, Random.Range(-500f, 500f));
+                            _band.color = Random.value < 0.7f ? new Color(0f, 0f, 0f, 0.6f + 0.4f * lv) : new Color(1f, 1f, 1f, 0.15f + 0.2f * lv);
+                        }
+                    }
+                }
+                yield return null;
             }
         }
 
         /// <summary>까만 화면 — 컷을 걷고 막을 완전히 까맣게.</summary>
         public void SetBlack()
         {
+            StopGlitch();
             Open();
             ClearCuts();
             var o = Overlay();
@@ -151,6 +293,7 @@ namespace ItIsYou.UI
         /// <summary>어두워짐 · 까만 막을 걷는다. 화면이 바뀌는 단계마다 부른다.</summary>
         public void ResetEffects()
         {
+            StopGlitch();
             if (_overlay != null) { _overlay.color = new Color(0f, 0f, 0f, 0f); _overlay.gameObject.SetActive(false); }
         }
 

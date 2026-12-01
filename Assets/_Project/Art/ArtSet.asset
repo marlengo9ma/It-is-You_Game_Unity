@@ -77,6 +77,22 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 1
+  handsHold: {fileID: 0}
+  handsGesture: []
+  handsTap: []
+  handsMemo: {fileID: 0}
+  handsPresent: {fileID: 0}
+  handsSlam: []
+  handsReach: {fileID: 0}
+  handsPlace:
+    offset: {x: 0, y: 0}
+    scale: 1
+    flipX: 0
+    preserveAspect: 1
+  speechBoxTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  speechBoxAlpha: 0.85
+  speechBoxInnerAlpha: 0.6
+  notebookInner: {fileID: 0}
   notebook: {fileID: 21300000, guid: 78ff80d3aba42b04382ae8b236345a53, type: 3}
   speechBubble: {fileID: 21300000, guid: d80f5e79c2b17cf4a9113d01e976db7d, type: 3}
   bubbleTail: {fileID: 21300000, guid: a29322831bcac7c4ba7cdca14ba17c17, type: 3}

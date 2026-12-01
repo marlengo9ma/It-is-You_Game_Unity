@@ -69,6 +69,18 @@ namespace ItIsYou.Core
 
         /// <summary>게임오버의 '단서 수집부터 다시'가 돌아갈 자리(단서 수집 시작의 세이브 JSON).</summary>
         public string retryJson;
+        /// <summary>심증 0개 게임오버의 '심문부터 다시'가 돌아갈 자리(1차 심문 시작) — 2026-11-30.</summary>
+        public string retryInterrogationJson;
+        /// <summary>추론 게임오버의 '추론부터 다시'가 돌아갈 자리(추론 시작) — 2026-11-30.</summary>
+        public string retryDeductionJson;
+
+        // ---- 2026-11-30 ----
+        /// <summary>심증의 부수 문단 수 ("단서id:수").</summary>
+        public List<string> clueDetails = new List<string>();
+        /// <summary>이미 집은 대사 속 수집 자리.</summary>
+        public List<string> collectedKeys = new List<string>();
+        /// <summary>판의 표시들 — 기시감(다시 시작), 자백 등.</summary>
+        public List<string> flags = new List<string>();
 
         public SaveData Clone() => JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(this));
     }

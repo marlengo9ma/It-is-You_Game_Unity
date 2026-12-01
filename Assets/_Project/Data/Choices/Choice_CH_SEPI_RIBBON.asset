@@ -157,7 +157,7 @@ MonoBehaviour:
           \uD53C\uD558\uBA70 \uC5BC\uBA38\uBB34\uB9B0\uB2E4)"
         animationId: lookaway
         reaction:
-          clueId: REA_CAT_FLINCH
+          clueId: LEAD_2@c1
           openDelay: 0.35
           window: 2.6
           expression: 3

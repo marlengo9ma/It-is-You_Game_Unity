@@ -18,6 +18,12 @@ namespace ItIsYou.Core
         private readonly Dictionary<ChoiceTone, int> _toneCounts = new Dictionary<ChoiceTone, int>();
         private readonly HashSet<string> _seenCutsceneIds = new HashSet<string>();
         private readonly HashSet<string> _craftedRecipeIds = new HashSet<string>();
+        private readonly HashSet<string> _flags = new HashSet<string>();
+
+        /// <summary>판의 표시 (2026-11-30) — 예: 기시감(게임오버 뒤 다시 시작), 자백.</summary>
+        public bool HasFlag(string flag) => !string.IsNullOrEmpty(flag) && _flags.Contains(flag);
+        public void SetFlag(string flag) { if (!string.IsNullOrEmpty(flag)) _flags.Add(flag); }
+        public void ClearFlag(string flag) { if (!string.IsNullOrEmpty(flag)) _flags.Remove(flag); }
 
         public ClueInventory Clues { get; } = new ClueInventory();
 
@@ -143,6 +149,9 @@ namespace ItIsYou.Core
             data.seenCutscenes = new List<string>(_seenCutsceneIds);
             data.craftedRecipes = new List<string>(_craftedRecipeIds);
             data.accusedId = AccusedSuspectId;
+            data.clueDetails = Clues.CaptureDetails();
+            data.collectedKeys = Clues.CaptureKeys();
+            data.flags = new List<string>(_flags);
         }
 
         /// <summary>세이브에서 판 상태를 되살린다. 단서는 database 에서 id 로 찾는다(못 찾은 id 는 건너뛴다).</summary>
@@ -158,6 +167,9 @@ namespace ItIsYou.Core
                     else Debug.LogWarning($"[It is You] 세이브의 단서 '{id}' 를 데이터에서 찾지 못해 건너뜁니다.");
                 }
             Clues.Restore(owned, data.readClues, data.promotedClues);
+            Clues.RestoreDetails(data.clueDetails, data.collectedKeys);
+            _flags.Clear();
+            if (data.flags != null) foreach (var f in data.flags) if (!string.IsNullOrEmpty(f)) _flags.Add(f);
             Trust = data.trust;
             _toneCounts.Clear();
             if (data.friendly > 0) _toneCounts[ChoiceTone.Friendly] = data.friendly;
@@ -176,6 +188,7 @@ namespace ItIsYou.Core
             _toneCounts.Clear();
             _seenCutsceneIds.Clear();
             _craftedRecipeIds.Clear();
+            _flags.Clear();
             Trust = 0;
             GameOver = GameOverKind.None;
             AccusedSuspectId = null;

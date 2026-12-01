@@ -223,7 +223,7 @@ namespace ItIsYou.UI
             if (tooltipTitle != null) tooltipTitle.text = clue.ReadName;
 
             if (tooltipBody != null)
-                tooltipBody.text = DialogueMarkup.ToTooltipRichText(clue.Tooltip, promotable, promoted);
+                tooltipBody.text = DialogueMarkup.ToTooltipRichText(_inventory.TooltipOf(clue), promotable, promoted);
 
             if (tooltipImage != null)
             {

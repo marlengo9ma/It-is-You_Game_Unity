@@ -45,5 +45,22 @@ namespace ItIsYou.Data
 
         /// <summary>눈을 감고 생각한다. 아주 느린 끄덕임.</summary>
         public const string Ponder = "ponder";
+
+        // ---- 2026-11-30 주인공 손 (HandsView) — 대사 줄의 '연출 이름'에 적으면 왼쪽 아래 손이 움직인다 ----
+
+        /// <summary>책상을 내려친다 — 심문 상대가 놀란다(모션 표의 hand:slam).</summary>
+        public const string Slam = "slam";
+
+        /// <summary>고양이를 쓰다듬는다 — 손이 고양이 쪽으로 뻗다가 사라지고, 고양이가 'pet' 연기를 2~4초 한다.</summary>
+        public const string PetCat = "pet_cat";
+
+        /// <summary>수첩에 적는다.</summary>
+        public const string Memo = "memo";
+
+        /// <summary>증거를 내민다.</summary>
+        public const string Present = "present";
+
+        /// <summary>고양이 쪽 — 쓰다듬음을 받는 연기(고양이 Live2D 모델 안의 쓰다듬는 손).</summary>
+        public const string Pet = "pet";
     }
 }

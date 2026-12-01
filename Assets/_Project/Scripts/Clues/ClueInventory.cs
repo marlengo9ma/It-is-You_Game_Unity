@@ -21,6 +21,10 @@ namespace ItIsYou.Clues
         private readonly HashSet<string> _read = new HashSet<string>();
         private readonly HashSet<string> _promoted = new HashSet<string>();
         private readonly List<string> _order = new List<string>();
+        /// <summary>심증마다 지금까지 덧붙은 부수 문단 수 (2026-11-30).</summary>
+        private readonly Dictionary<string, int> _details = new Dictionary<string, int>();
+        /// <summary>이미 집은 대사 속 수집 자리 ('LEAD_2@b'). 같은 자리를 두 번 집지 못한다.</summary>
+        private readonly HashSet<string> _keys = new HashSet<string>();
 
         /// <summary>새 단서를 얻었을 때. 이미 가진 단서면 발생하지 않는다.</summary>
         public event Action<ClueDefinition> ClueAdded;
@@ -30,6 +34,9 @@ namespace ItIsYou.Clues
 
         /// <summary>수집 오브젝트가 단서 오브젝트로 승격됐을 때.</summary>
         public event Action<ClueDefinition> CluePromoted;
+
+        /// <summary>이미 가진 심증에 부수 문단이 하나 덧붙었을 때. (단서, 지금까지 덧붙은 문단 수)</summary>
+        public event Action<ClueDefinition, int> ClueDetailAdded;
 
         /// <summary>단서를 버렸을 때.</summary>
         public event Action<ClueDefinition> ClueRemoved;
@@ -93,6 +100,91 @@ namespace ItIsYou.Clues
             return true;
         }
 
+        // ------------------------------------------------------------ 심증 · 부수 문단 (2026-11-30)
+
+        /// <summary>
+        /// 대사 속 수집 자리(key, 예: 'LEAD_2@b')에서 심증을 집는다. 처음이면 목록에 넣고 첫 부수 문단을,
+        /// 이미 가졌으면 다음 부수 문단을 덧붙인다. 무언가 새로 생겼으면 true.
+        /// </summary>
+        public bool Collect(ClueDefinition clue, string key = null)
+        {
+            if (clue == null || string.IsNullOrEmpty(clue.Id)) return false;
+            if (!string.IsNullOrEmpty(key) && _keys.Contains(key)) return false;
+
+            if (!_owned.ContainsKey(clue.Id))
+            {
+                if (!string.IsNullOrEmpty(key)) _keys.Add(key);
+                if (clue.DetailCount > 0) _details[clue.Id] = 1;
+                Add(clue);
+                return true;
+            }
+
+            var shown = DetailsShown(clue.Id);
+            if (shown >= clue.DetailCount) return false;
+            if (!string.IsNullOrEmpty(key)) _keys.Add(key);
+            _details[clue.Id] = shown + 1;
+            ClueDetailAdded?.Invoke(clue, shown + 1);
+            return true;
+        }
+
+        /// <summary>이 수집 자리에서 아직 무언가를 얻을 수 있는가 — 이미 집었거나, 그 심증의 문단을 다 모았으면 false.</summary>
+        public bool CanCollect(ClueDefinition clue, string key)
+        {
+            if (clue == null) return false;
+            if (!string.IsNullOrEmpty(key) && _keys.Contains(key)) return false;
+            if (!_owned.ContainsKey(clue.Id)) return true;
+            return DetailsShown(clue.Id) < clue.DetailCount;
+        }
+
+        public bool HasCollectedKey(string key) => !string.IsNullOrEmpty(key) && _keys.Contains(key);
+
+        /// <summary>지금까지 덧붙은 부수 문단 수.</summary>
+        public int DetailsShown(string clueId)
+            => !string.IsNullOrEmpty(clueId) && _details.TryGetValue(clueId, out var n) ? n : 0;
+
+        /// <summary>열람창 · 추론 서류철에 보일 본문 — 기본 설명 + 지금까지 모은 부수 문단.</summary>
+        public string TooltipOf(ClueDefinition clue)
+        {
+            if (clue == null) return string.Empty;
+            var n = Math.Min(DetailsShown(clue.Id), clue.DetailCount);
+            if (n <= 0) return clue.Tooltip ?? string.Empty;
+            var sb = new System.Text.StringBuilder(clue.Tooltip ?? string.Empty);
+            for (int i = 0; i < n; i++)
+            {
+                var d = clue.Details[i];
+                if (string.IsNullOrEmpty(d)) continue;
+                if (sb.Length > 0) sb.Append("\n\n");
+                sb.Append("· ").Append(d);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>세이브용 — "단서id:문단수" 목록과 집은 자리 목록.</summary>
+        public List<string> CaptureDetails()
+        {
+            var list = new List<string>();
+            foreach (var kv in _details) list.Add(kv.Key + ":" + kv.Value);
+            return list;
+        }
+
+        public List<string> CaptureKeys() => new List<string>(_keys);
+
+        public void RestoreDetails(IEnumerable<string> details, IEnumerable<string> keys)
+        {
+            _details.Clear();
+            _keys.Clear();
+            if (details != null)
+                foreach (var e in details)
+                {
+                    if (string.IsNullOrEmpty(e)) continue;
+                    var i = e.LastIndexOf(':');
+                    if (i <= 0 || !int.TryParse(e.Substring(i + 1), out var n)) continue;
+                    var id = e.Substring(0, i);
+                    if (_owned.ContainsKey(id)) _details[id] = n;
+                }
+            if (keys != null) foreach (var k in keys) if (!string.IsNullOrEmpty(k)) _keys.Add(k);
+        }
+
         /// <summary>단서를 버린다. 가설 칸이 가득 찼을 때 기존 가설을 지우는 데 쓴다. 실제로 지워졌으면 true.</summary>
         public bool Remove(string clueId)
         {
@@ -102,6 +194,7 @@ namespace ItIsYou.Clues
             _order.Remove(clueId);
             _read.Remove(clueId);
             _promoted.Remove(clueId);
+            _details.Remove(clueId);
             ClueRemoved?.Invoke(clue);
             return true;
         }
@@ -151,6 +244,8 @@ namespace ItIsYou.Clues
             _read.Clear();
             _promoted.Clear();
             _order.Clear();
+            _details.Clear();
+            _keys.Clear();
         }
 
         /// <summary>세이브 복원용.</summary>

@@ -435,6 +435,13 @@ namespace ItIsYou.EditorTools
             ArrowSkin(cineAdvance, 22f);
 
             var presenter = dialoguePanel.gameObject.AddComponent<DialoguePresenter>();
+            // 2026-11-30 제작자: 수첩 대사창 뒤로 주인공 손이 비쳐 보이게 — 판을 조금 어둡고 옅게, 속마음 줄은 더 옅게.
+            dialoguePanel.gameObject.AddComponent<SpeechBoxTint>()
+                .Set("dialogue", presenter)
+                .Set("tint", _art.speechBoxTint)
+                .Set("alpha", _art.speechBoxAlpha)
+                .Set("innerAlpha", _art.speechBoxInnerAlpha)
+                .Set("innerSprite", _art.notebookInner);
             presenter.Set("root", dlgGroup)
                      .Set("speakerLabel", speaker)
                      .Set("bodyLabel", body)
@@ -673,6 +680,36 @@ namespace ItIsYou.EditorTools
                    .Set("canvasGroup", catGroup)
                    .Set("hasArt", catHasArt)
                    .Set("defaultSprite", _art.catStage);
+
+            // ---- 주인공 손 (2026-11-30) — 왼쪽 아래, 수첩 대사창 뒤. 소매와 손까지만, 늘 나와 있다 ----
+            // 위쪽 일부가 수첩 위로 나오고, 나머지는 옅어진 수첩 너머로 비친다. 자리 · 크기는 아트 세트 handsPlace.
+            var handsRoot = UI("Hands", interRt);
+            var handsRt = handsRoot.GetComponent<RectTransform>();
+            Anchor(handsRt, V(0, 0), V(0, 0), V(10f, -L.Gutter), V(450f, 330f - L.Gutter));
+            var handsGroup = handsRoot.AddComponent<CanvasGroup>();
+            handsGroup.blocksRaycasts = false; handsGroup.interactable = false;
+            var handImg = Img("Hand", handsRt, new Color(0.55f, 0.47f, 0.40f, 0.9f));
+            Stretch(handImg.rectTransform);
+            handImg.raycastTarget = false;
+            var handLabel = Text("Label", handImg.rectTransform, "손 (임시)", T.Caption, new Color32(0x2B, 0x23, 0x1B, 0xFF), TextAlignmentOptions.Center);
+            Stretch(handLabel.rectTransform);
+            handLabel.raycastTarget = false;
+            if (!Art(handImg, _art.handsHold, _art.handsPlace, false, handLabel)) Place(handImg.rectTransform, _art.handsPlace);
+            handImg.preserveAspect = true;
+            var handsView = handsRoot.AddComponent<HandsView>();
+            handsView.Set("hand", handImg.rectTransform)
+                     .Set("image", handImg)
+                     .Set("group", handsGroup)
+                     .Set("placeholderLabel", handLabel)
+                     .Set("catTarget", interCat.rectTransform)
+                     .Set("catView", catView)
+                     .Set("holdSprite", _art.handsHold)
+                     .Set("gestureSprites", new List<Sprite>(_art.handsGesture ?? new List<Sprite>()))
+                     .Set("tapSprites", new List<Sprite>(_art.handsTap ?? new List<Sprite>()))
+                     .Set("memoSprite", _art.handsMemo)
+                     .Set("presentSprite", _art.handsPresent)
+                     .Set("slamSprites", new List<Sprite>(_art.handsSlam ?? new List<Sprite>()))
+                     .Set("reachSprite", _art.handsReach);
 
             var interHotspotRects = new (string id, float x0, float y0, float x1, float y1)[]
             {
@@ -1403,8 +1440,16 @@ namespace ItIsYou.EditorTools
                 recallOverlay.SetActive(false);
             }
 
+            // 회상 그림 위로 위에서 떨어지는 작은 컷 (2026-11-30, 회상E3_2) — 그림과 같은 자리 · 같은 크기, 평소엔 꺼 둔다.
+            var cutsceneInset = Img("Inset", cutsceneRt, Color.white);
+            Stretch(cutsceneInset.rectTransform);
+            cutsceneInset.raycastTarget = false;
+            cutsceneInset.preserveAspect = true;
+            cutsceneInset.gameObject.SetActive(false);
+            if (recallOverlay != null) recallOverlay.transform.SetAsLastSibling();
+
             var cutsceneView = cutsceneScreen.AddComponent<CutsceneScreenView>();
-            cutsceneView.Set("image", cutsceneImg).Set("label", cutsceneLabel).Set("recallOverlay", recallOverlay);
+            cutsceneView.Set("image", cutsceneImg).Set("label", cutsceneLabel).Set("recallOverlay", recallOverlay).Set("inset", cutsceneInset);
             cutsceneLabel.gameObject.SetActive(chapter.CutsceneImage == null);
             if (chapter.CutsceneImage != null)
             {
@@ -1540,6 +1585,7 @@ namespace ItIsYou.EditorTools
 
             // 대사창은 새로 만든 전면 배경들보다 위에 있어야 한다.
             dialoguePanel.transform.SetAsLastSibling();
+            handsRoot.transform.SetAsLastSibling();   // 심문 화면 안에서 맨 위 — 그래도 수첩 대사창(화면 루트)보다는 아래
             bubbleRoot.transform.SetAsLastSibling();
             cineRoot.transform.SetAsLastSibling();
             topBar.transform.SetAsLastSibling();
@@ -1960,6 +2006,7 @@ namespace ItIsYou.EditorTools
                 .Set("cursor", cursor)
                 .Set("cutsceneView", cutsceneView)
                 .Set("characterBindings", BuildCharacterBindings(("SEPI", characterView), ("CAT", catView)));
+            handsView.Set("dialogue", presenter).Set("interrogation", interrogation).Set("flow", flow);
 
             var accusation = accuseScreen.AddComponent<AccusationView>();
             accusation.Set("dialogue", presenter)
@@ -2148,6 +2195,10 @@ namespace ItIsYou.EditorTools
             model.transform.SetParent(stageGo.transform, false);
             model.transform.localPosition = Vector3.zero;
             SetLayer(model.transform, layer);
+
+            // 겹쳐 움직이기(2026-11-30) — 모션 층 3개 · Live Face, 모션 표의 [시안] 기본값.
+            Live2DSetup.PrepareModel(model);
+            Live2DSetup.FillDraftDefaults(_art.sepiLive2DMotions);
 
             var actor = model.GetComponent<Live2DActor>() ?? model.AddComponent<Live2DActor>();
             actor.Set("characterId", "SEPI").Set("speaker", SpeakerId.Assistant)

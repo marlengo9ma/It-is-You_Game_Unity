@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7568a7647d7b1d049ae942c55d3cfd3f, type: 3}
+  m_Name: Hyp_Glimpse_L2
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.HypothesisRecipe
+  id: HYP_GLIMPSE_L2
+  title: 
+  objectClueId: CLUE_GLIMPSE
+  leadClueId: LEAD_2
+  result: {fileID: 0}
+  onSuccess:
+    note: 
+    lines: []
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0
+  onFail:
+    note: "\uC5B8\uB4EF \uBCF4\uC774\uB294 \uBB34\uC5B8\uAC00 + #2 \u2014 \uC2E4\uD328"
+    lines:
+    - speaker: 2
+      speakerName: 
+      text: "\uC74C\u2026 \uC758\uC2EC\uC2A4\uB7FD\uAE34 \uD558\uC9C0\uB9CC \uBA85\uD655\uD558\uAC8C
+        \uC774\uC744 \uD655\uC2E0\uC758 \uB2E8\uC11C\uAC00 \uC5C6\uC5B4."
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    - speaker: 2
+      speakerName: 
+      text: "\uC544\uBB34\uB798\uB3C4 \uB2E4\uC2DC \uC0DD\uAC01\uD574 \uBD10\uC57C\uACA0\uAD70."
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0

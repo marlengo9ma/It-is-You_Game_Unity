@@ -23,7 +23,7 @@ namespace ItIsYou.Deduction
     public readonly struct HypothesisResult
     {
         public readonly HypothesisOutcome Outcome;
-        /// <summary>성공이면 맞은 조합식.</summary>
+        /// <summary>성공이면 맞은 조합식. 실패면 그 짝의 실패 칸(결과 없는 조합식 — 대사가 정해져 있다), 없으면 null.</summary>
         public readonly HypothesisRecipe Recipe;
         /// <summary>몇 번째 실패인가 (1부터). 실패가 아니면 0.</summary>
         public readonly int FailRound;
@@ -103,8 +103,8 @@ namespace ItIsYou.Deduction
         public bool TriedAndFailed(string a, string b) => _triedPairs.Contains(PairKey(a, b));
 
         /// <summary>단서 종류가 자리에 맞는가. 왼쪽은 물품, 오른쪽은 정황(증언·리액션).</summary>
-        public static bool IsObjectSide(ClueDefinition c) => c != null && c.Kind == ClueKind.Object;
-        public static bool IsLeadSide(ClueDefinition c) => c != null && (c.Kind == ClueKind.Testimony || c.Kind == ClueKind.Reaction);
+        public static bool IsObjectSide(ClueDefinition c) => c != null && c.UsableInDeduction && c.Kind == ClueKind.Object;
+        public static bool IsLeadSide(ClueDefinition c) => c != null && c.UsableInDeduction && (c.Kind == ClueKind.Testimony || c.Kind == ClueKind.Reaction);
 
         /// <summary>물품 단서 하나와 정황 단서 하나로 가설 도출을 시도한다.</summary>
         public HypothesisResult TryCombine(ClueDefinition objectClue, ClueDefinition leadClue)
@@ -114,7 +114,12 @@ namespace ItIsYou.Deduction
 
             var recipe = _chapter.FindHypothesis(objectClue.Id, leadClue.Id);
 
+            // 2026-11-30 — 결과가 없는 조합식은 '이 짝은 이어지지 않는다'와 그때의 대사를 정해 둔 실패 칸이다.
+            var failRecipe = recipe != null && recipe.Result == null ? recipe : null;
+            if (failRecipe != null) recipe = null;
+
             // 이미 세운 가설을 또 이으면 아무 일도 없다 — 시도로 치지 않는다.
+            // 노션 2026-11-30: "다른 조합의 동일한 가설이나 같은 조합의 동일한 가설을 반복해서 추론 시도할 경우 … 추론 보류(잉크 소모 없음)".
             if (recipe != null && recipe.Result != null && _inventory.Has(recipe.Result.Id))
                 return new HypothesisResult(HypothesisOutcome.Duplicate, recipe, 0, false);
 
@@ -140,16 +145,16 @@ namespace ItIsYou.Deduction
             FailCount++;
 
             if (Ink > 0)
-                return new HypothesisResult(HypothesisOutcome.Fail, null, FailCount, false);
+                return new HypothesisResult(HypothesisOutcome.Fail, failRecipe, FailCount, false);
 
             if (HypothesisCount == 0)
             {
                 Finish(false);
-                return new HypothesisResult(HypothesisOutcome.Fatal, null, FailCount, true);
+                return new HypothesisResult(HypothesisOutcome.Fatal, failRecipe, FailCount, true);
             }
 
             Finish(true);
-            return new HypothesisResult(HypothesisOutcome.Fail, null, FailCount, true);
+            return new HypothesisResult(HypothesisOutcome.Fail, failRecipe, FailCount, true);
         }
 
         /// <summary>가득 찬 가설 칸에서 하나를 지우고, 기다리던 새 가설을 저장한다.</summary>

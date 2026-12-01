@@ -46,7 +46,8 @@ namespace ItIsYou.Data
         /// <paramref name="collectedClueIds"/> 에 이미 있는 단서는 밑줄을 지우고 수집 완료 색으로 칠한다.
         /// <paramref name="collectable"/> 이 false 면(예: 기억 짐작에서 왜곡된 구간) 링크 자체를 만들지 않는다.
         /// </summary>
-        public static string ToRichText(string source, ICollection<string> collectedClueIds, bool collectable = true)
+        public static string ToRichText(string source, ICollection<string> collectedClueIds, bool collectable = true,
+            System.Func<string, bool> isAvailable = null)
         {
             if (string.IsNullOrEmpty(source)) return string.Empty;
 
@@ -61,6 +62,10 @@ namespace ItIsYou.Data
                 var alreadyCollected = collectedClueIds != null && collectedClueIds.Contains(id);
                 if (alreadyCollected)
                     return $"<color={HighlightColor}>{body}</color>";
+
+                // 2026-11-30 — 그 심증의 문단을 이미 다 모았으면 이 자리는 밑줄 없이 평문으로.
+                if (isAvailable != null && !isAvailable(id))
+                    return body;
 
                 return $"<link=\"{id}\"><u>{body}</u></link>";
             });

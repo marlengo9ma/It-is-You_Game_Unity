@@ -194,9 +194,11 @@ namespace ItIsYou.EditorTools
                 "객실내 테이블 위의 각종 신문, 서류들과, 주변 바닥에서 확인이 가능했다.\n\n" +
                 "아마도 누군가가 급하게 움직이면서 실수를 했거나, <hl>자유분방하고 빠르게 움직이는 무언가에 의해 쏟아졌을 것이다.</hl>";
 
+            // 2026-11-27 노션 시스템 기획 갱신. 강조(<hl>) 자리는 노션에 표시가 없어 '반짝이는 무언가' 문장에 두었다.
             public const string Glimpse =
-                "어디서 많이 본 듯한 형태의 일부분. 지금은 고양이의 아래에 깔려있다.\n" +
-                "<hl>아마 당신이 찾고있는 물건의 일부분 일지도 모른다.</hl>";
+                "고양이가 앉아 있음으로 인해 미처 치우지 못한 잡다한 신문과 서류들이 고양이 아래에 깔려있다. " +
+                "<hl>…자세히보니 반짝이는 무언가가 보인다.</hl> " +
+                "고양이의 아래에 깔려있기에 자세히 볼 수는 없지만 종이가 아닌 무언가의 일부분일지도 모른다.";
 
             // 2026-10-13 〈시스템 기획〉: ">> 수집 시 나레이션" 두 줄은 NewspaperCollect 로, ">> 수집품 클릭 시" 의 기사만 여기에.
             // 기사 제목의 꺾쇠는 TMP 가 태그로 읽지 않도록 noparse 로 감싼다.
@@ -350,6 +352,26 @@ namespace ItIsYou.EditorTools
             N("그렇게 두 용의자(?)를 자리에 앉힌 뒤, 당신은 진지한 눈으로 재차 주변과 두 사람을 " +
               "흝어보며 말을 꺼냈다."));
 
+        /// <summary>심증 0개 게임오버 뒤 '심문부터 다시' — 기시감 독백이 끼어 있다. 노션 원문(2026-11-30, 갈색 표시 줄).</summary>
+        public static DialogueSequence BeforeSuspectSelectRetry() => Seq("두 용의자를 자리에 앉히다 — 다시 (기시감)",
+            N("당신은 대부분 정돈이 되었음에도 어딘가 어색하게 주변을 정돈하고 있던 조수를 나즈막히 불러 " +
+              "멈추게 하고 고양이가 엎드려 있는 테이블 자리에 앉아 소녀를 부른다."),
+            P("보조 수사관? 잠시 이리로 와 앉아보도록."),
+            A("..네? 저, 저요?", ExpressionId.Surprised),
+            I("음…?"),
+            N("당신은 왠지 모를 기시감을 느꼈다."),
+            N("하지만 이내 당신은 별일 아니라고 생각하며, 다시금 상황에 집중하며 정신을 가다듬고 행동을 이어간다."),
+            N("그런 분위기 탓일까? 늘어지게 하품만 하던 검은 고양이가 스윽하고 당신의 눈치를 보더니, " +
+              "마치 어딘가로 도망가려는 듯 자세를 일으키려 한다."),
+            N("당신은 그런 고양이에게 조차, 마치 ‘너도 가만히 있어’라는 듯이 날카롭게 째려보았고"),
+            N("그런 당신의 카리스마에 무서움을 느꼈는지 당신의 눈치를 보고는 애초부터 움직일 생각이 " +
+              "없었다는 듯이 다시 자세를 고쳐 앉았다."),
+            P("…"),
+            Line(SpeakerId.Cat, "…..먁."),
+            P("그래, 너도 포함이야"),
+            N("그렇게 두 용의자(?)를 자리에 앉힌 뒤, 당신은 진지한 눈으로 재차 주변과 두 사람을 " +
+              "흝어보며 말을 꺼냈다."));
+
         /// <summary>
         /// step.1 — 용의자 선택 화면에서 먼저 오가는 대화.
         ///
@@ -387,7 +409,8 @@ namespace ItIsYou.EditorTools
             Seq("시간 경과 1회차",
                 A("제,제가 신경써서 조금 더 찾아볼테니까요!", ExpressionId.Nervous, "(당신의 기분을 살핀다)")),
             Seq("시간 경과 2회차",
-                A("…아니면 새로 사시는 건 어때요? 아까 보니까 기차내 매점에서 다양한 잡화도 팔던 걸요?",
+                // 2026-11-30 노션: 파란색 — 일반 수집품/기록(추론 사용불가). 밑줄을 눌러 기록으로 모은다.
+                A("…아니면 새로 사시는 건 어때요? 아까 보니까 <clue=REC_STORE>기차내 매점</clue>에서 <clue=REC_GOODS>다양한 잡화</clue>도 팔던 걸요?",
                   ExpressionId.Smile)),
             Seq("시간 경과 3회차",
                 A("…저기, 수사관님? 괜찮으신거죠…?", ExpressionId.Nervous)),
@@ -432,8 +455,8 @@ namespace ItIsYou.EditorTools
         /// <summary>A 초회 — 봤다는 것까지는 인정한다. 밑줄 구간이 증언 단서가 된다.</summary>
         public static DialogueSequence ChoiceAPass() => Seq("A 초회 — 봤다는 것까지는 인정",
             P(ChoiceALabel),
-            A("사,사실은… <clue=TES_SAW_IT>아까 봤던 것 같긴 한데요…</clue>",
-              ExpressionId.Nervous, "(고양이와 당신을 번갈아보며 고민하는 모습)", StageAnimation.GlanceCat),
+            Lead(A("사,사실은… 아까 봤던 것 같긴 한데요…",
+              ExpressionId.Nervous, "(고양이와 당신을 번갈아보며 고민하는 모습)", StageAnimation.GlanceCat), "LEAD_2@a1"),
             P("오, 다행이네요. 그래서 어디서 봤을까요?"),
             A("음…역시 잘 모르겠어요. 죄송해요, 수사관님…", ExpressionId.Sad,
               "(고민하는 듯 눈을 감고 생각하는 듯 하다가, 작은 한숨 후, 미안하다는 듯 옅은 미소를 지으며)",
@@ -446,7 +469,7 @@ namespace ItIsYou.EditorTools
 
         public static DialogueSequence ChoiceAPass2() => Seq("A 2회 — 알긴 알지만 모른다",
             P(ChoiceALabel2),
-            A("저도 수사관님께서 무슨 만년필을 이야기하시는 건지는 알 것 같아요. 하지만… 역시 지금 어디에 있는 지에 대해서는 잘 모르겠어요…",
+            A("저도 수사관님께서 무슨 만년필을 이야기하시는 건지는 알 것 같아요. 하지만… 역시 <clue=LEAD_1@a2>지금 어디에 있는 지에 대해서</clue>는 잘 모르겠어요…",
               ExpressionId.Nervous, "(살짝 눈을 피하며)", StageAnimation.LookAway),
             P("흐음…그렇군요, 우선 알겠습니다."),
             A("자리 비우실 때에 가져가셨거나 하신 건 아니시죠? 있다가 복도 쪽도 한 번 찾아볼게요!",
@@ -462,7 +485,7 @@ namespace ItIsYou.EditorTools
 
         /// <summary>A 3회 뒤의 &lt;시간 경과&gt; — 처음으로 고양이를 입에 올린다.</summary>
         public static DialogueSequence ChoiceAIdle3() => Seq("A 3회 — 시간 경과",
-            A("…호,혹시라도 저 고양이가 가져갔다거나…?", ExpressionId.Nervous,
+            A("…호,혹시라도 저 <clue=LEAD_2@a3>고양이가 가져갔다거나</clue>…?", ExpressionId.Nervous,
               "(계속 눈치를 보다가)", StageAnimation.GlanceCat));
 
         public static DialogueSequence ChoiceAPass4() => Seq("A 4회 — 저도 속상해요",
@@ -484,11 +507,11 @@ namespace ItIsYou.EditorTools
         public static DialogueSequence ChoiceAAfterB() => Seq("A (B 이후, 1번째 교차) — 거짓과 진실을 섞는다",
             P(ChoiceALabelAfterB1),
             P(ChoiceALabelAfterB2),
-            A("…처음 자리에 앉으셨을 때는… <clue=TES_SAW_IT>분명히 저도 봤던 것 같긴 한데요.</clue>",
+            A("…처음 자리에 앉으셨을 때는… 분명히 저도 봤던 것 같긴 한데요.",
               ExpressionId.Flustered, "(바뀐 태도에 조금 당황하고 긴장한 듯)", StageAnimation.Tremble),
             P("오, 다행이네요. 그래서 어디서 봤을까요?"),
-            A("음…역시 그 이후로는 잘 모르겠어요. 도움이 못 되어서 죄송해요, 수사관님.", ExpressionId.Sad,
-              "(고민하는 듯 눈을 감고 생각하는 듯 하다가, 고양이 쪽을 힐끗 바라보며)", StageAnimation.GlanceCat),
+            Lead(A("음…역시 그 이후로는 잘 모르겠어요. 도움이 못 되어서 죄송해요, 수사관님.", ExpressionId.Sad,
+              "(고민하는 듯 눈을 감고 생각하는 듯 하다가, 고양이 쪽을 힐끗 바라보며)", StageAnimation.GlanceCat), "LEAD_2@ab"),
             I("거짓말과 진실을 섞어서 이야기하는 것 같군…이유는 모르겠지만서도 일단 만년필의 행방 자체를 모르는 반응은 아니야."));
 
         /// <summary>2번째 교차 — A &gt; B 이후 다시 A. 장난으로 받아들인 조수가 실망한다. 심문 강제 종료.</summary>
@@ -561,9 +584,9 @@ namespace ItIsYou.EditorTools
             A("엥? 그, 그게 아니라요, 수사관님…", ExpressionId.Flustered,
               "(당신의 적대적인 언행에 당황한 듯, 눈을 못 마주치며 동공이 떨리는 모습)", StageAnimation.Tremble),
             P(ChoiceBPressLine),
-            A("아니에요, 저는 훔치거나 하지 않았어요! 제가 당황한 건 그런 이유가 아니라, 그저…", ExpressionId.Sad,
+            Lead(A("아니에요, 저는 훔치거나 하지 않았어요! 제가 당황한 건 그런 이유가 아니라, 그저…", ExpressionId.Sad,
               "(당신의 공격적인 언행에 다소 당혹스럽지만 최대한 감정을 가다듬고는 억울한 표정을 지으며) " +
-              "(고양이쪽을 힐끔 힐끔 바라보며 고민하는 모습)", StageAnimation.GlanceCat),
+              "(고양이쪽을 힐끔 힐끔 바라보며 고민하는 모습)", StageAnimation.GlanceCat), "LEAD_2@b1"),
             I("거짓말을 하는 것 같지는 않은데… 뭔가 숨기는 것 같아 보이는군."));
 
         /// <summary>&lt;시간 경과_a&gt; — B 초회와 1번째 교차 B 뒤. 끝나면 [신뢰도 하락 및 게임 오버에 대한 경고와 설명].</summary>
@@ -605,10 +628,10 @@ namespace ItIsYou.EditorTools
             A("제가 만년필을 가져갈 이유도, 만약에라도 행방을 알고 있다면…", ExpressionId.Sad),
             A("굳이 숨길 이유도 없는걸요.", ExpressionId.Sad),
             Line(SpeakerId.Protagonist, "그래도 예상이 가는 이유가 있기 때문에 숨기는 거 아닙니까!",
-                ExpressionId.Neutral, "(책상을 내려치며)"),
+                ExpressionId.Neutral, "(책상을 내려치며)", StageAnimation.Slam),
             A("저는 그저 고양이랑 놀아준 것뿐이라고요!", ExpressionId.Flustered,
               "(모르겠다는 듯 질끈 눈을 감으며)", StageAnimation.Shrink),
-            A("…아마 그 때 어디론가 튕겨나간 거 아닐까 싶긴하네요…", ExpressionId.Sad, "(입삐죽하며)"));
+            A("<clue=LEAD_3@b3a>…아마 그 때 어디론가 튕겨나간 거 아닐까 싶긴하네요…</clue>", ExpressionId.Sad, "(입삐죽하며)"));
 
         /// <summary>B 3회 연속 -B — &lt;시간 경과_a&gt; 출현.</summary>
         public static DialogueSequence ChoiceBPass3B() => Seq("B 3회 연속 -B (시간 경과_a 출현)",
@@ -618,10 +641,10 @@ namespace ItIsYou.EditorTools
             A("제가 만년필을 가져갈 이유도, 만약에라도 행방을 알고 있다면…", ExpressionId.Sad),
             A("굳이 숨길 이유도 없는걸요.", ExpressionId.Sad),
             Line(SpeakerId.Protagonist, "그래도 예상이 가는 이유가 있기 때문에 숨기는 거 아닙니까!",
-                ExpressionId.Neutral, "(책상을 내려치며)"),
+                ExpressionId.Neutral, "(책상을 내려치며)", StageAnimation.Slam),
             A("저는 그저 고양이랑 놀아준 것뿐이라고요!", ExpressionId.Flustered,
               "(모르겠다는 듯 질끈 눈을 감으며)", StageAnimation.Shrink),
-            A("…아마 그 때 어디론가 튕겨나간 거 아닐까 싶긴하네요…", ExpressionId.Sad, "(입삐죽하며)"));
+            A("<clue=LEAD_3@b3b>…아마 그 때 어디론가 튕겨나간 거 아닐까 싶긴하네요…</clue>", ExpressionId.Sad, "(입삐죽하며)"));
 
         /// <summary>B 3회 연속 뒤의 &lt;시간 경과&gt;.</summary>
         public static DialogueSequence ChoiceBIdle3() => Seq("B 3회 연속 — 시간 경과",
@@ -650,7 +673,7 @@ namespace ItIsYou.EditorTools
               "(당신의 갑작스럽게 바뀐 태도와 적대적인 언행에 당황한 듯, 눈을 못 마주치며 동공이 떨리는 모습)",
               StageAnimation.Tremble),
             Line(SpeakerId.Protagonist, "표정 행동 수사관 앞에서 거짓말을 내뱉으면서까지, 고급 만년필이 탐난 건가요?",
-                ExpressionId.Neutral, "(책상을 내려치며)"),
+                ExpressionId.Neutral, "(책상을 내려치며)", StageAnimation.Slam),
             P("그게 아니라면 뭐죠?"),
             P("제가 모르는 새에 본부에서는 보조 수사관 이수 과목에 ‘현장에서의 짐 관리’같은 과목이라도 포함되었었나 보죠?"),
             A("아니에요, 저는 훔치거나 하지 않았어요! 제가 당황한 건 그런 이유가 아니라, 그저…", ExpressionId.Sad,
@@ -690,9 +713,9 @@ namespace ItIsYou.EditorTools
             A("그렇다면 다행이네요! 그건 그렇고 이렇게 멋진 리본을 까먹고 두고가시다니, 제가 안 가져왔으면 어쩔 뻔 했어요?",
               ExpressionId.Smile, "(당신의 말에 안심한 듯 하다가, 장난스러운 표정으로)"),
             P("…고양이 털도 붙어 있고 커피 자국도 그렇고. 멋진 리본이라기엔 이제는 조금 아쉬워졌군요."),
-            A("그,그러게요. 하,하핫…", ExpressionId.Flustered,
+            Lead(A("그,그러게요. 하,하핫…", ExpressionId.Flustered,
               "(당신의 고양이라는 단어에 대한 반응으로 다소 비이상적인 당혹감을 보여주며) (결국 시선을 피하며 얼머무린다)",
-              StageAnimation.LookAway),
+              StageAnimation.LookAway), "LEAD_2@c1"),
             I("고양이 때문에 오염된 것은 확실해 보이는군. 그런데… 마치 다른 이유라도 있는 듯한 반응인걸."));
 
         public static DialogueSequence ChoiceCPass2() => Seq("C 2회",
@@ -800,7 +823,7 @@ namespace ItIsYou.EditorTools
         public static List<ChoicePass> CatARounds() => new List<ChoicePass>
         {
             Round(CatALabel, Seq("고양이 A 초회 — 쓰다듬는다",
-                Line(SpeakerId.Protagonist, "내가 매우 아끼는 만년필이라. 그러니 행방을 꼭 알려주었음 합니다.", ExpressionId.Neutral, PetDirection),
+                Line(SpeakerId.Protagonist, "내가 매우 아끼는 만년필이라. 그러니 행방을 꼭 알려주었음 합니다.", ExpressionId.Neutral, PetDirection, StageAnimation.PetCat),
                 K("그르릉…", "(그저 쓰다듬음에 기분이 좋아진 듯 그르릉거리는 모습)", ExpressionId.Smile),
                 P("음, 그렇군요."),
                 A("…혹시 조사관님은 고양이들의 언어도 알아들으시는 건가요…?", ExpressionId.Surprised),
@@ -813,7 +836,7 @@ namespace ItIsYou.EditorTools
                 I("뭔가 반응은 있는 듯 한데..."))),
             Round("혹, 이 정도 크기의 만년필에 대해서…정말 모릅니까?", Seq("고양이 A 3회",
                 P("혹, 이 정도 크기의 만년필에 대해서…정말 모릅니까?"),
-                K("웨옹…", "(시선을 피하며 앉아 있는 자세로 몸을 꼼지락 거린다.)", ExpressionId.Nervous, StageAnimation.LookAway),
+                Lead(K("웨옹…", "(시선을 피하며 앉아 있는 자세로 몸을 꼼지락 거린다.)", ExpressionId.Nervous, StageAnimation.LookAway), "LEAD_4@ka3"),
                 I("음? 뭔가 확실한 반응이 있군. 똑똑한 아이로 보이니 비슷한 거라도 본 적이 있는게 분명해."))),
             Round("…야옹.", Seq("고양이 A 4회",
                 P("…야옹."),
@@ -824,13 +847,13 @@ namespace ItIsYou.EditorTools
                 P("…먀,아옹."),
                 K("그르릉~", "(웃으며 꼬리가 세워진다.)", ExpressionId.Smile))),
             Round("하아…이게 무슨 짓인지.", Seq("고양이 A 6회",
-                Line(SpeakerId.Protagonist, "하아…이게 무슨 짓인지.", ExpressionId.Neutral, PetDirection),
+                Line(SpeakerId.Protagonist, "하아…이게 무슨 짓인지.", ExpressionId.Neutral, PetDirection, StageAnimation.PetCat),
                 K("므응?", null, ExpressionId.Thinking),
                 A("하하…", ExpressionId.Nervous))),
             // "B선택지 이후, 선택 시" — 이후 위와 동일(<시간 경과> 도 초회의 것).
             Alternation(1, CatAAfterB1 + " " + CatAAfterB2, Seq("고양이 A (B 이후, 1번째 교차)",
                 P(CatAAfterB1),
-                Line(SpeakerId.Protagonist, CatAAfterB2, ExpressionId.Neutral, PetDirection),
+                Line(SpeakerId.Protagonist, CatAAfterB2, ExpressionId.Neutral, PetDirection, StageAnimation.PetCat),
                 K("", "(마치 무슨 말을 하느냐는 듯 귀를 쫑긋 거리는 모습)", ExpressionId.Thinking),
                 P("…음, 그렇군요."),
                 A("…혹시 조사관님은 고양이들의 언어도 알아들으시는 건가요…?", ExpressionId.Surprised),
@@ -857,7 +880,7 @@ namespace ItIsYou.EditorTools
         public static List<ChoicePass> CatBRounds() => new List<ChoicePass>
         {
             Round(CatBLabel, Seq("고양이 B 초회 — 책상을 내려치며 째려본다",
-                Line(SpeakerId.Protagonist, "", ExpressionId.Neutral, SlamDirection),
+                Line(SpeakerId.Protagonist, "", ExpressionId.Neutral, SlamDirection, StageAnimation.Slam),
                 K("므으응…", "(당신의 갑작스러운 행동에 놀란 듯 하다가 곧 반항하듯이 눈을 째려보며 꼬리를 탁탁 치며 찡그린다.)", ExpressionId.Angry, StageAnimation.Glare),
                 A("ㅅ,수사관님? 이야기를 해 보신다지 않으셨어요?", ExpressionId.Flustered)), CatIdleGrumble()),
             // 2회 연속 -B (앞서 <단서_고양이 밑에 깔린 무언가>를 미획득 했을 시) — 기본 칸
@@ -865,7 +888,7 @@ namespace ItIsYou.EditorTools
                 P("뭐, 어쩌자는 거죠? 제가 뭘 찾고 있는지는 알텐데요?"),
                 K("햐아악.", "(당신의 날카로운 태도가 마음에 안 드는 듯, 하악질한다.)", ExpressionId.Angry, StageAnimation.Fume),
                 A("저… 수사관님? 상대가 고양이인건 알고 계신거죠?", ExpressionId.Nervous),
-                K("", "(꼼지락 거리더니 고개를 획 돌려버린다.)", ExpressionId.Sly, StageAnimation.LookAway))),
+                Lead(K("", "(꼼지락 거리더니 고개를 획 돌려버린다.)", ExpressionId.Sly, StageAnimation.LookAway), "LEAD_4@kb2b"))),
             Round("알아 듣고 있는 거,", Seq("고양이 B 3회 연속",
                 P("알아 듣고 있는 거, 다 알고 있습니다!"),
                 K("…므응?", "(찡그린 표정으로 갸웃거린다)", ExpressionId.Thinking),
@@ -887,11 +910,11 @@ namespace ItIsYou.EditorTools
                 P("그 밑에 깔려있는 거, 제가 찾고 있는 것 같은데. 아직도 엉덩이가 무겁군요?"),
                 K("햐아악.", "(당신의 날카로운 태도가 마음에 안 드는 듯, 하악질한다.)", ExpressionId.Angry, StageAnimation.Fume),
                 P("뭐, 어쩌자는 거죠?"),
-                K("", "(꼼지락 거리더니 고개를 획 돌려버린다.)", ExpressionId.Sly, StageAnimation.LookAway)),
+                Lead(K("", "(꼼지락 거리더니 고개를 획 돌려버린다.)", ExpressionId.Sly, StageAnimation.LookAway), "LEAD_4@kb2a")),
                 requiresSeenIdleKey: "HAS:CLUE_GLIMPSE"),
             // "A선택지 이후 선택 시" — 이후 위와 동일.
             Alternation(1, CatBLabel, Seq("고양이 B (A 이후, 1번째 교차)",
-                Line(SpeakerId.Protagonist, "", ExpressionId.Neutral, SlamDirection),
+                Line(SpeakerId.Protagonist, "", ExpressionId.Neutral, SlamDirection, StageAnimation.Slam),
                 K("에옹…", "(당신의 갑작스러운 행동에 놀란 듯 하다가 겁을 먹은 듯 울먹인다.)", ExpressionId.Fearful, StageAnimation.Shrink),
                 A("ㅅ,수사관님?, 아무리 그래도…", ExpressionId.Flustered),
                 I("겁을 먹으면 놀라서 도망갈 만도 한데… 계속 저 자리를 고수하는 군.")), CatIdleGrumble()),
@@ -900,7 +923,7 @@ namespace ItIsYou.EditorTools
                 P(CatBSecondCross1),
                 P(CatBSecondCross2),
                 K(",,,먀악", "(당신의 행동에, 한 숨을 쉬며 고개를 옆으로 휙 돌려버리며)", ExpressionId.Sly, StageAnimation.LookAway),
-                A("수사관님…? 고양이는 말을 못해요…", ExpressionId.Nervous),
+                A("수사관님…? 고양이는 인간의 말을 하지 못해요…", ExpressionId.Nervous),
                 P("…"),
                 I("…더 이상 이야기하다가는 이상한 눈초리를 받겠군."),
                 I("고양이도 흥미를 잃어버린 모양이고. 더 이상 심문을 이어가긴 어렵겠어.")), breaksTrust: true),
@@ -914,7 +937,7 @@ namespace ItIsYou.EditorTools
         {
             Round(CatCLabel, Seq("고양이 C 초회",
                 P(CatCLabel),
-                K("먀,먁…", "(당신의 눈치를 보듯 눈을 피하며)", ExpressionId.Nervous, StageAnimation.LookAway),
+                Lead(K("먀,먁…", "(당신의 눈치를 보듯 눈을 피하며)", ExpressionId.Nervous, StageAnimation.LookAway), "LEAD_4@kc1"),
                 P("…뭐 됐습니다. 이건 당신이 들어오면서 그런거죠?"),
                 K("야,야옹…야옹…", "(딴청하는 듯 울어대며)", ExpressionId.Nervous),
                 P("깨지거나 누가 다치진 않았으니 다행입니다."),
@@ -936,7 +959,7 @@ namespace ItIsYou.EditorTools
                 A("…풉.. 아, 죄송해요. 의외의 모습이라…", ExpressionId.Smile),
                 P("크흠…"))),
             Round("하아…이게 무슨 짓인지.", Seq("고양이 C 6회",
-                Line(SpeakerId.Protagonist, "하아…이게 무슨 짓인지.", ExpressionId.Neutral, PetDirection),
+                Line(SpeakerId.Protagonist, "하아…이게 무슨 짓인지.", ExpressionId.Neutral, PetDirection, StageAnimation.PetCat),
                 K("므응?", null, ExpressionId.Thinking),
                 A("하하…", ExpressionId.Nervous))),
         };
@@ -962,41 +985,44 @@ namespace ItIsYou.EditorTools
             P("이제 정리를 한 번 해볼까요."),
             A("아,네…", ExpressionId.Nervous));
 
-        // ================================================================ [임시] 단서 조합 · 2차 심문
-        // 추론 진입(DeductionIntro)과 팝업 뒤 잉크 대사(DeductionAfterTutorial)는 노션 원문(2026-11-20).
-        // 그 밖의 조합 반응 · 2차 심문 · 지목은 노션에 아직 없어, 2026-09-23 기획(가설 조합 · 잉크 · 2차 심문 공용 토큰 ·
-        // 지목 → 엔딩)을 시험하기 위해 지어 넣은 자리 채우기 텍스트. 원문이 생기면 통째로 교체한다.
+        // ================================================================ 추론 · 2차 심문 · 지목 (2026-11-30 노션)
+        // 추론 페이즈의 진입 · 조합표 · 실패 · 중복 · 잉크 소진 · 마무리, 2차 심문은 노션 원문(2026-11-30).
+        // [임시] / [시안] 표시가 붙은 것만 클로드가 지어 넣은 자리 채우기 — 지목의 추론 갈래(노션에 없음)와 일반 실패 대사 등.
 
-        /// <summary>&lt;화면 전환-추론&gt; — 추론 페이즈 진입 대사. 노션 Phase.추론 원문(2026-11-20).</summary>
+        /// <summary>&lt;화면 전환-추론&gt; — 추론 페이즈 진입 대사. 노션 Phase.추론 원문.</summary>
         public static DialogueSequence DeductionIntro() => Seq("추론 페이즈 진입",
             I("이제까지 모은 단서들과 정황들을 추합할 차례야."),
             N("당신은 앞서 모았던 단서들을 정리해 보았다."),
             I("앞선 심문을 통해 얻었던 정황 한 가지와 이와 이어지는 수집품이나 기록 한 가지..."),
             I("두 개를 이어서 하나의 그럴 듯한 [가설]로 추론을 하는거야."));
 
-        /// <summary>추론 튜토리얼 팝업 뒤 '하단 대화창' — 잉크 이야기. 노션 Phase.추론 원문(2026-11-20).</summary>
+        /// <summary>
+        /// 추론 게임오버 뒤 '추론부터 다시' — 진입 대사에 기시감 독백이 붙는다. 노션 원문(2026-11-30, 갈색 표시 줄).
+        /// </summary>
+        public static DialogueSequence DeductionIntroRetry() => Seq("추론 페이즈 진입 — 다시 (기시감)",
+            I("이제까지 모은 단서들과 정황들을 추합할 차례야."),
+            N("당신은 앞서 모았던 단서들을 정리해 보았다."),
+            I("앞선 심문을 통해 얻었던 정황 한 가지와 이와 이어지는 수집품이나 기록 한 가지..."),
+            I("두 개를 이어서 하나의 그럴 듯한 [가설]로 추론을 하는거야."),
+            I("음…?"),
+            N("당신은 왠지 모를 기시감을 느꼈다."),
+            N("하지만 이내 당신은 별일 아니라고 생각하며, 다시금 상황에 집중하며 정신을 가다듬고 행동을 이어간다."));
+
+        /// <summary>추론 튜토리얼 팝업 뒤 '하단 대화창' — 잉크 이야기. 노션 Phase.추론 원문.</summary>
         public static DialogueSequence DeductionAfterTutorial() => Seq("추론 — 팝업 뒤 잉크",
             I("그나저나 여분으로 가지고 있던 만년필은 카트리지 형식이 아니라서 한 번에 쓸 수 있는 잉크가 얼마 되지 않는군."),
             I("앞으로도 상황을 앞에 두고 잉크를 계속 충전하면서 추론을 적어볼 수는 없는 노릇이니…"),
             I("가설을 메모할 때에 허투로 잉크를 낭비하지 않도록 주의해야겠어."));
 
-        /// <summary>[임시] 실패 회차별 반응. 1회, 2회, 3회 이상.</summary>
+        /// <summary>[임시] 조합표에 없는 짝(예: 신문 + 심증)을 이었을 때의 일반 실패 — 실패 회차별. 노션 조합표에 있는 짝은 그 짝의 대사가 나온다.</summary>
         public static List<DialogueSequence> DeductionFailures() => new List<DialogueSequence>
         {
-            Seq("[임시] 실패 1회차",
-                A("음… 그 둘은 좀 멀지 않나요?", ExpressionId.Flustered),
-                N("당신은 방금 그은 선을 지웠다. 잉크가 한 방울 말랐다.")),
-            Seq("[임시] 실패 2회차",
-                A("수사관님… 잠깐만요. 조금만 더 천천히 보실래요?", ExpressionId.Nervous, "(수첩을 곁눈질한다)"),
-                N("잉크가 또 한 방울 말랐다.")),
-            Seq("[임시] 실패 3회차",
-                A("…괜찮으세요? 오늘 좀 이상하세요, 수사관님.", ExpressionId.Sad),
-                N("손끝이 떨렸다. 남은 잉크가 얼마 없다.")),
+            Seq("[임시] 실패 1회차", I("음, 너무 벗어난 추측이군. 아무래도 다시 생각해 봐야겠어.")),
         };
 
-        /// <summary>[임시] 같은 가설을 또 세우려 했을 때.</summary>
-        public static DialogueSequence DeductionDuplicate() => Seq("[임시] 중복 가설",
-            I("..이건 이미 적어 둔 가설이다."));
+        /// <summary>같은 가설을 다시 세우려 했을 때 — 추론 보류(잉크 소모 없음). 노션 원문.</summary>
+        public static DialogueSequence DeductionDuplicate() => Seq("추론 보류 — 같은 가설",
+            I("앞서서 생각했었던 가설과 거의 같군. 한 가지에 매몰되어 있는 것은 좋지 않아. 다른 방향의 가설도 추론해보도록 할까."));
 
         /// <summary>
         /// 가설 칸이 가득 찬 채 새 가설이 생겼을 때 — 이 대사 뒤 가운데 새 가설 카드 + 「교체 취소」.
@@ -1009,244 +1035,272 @@ namespace ItIsYou.EditorTools
         public static DialogueSequence NoSuspectsLeft() => Seq("더 이상 심문할 용의자가 없음",
             I("더 이상 심문 할 용의자가 없어. 지금은 가설을 세울 때야."));
 
-        /// <summary>[임시] 잉크가 다 마르고 가설이 하나라도 있어 저절로 끝날 때.</summary>
-        public static DialogueSequence DeductionInkOut() => Seq("[임시] 잉크 소진",
-            N("잉크가 다 말랐다. 더는 그을 수 없다."),
-            A("그래도 이 정도면… 다시 물어볼 수 있을 것 같아요.", ExpressionId.Nervous));
+        /// <summary>❓잉크 소진 시(추론한 가설 1개 이상) — 노션 원문.</summary>
+        public static DialogueSequence DeductionInkOut() => Seq("잉크 소진 — 가설 있음",
+            N("… 잉크를 다 쓴 모양이다. 더 이상의 가설은 정리해두기가 힘들 것으로 보인다."),
+            P("… 자, 다시 한 번 이야기를 나누어보죠."));
 
-        public static DialogueSequence DeductionOutro() => Seq("[임시] 조합 마무리",
-            A("정리됐네요! 그럼… 다시 이야기해 볼까요?", ExpressionId.Smile),
-            I("..이제 물어볼 것이 생겼습니다."));
+        /// <summary>📢잉크가 남아있는 상태에서 추론 페이즈 마무리 시 — 노션 원문.</summary>
+        public static DialogueSequence DeductionOutro() => Seq("추론 마무리 — 잉크 남음",
+            N("당신은 직접 수첩에 정리한 가설들을 재차 읽어보며 만족스럽게 끄덕인다."),
+            P("이제 알겠습니다. 자, 다시 한 번 이야기를 나누어보죠."));
 
-        /// <summary>[임시] 잉크가 다 마른 채 가설이 하나도 없을 때 — 자기 비하 게임오버 직전.</summary>
+        /// <summary>[임시] 예전 자기 비하 독백 — 지금은 게임오버 엔딩 D-2(노션 원문)가 대신한다. 챕터에서 쓰지 않는다.</summary>
         public static DialogueSequence SelfLoathingEnding() => Seq("[임시] 자기 비하",
-            N("잉크가 말랐다. 수첩에는 지운 자국만 남았다."),
-            I("..수사관이라는 사람이, 제 방에서 잃어버린 물건 하나 찾아내지 못하다니."),
-            N("당신은 창밖으로 시선을 돌렸다. 기차는 여전히 달리고 있었다."));
+            N("잉크가 말랐다. 수첩에는 지운 자국만 남았다."));
 
-        // ---- [임시] 가설 조합식 세 개. 튜토리얼은 가설을 2개까지만 저장하므로, 셋째를 만들면 하나를 지워야 한다. ----
+        // ---- 조합표 (노션 '조합에 따른 추론 결과 목록') — 물품 3 × 심증 4 ----
+        // 가설#1 숨기고 있는 이야기 · #2 고양이의 난동 · #3 엉망이 된 주변 · #4 보이는 진실
 
-        /// <summary>[임시] 가설 1 — 언듯 보이는 무언가 + "본 적은 있다" → 만년필은 고양이 아래에.</summary>
-        public static DialogueSequence HypPenUnderCat() => Seq("[임시] 가설 1 성공",
-            I("..'본 적은 있다'. 그리고 고양이 아래에 비죽 나온 것."),
-            I("..처음부터 저기 있었다. 저 녀석이 깔고 앉아 있었을 뿐."),
-            A("…아.", ExpressionId.Surprised, "(고양이 쪽을 보지 않으려 애쓴다)"));
+        private static DialogueSequence Off(string note) => Seq(note, I("음, 너무 벗어난 추측이군. 아무래도 다시 생각해 봐야겠어."));
+        private static DialogueSequence Unsure(string note, string first) => Seq(note,
+            I(first), I("아무래도 다시 생각해 봐야겠군."));
+        private static DialogueSequence Links(string note, params DialogueLine[] lines)
+        {
+            var all = new List<DialogueLine>(lines) { I("이 가설은 충분히 이어져.") };
+            return Seq(note, all.ToArray());
+        }
 
-        /// <summary>[임시] 가설 2 — 리본 + 고양이 이야기에 굳는 표정 → 세피는 고양이 일을 숨기고 있다.</summary>
-        public static DialogueSequence HypSepiHidesCat() => Seq("[임시] 가설 2 성공",
-            I("..리본에 박힌 털, 그리고 '고양이'라는 말에 굳은 얼굴."),
-            I("..리본이 더러워진 건 숨길 일이 아니다. 숨기는 건 고양이 쪽이다."),
-            A("…리본은, 그냥 좀 더러워진 거예요.", ExpressionId.Nervous));
+        // 포장용 고급 리본
+        public static DialogueSequence RibbonLead1() => Seq("리본 + #1 만년필의 행방 — 실패",
+            A("음…? 리본은 제가 챙겨온 게 맞아요. 혹시 무슨 상관이 있는 걸까요?", ExpressionId.Thinking),
+            I("음, 너무 벗어난 추측이군. 아무래도 다시 생각해 봐야겠어."));
+        public static DialogueSequence RibbonLead2() => Links("리본 + #2 고양이를 신경쓰는 듯한 언행 — 가설#1",
+            I("리본의 털과 오염, 계속 이야기를 피하는 듯한 언행, 어떤 상황이였던 저 리본을 가지고서 고양이랑 놀아준 것은 너무나 투명해보이는군."));
+        public static DialogueSequence RibbonLead3() => Seq("리본 + #3 만년필의 상태 — 실패",
+            A("어라…? 리본이요? 혹시 무슨 상관이 있는 걸까요?", ExpressionId.Surprised),
+            I("음… 의심스럽긴 하지만 명확하게 이을 확신의 단서가 없어."),
+            I("아무래도 다시 생각해 봐야겠군."));
+        public static DialogueSequence RibbonLead4() => Seq("리본 + #4 불편한 듯한 자세 — 실패",
+            K("", "(그르릉)", ExpressionId.Smile),
+            I("음, 너무 벗어난 추측이군. 아무래도 다시 생각해 봐야겠어."));
 
-        /// <summary>[임시] 가설 3 — 커피잔 + "본 적은 있다" → 커피가 쏟아진 그때 자리가 바뀌었다.</summary>
-        public static DialogueSequence HypSpillMoment() => Seq("[임시] 가설 3 성공",
-            I("..커피가 쏟아진 뒤로 만년필을 못 봤다. 그 순간에 자리가 바뀌었다."),
-            A("그, 그때는 저도 정신이 없어서…", ExpressionId.Flustered));
+        // 엎질러졌던 커피잔
+        public static DialogueSequence CoffeeLead1() => Links("커피잔 + #1 만년필의 행방 — 가설#2",
+            I("엎질러진 커피잔과 난장판이 되어있던 서류들과 객실 안. 저 고양이가 원인인건 확실하군. 분명 어디선가 들어와서 난동을 부린 거 겠지."));
+        public static DialogueSequence CoffeeLead2() => Links("커피잔 + #2 고양이를 신경쓰는 듯한 언행 — 가설#1",
+            I("엎질러진 커피잔과 난장판이 되어있던 서류들과 객실 안. 계속 이야기를 피하는 듯한 언행도 의심스럽지만, 그녀 본인이 고양이와 놀아준 것은 너무나 투명해보이는군."));
+        public static DialogueSequence CoffeeLead3() => Links("커피잔 + #3 만년필의 상태 — 가설#3",
+            I("그녀의 발언과 어색했던 반응을 미루어보아, 엎질러진 커피잔과 난장판이 되어있었던 서류들과 객실 안의 상태도 생각해본다면…분명 만년필의 상태도 파손되었거나 원래의 상태가 아닐 확률이 높을테지."));
+        public static DialogueSequence CoffeeLead4() => Seq("커피잔 + #4 불편한 듯한 자세 — 실패",
+            K("", "(그르릉)", ExpressionId.Smile),
+            I("음, 너무 벗어난 추측이군. 아무래도 다시 생각해 봐야겠어."));
 
-        // ---- [임시] 2차 심문 ----
+        // 언듯 보이는 무언가
+        public static DialogueSequence GlimpseLead1() => Unsure("언듯 보이는 무언가 + #1 — 실패", "음… 이 방향도 의심스럽긴 하지만 명확하게 이을 확신의 단서가 없어.");
+        public static DialogueSequence GlimpseLead2() => Unsure("언듯 보이는 무언가 + #2 — 실패", "음… 의심스럽긴 하지만 명확하게 이을 확신의 단서가 없어.");
+        public static DialogueSequence GlimpseLead3() => Unsure("언듯 보이는 무언가 + #3 — 실패", "음… 이 방향도 의심스럽긴 하지만 명확하게 이을 확신의 단서가 없어.");
+        public static DialogueSequence GlimpseLead4() => Links("언듯 보이는 무언가 + #4 불편한 듯한 자세 — 가설#4",
+            N("당신은 엎드려 있는 고양이의 앞발을 살짝 치워 보려 해 보았다."),
+            K("먁?!", null, ExpressionId.Surprised, StageAnimation.Startle),
+            I("보이는 부분이 펜으로는 보이지 않지만…아무리 봐도 이 아래에 깔린 게 의심스러운데 말이지."),
+            I("어떻게든 숨기려고 하는 것 같아 보이는 군. 그렇다면…"));
 
-        /// <summary>[임시] 2차 심문 첫 마디.</summary>
+        // ---- 2차 심문 (노션 Phase.2차 심문) — 가설로 두 번 묻는다. 공용 마무리는 가설#4 를 고르면 나오지 않는다. ----
+
+        /// <summary>[임시] 2차 심문 첫 마디 — 노션에 없다(비우면 1차의 첫 마디가 나오므로 둔다).</summary>
         public static DialogueSequence SepiSecondOpening() => Seq("[임시] 2차 심문 진입",
             A("…또 물어보실 게 있으세요?", ExpressionId.Nervous, "(자리에 다시 앉으며)"));
 
-        public const string Choice2ALabel = "조금 전 이야기, 한 번만 더 들려주시겠습니까?";
-        public static DialogueSequence Choice2APass() => Seq("[임시] 2차 A 친근",
-            A("아까 말씀드린 그대로예요. 정말로요.", ExpressionId.Nervous),
-            A("…만년필은, 아마 어디 굴러 들어갔겠죠.", ExpressionId.Nervous, "(시선을 피한다)"));
+        public const string Choice2BaseLabel = "마지막으로 물어보죠.";
+        public static DialogueSequence Choice2BasePass() => Seq("2차 기본 — 마지막으로 물어보죠",
+            P("마지막으로 물어보죠. 만년필은 어디에 있죠?"),
+            A("저는 모른다고 말씀드렸잖아요...", ExpressionId.Sad));
 
-        public const string Choice2BLabel = "숨기는 게 있죠.";
-        public static DialogueSequence Choice2BPass() => Seq("[임시] 2차 B 강압",
-            A("…없어요. 없다니까요.", ExpressionId.Fearful, "(어깨가 움츠러든다)"));
+        public const string Choice2H1Label = "무언가 숨기고 있을텐데요.";
+        public static DialogueSequence Choice2H1Pass() => Seq("2차 가설#1 — 숨기고 있는 이야기",
+            P("무언가 숨기고 있을텐데요. 왜 계속 숨기려고 하는거죠?"),
+            P("고양이와 논 사실을 그렇게 들키기 싫은 건가요?"),
+            A("헉. 네? 그, 그게요…", ExpressionId.Flustered, "(당황하며 고개를 피한다.)", StageAnimation.LookAway),
+            P("애초에 제가 돌아오기 전에 다 정리해놓지 못한 상황에서 부터 이미 눈치챘다고 생각하는 게 맞지 않나요? 제가 모른다고 생각하고 있지는 않았을 텐데요."),
+            A("그게…요… 전 제가 잘 연기해서 안 들켰을 줄 알고…", ExpressionId.Nervous, "(부끄러운 듯 고민하다가)"),
+            P("하아…"));
 
-        public const string Choice2CLabel = "만년필이 어디 있는지, 알 것 같습니다.";
-        /// <summary>[임시] 가설 1 로 열리는 단서 제시. 이 묶음이 끝나면 세피의 심문은 마무리된다(자수).</summary>
-        public static DialogueSequence Choice2CPass()
+        public const string Choice2H2Label = "도대체 왜 고양이를 내버려 둔겁니까.";
+        public static DialogueSequence Choice2H2Pass() => Seq("2차 가설#2 — 고양이의 난동",
+            P("도대체 왜 고양이를 내버려 둔겁니까?"),
+            P("객실 안에 들어온 걸 봤다"),
+            P("하다못해 중요한 서류들이 있는 테이블 위에서는 내쫒았어야죠."),
+            A("헉. 네? 그, 그게요…", ExpressionId.Flustered, "(당황하며 고개를 피한다.)", StageAnimation.LookAway),
+            P("고양이가 아무리 귀엽더라도 난동을 부리는 것 같으면 멈추게 하던 내쫒던 했어야죠."),
+            P("혹시 좋아하기만 하고 만지는 건 무서워 하는 건가요?"),
+            A("그건 아니지만요… 귀여운 걸 보니까 저도 덩달아 신나서…", ExpressionId.Nervous, "(부끄러운 듯 고민하다가)"),
+            P("하아…"));
+
+        public const string Choice2H3Label = "부서진 조각 하나도 못봤나요?";
+        public static DialogueSequence Choice2H3Pass() => Seq("2차 가설#3 — 엉망이 된 주변",
+            P("부서진 조각 하나도 못봤나요?"),
+            P("이렇게 난리가 났었으면 당연히 원형 그대로의 만년필을 찾을 거라는 기대는 없습니다."),
+            A("헉. 네? 그, 그게요…", ExpressionId.Flustered, "(당황하며 고개를 피한다.)", StageAnimation.LookAway),
+            P("부서진 건 그러려니 하지만 이렇게까지 숨길 일인가요? 그냥 이야기하고 사과하면 될텐데요."),
+            A("그게…요…정말 모르겠는걸요…", ExpressionId.Nervous, "(부끄러운 듯 고민하다가)"),
+            P("하아…"));
+
+        public const string Choice2H4Label = "자, 이제 이야기하시죠.";
+        /// <summary>가설#4 — 세피가 다 말하겠다고 한다. 이 묶음으로 2차 심문이 끝나고(공용 마무리 없음), 지목에서 고양이를 고를 수 없게 된다.</summary>
+        public static DialogueSequence Choice2H4Pass()
         {
-            var seq = Seq("[임시] 2차 C 단서 제시",
-                I("..고양이 아래를 보시죠."),
-                A("…아. …그, 그러니까, 그건요…", ExpressionId.Flustered, "(시선이 고양이와 당신 사이를 오간다)"),
-                N("조수는 한동안 입을 열지 못했다."),
-                A("…죄송해요. 제가 말씀드릴게요.", ExpressionId.Sad));
+            var seq = Seq("2차 가설#4 — 보이는 진실 (자백)",
+                P("자, 이제 이야기하시죠. 더 이상 감출 필요도 없지 않습니까."),
+                P("이렇게 난리가 났었으면 당연히 원형 그대로의 만년필을 찾을 거라는 기대는 없었습니다"),
+                A("헉. 네? 그, 그게요…", ExpressionId.Flustered, "(당황하며 고개를 피한다.)", StageAnimation.LookAway),
+                P("부서진 건 그러려니 하지만 이렇게까지 숨길 일인가요? 그냥 이야기하고 사과하면 될텐데요."),
+                P("무엇보다 고양이 아래에 반짝이는 저거. 제가 계속해서 물어보던 만년필의 단서 같은데요?"),
+                A("그게…사실은요…", ExpressionId.Nervous, "(부끄러운 듯 고민하다가)"),
+                P("하아…"),
+                A("아, 알겠어요 수사관님… 제가 다 말씀드릴게요.", ExpressionId.Sad));
             seq.Set("endsInterrogation", true);
             return seq;
         }
 
-        public const string Choice2DLabel = "고양이 이야기를 할 때마다 표정이 굳더군요.";
-        /// <summary>[임시] 가설 2 로 열리는 단서 제시. 심문은 이어진다.</summary>
-        public static DialogueSequence Choice2DPass() => Seq("[임시] 2차 D 단서 제시",
-            A("…그 아이는 제 고양이예요. 몰래 태웠어요.", ExpressionId.Sad),
-            A("만년필이랑은 상관없어요… 아마도요.", ExpressionId.Nervous, "(말끝이 흐려진다)"));
+        /// <summary>2차 심문 공용 마무리 *가설#4 제외 — 노션 원문.</summary>
+        public static DialogueSequence SepiSecondEnding() => Seq("2차 심문 공용 마무리",
+            P("이제 됐습니다. 여기까지 하죠. 어차피 다 알아냈습니다."));
 
-        /// <summary>[임시] 2차 심문의 토큰이 다 떨어졌을 때, 지목으로 넘어가기 전.</summary>
+        /// <summary>[임시] 2차 심문이 끝나고 지목으로 넘어가기 전.</summary>
         public static DialogueSequence BeforeAccusation() => Seq("[임시] 지목 전",
             N("물어볼 만큼 물었다."),
             I("..이제 답을 내야 한다."));
 
-        // ---- [임시] 지목 — 가설 × 용의자 쌍마다 추론 두 갈래 ----
-        // 갈래 A 는 그 가설로 그 인물을 지목하는 방향, B 는 물러서는 방향(또는 되돌아가기).
-        // 세피를 지목하는 A 에는 억울함 호소가 붙고, 단서로 반박해야 한다. 고양이는 말이 없으니 호소가 없다.
+        // ---- [시안] 지목 — 가설 × 용의자 쌍마다 추론 갈래(노션에 없음) → 노션의 엔딩 분기표로 이어진다 ----
+        // 노션 엔딩 분기: #1+세피 A-2 · #1+고양이 B-2 · #2+세피 A-2 · #2+고양이 B-1 · #3+세피 A-1 · #3+고양이 B-1 · #4+세피 A-3(C 자백) · #4+고양이 B-2
 
         public sealed class Acc
         {
             public string Label; public DialogueSequence Speech, Plea, RefuteWrong, RefuteSuccess, Result;
             public List<string> RefuteIds = new List<string>(); public string ResultTitle; public bool Returns;
+            /// <summary>이 갈래로 지목하면 나오는 엔딩 에셋 이름 (End_A1 …).</summary>
+            public string Ending;
         }
 
-        private static Acc Opt(string label, DialogueSequence speech, string resultTitle = null, DialogueSequence result = null,
+        private static Acc Opt(string label, DialogueSequence speech, string ending,
             DialogueSequence plea = null, List<string> refuteIds = null, DialogueSequence refuteWrong = null,
-            DialogueSequence refuteSuccess = null, bool returns = false)
-            => new Acc { Label = label, Speech = speech, ResultTitle = resultTitle ?? string.Empty, Result = result,
+            DialogueSequence refuteSuccess = null)
+            => new Acc { Label = label, Speech = speech, ResultTitle = string.Empty, Result = null, Ending = ending,
                          Plea = plea, RefuteIds = refuteIds ?? new List<string>(), RefuteWrong = refuteWrong,
-                         RefuteSuccess = refuteSuccess, Returns = returns };
+                         RefuteSuccess = refuteSuccess, Returns = false };
 
-        private static Acc Undecided(string inner) => Opt("…아직 확신이 없다.", Seq("[임시] 되돌아가기", I(inner)), returns: true);
+        private static Acc Undecided(string inner) => new Acc { Label = "…아직 확신이 없다.", Speech = Seq("[시안] 되돌아가기", I(inner)), Returns = true };
 
-        /// <summary>가설 1 (만년필은 고양이 아래에) × 세피</summary>
-        public static List<Acc> AccPenSepi() => new List<Acc>
+        private static DialogueSequence WrongRefute(string note) => Seq(note,
+            A("…그게 무슨 상관이죠?", ExpressionId.Nervous),
+            I("..아니다. 이걸로는 안 된다."));
+
+        /// <summary>가설#1 숨기고 있는 이야기 × 세피 → A-2</summary>
+        public static List<Acc> AccH1Sepi() => new List<Acc>
         {
-            Opt("세피가 고양이 아래에 숨긴 것이다.",
-                Seq("[임시] 추론 H1×세피 A",
-                    P("세피 씨. 만년필은 처음부터 고양이 아래에 있었습니다. 당신이 그리로 밀어 넣었죠."),
-                    A("제, 제가요…?", ExpressionId.Flustered),
-                    C("냐옹.")),
-                "세피의 자백",
-                Seq("[임시] 결과 H1×세피 A",
-                    N("조수는 만년필을 꺼내 당신에게 건넸다."),
-                    I("..사건은 끝났다. 고양이 문제는 다른 이야기지만.")),
-                plea: Seq("[임시] 호소 H1×세피 A",
-                    A("아니에요! 그건… 고양이가 제멋대로 앉은 거예요. 저는 만년필 근처에도 안 갔어요.", ExpressionId.Nervous)),
-                refuteIds: new List<string> { "TES_SAW_IT", "REA_CAT_FLINCH" },
-                refuteWrong: Seq("[임시] 반박 실패 H1×세피 A",
-                    A("…그게 무슨 상관이죠?", ExpressionId.Nervous),
-                    I("..아니다. 이걸로는 안 된다.")),
-                refuteSuccess: Seq("[임시] 반박 성공 H1×세피 A",
-                    P("'본 적은 있다'고 했죠. 어디서 봤는지는 끝내 말하지 않았고."),
-                    A("…네. 제가 밀어 넣었어요. 고양이를 들킬까 봐.", ExpressionId.Sad))),
-            Opt("고양이가 앉았을 뿐, 세피는 몰랐다.",
-                Seq("[임시] 추론 H1×세피 B",
-                    P("만년필은 고양이 아래에 있었습니다. 세피 씨는 그저 눈치채지 못했던 거고요."),
-                    A("…네, 네. 그렇죠.", ExpressionId.Nervous)),
-                "만년필 회수 — 남은 의문",
-                Seq("[임시] 결과 H1×세피 B",
-                    N("당신은 만년필을 꺼내 들었다. 조수는 시선을 피했다."),
-                    I("..뭔가 더 있었던 것 같지만, 만년필은 돌아왔다."))),
+            Opt("세피가 고양이와 놀다 일을 벌였다.",
+                Seq("[시안] 추론 #1×세피",
+                    P("세피 씨. 리본의 털과 얼룩, 계속 이야기를 피하던 언행… 당신이 저 고양이와 놀아준 건 너무나 투명합니다."),
+                    A("그, 그건…", ExpressionId.Flustered)),
+                "End_A2",
+                plea: Seq("[시안] 호소 #1×세피", A("고양이랑 놀아준 건 맞아요. 하지만 만년필은 정말 몰라요…", ExpressionId.Nervous)),
+                refuteIds: new List<string> { "CLUE_RIBBON", "LEAD_2" },
+                refuteWrong: WrongRefute("[시안] 반박 실패 #1×세피"),
+                refuteSuccess: Seq("[시안] 반박 성공 #1×세피",
+                    P("고양이 이야기만 나오면 시선이 저 고양이로 가더군요."),
+                    A("…네. 제가 잘못했어요.", ExpressionId.Sad))),
+            Undecided("..세피가 숨기는 건 분명하다. 하지만 그걸로 충분한가."),
         };
 
-        /// <summary>가설 1 × 고양이</summary>
-        public static List<Acc> AccPenCat() => new List<Acc>
+        /// <summary>가설#1 × 고양이 → B-2</summary>
+        public static List<Acc> AccH1Cat() => new List<Acc>
         {
-            Opt("고양이가 범인이다. 깔고 앉은 채 시치미를 뗐다.",
-                Seq("[임시] 추론 H1×고양이 A",
+            Opt("고양이가 만년필을 부수고 숨겼다.",
+                Seq("[시안] 추론 #1×고양이",
+                    I("..세피는 고양이와 놀아줬을 뿐이다."),
+                    P("범인은 저 고양이입니다. 놀다가 만년필을 부수고, 깔고 앉아 숨긴 거죠."),
+                    A("수사관님… 진심이세요?", ExpressionId.Flustered),
+                    C("냐앙.")),
+                "End_B2"),
+            Undecided("..고양이 혼자 벌인 일일까. 다시 생각하자."),
+        };
+
+        /// <summary>가설#2 고양이의 난동 × 세피 → A-2</summary>
+        public static List<Acc> AccH2Sepi() => new List<Acc>
+        {
+            Opt("세피가 고양이의 난동을 부추겼다.",
+                Seq("[시안] 추론 #2×세피",
+                    P("고양이가 난동을 부리는 걸 보고도 내버려 뒀죠. 아니, 같이 놀아 줬습니다."),
+                    A("저, 저는…", ExpressionId.Flustered)),
+                "End_A2",
+                plea: Seq("[시안] 호소 #2×세피", A("고양이가 들어온 건 제 탓이 아니에요…!", ExpressionId.Nervous)),
+                refuteIds: new List<string> { "CLUE_COFFEE", "LEAD_2" },
+                refuteWrong: WrongRefute("[시안] 반박 실패 #2×세피"),
+                refuteSuccess: Seq("[시안] 반박 성공 #2×세피",
+                    P("엎질러진 커피, 난장판이 된 서류. 그리고 고양이 이야기마다 굳는 얼굴."),
+                    A("…맞아요. 귀여워서 저도 덩달아…", ExpressionId.Sad))),
+            Undecided("..난동을 부린 건 고양이다. 세피를 탓할 수 있을까."),
+        };
+
+        /// <summary>가설#2 × 고양이 → B-1</summary>
+        public static List<Acc> AccH2Cat() => new List<Acc>
+        {
+            Opt("고양이가 들어와 난동을 부린 탓이다.",
+                Seq("[시안] 추론 #2×고양이",
+                    I("..이 소동은 저 고양이가 들어온 순간 시작됐다."),
+                    P("범인은 고양이입니다."),
+                    A("그, 그렇게 되나요…?", ExpressionId.Flustered)),
+                "End_B1"),
+            Undecided("..고양이가 들어온 것만으로 다 설명이 될까."),
+        };
+
+        /// <summary>가설#3 엉망이 된 주변 × 세피 → A-1</summary>
+        public static List<Acc> AccH3Sepi() => new List<Acc>
+        {
+            Opt("세피의 부주의가 객실을 엉망으로 만들었다.",
+                Seq("[시안] 추론 #3×세피",
+                    P("엎질러진 커피잔, 난장판이 된 서류. 그 자리에 있던 건 당신뿐이었습니다."),
+                    A("저, 저는 그때 닦느라…", ExpressionId.Flustered)),
+                "End_A1",
+                plea: Seq("[시안] 호소 #3×세피", A("커피는 정말 실수였어요. 만년필은… 닦다가 어디 굴러갔나 봐요.", ExpressionId.Nervous)),
+                refuteIds: new List<string> { "CLUE_COFFEE", "LEAD_3" },
+                refuteWrong: WrongRefute("[시안] 반박 실패 #3×세피"),
+                refuteSuccess: Seq("[시안] 반박 성공 #3×세피",
+                    P("'그 때 어디론가 튕겨나간 거 아닐까' — 당신이 한 말입니다."),
+                    A("…네. 제가 그랬어요.", ExpressionId.Sad))),
+            Undecided("..엉망이 된 건 맞다. 누구의 부주의였는지가 문제다."),
+        };
+
+        /// <summary>가설#3 × 고양이 → B-1</summary>
+        public static List<Acc> AccH3Cat() => new List<Acc>
+        {
+            Opt("커피 소동은 고양이 짓이다.",
+                Seq("[시안] 추론 #3×고양이",
+                    I("..커피가 쏟아지고, 서류가 젖고. 그 난장판의 주인은 고양이다."),
+                    P("범인은 고양이입니다."),
+                    A("…아.", ExpressionId.Surprised)),
+                "End_B1"),
+            Undecided("..고양이가 놀란 건 맞다. 그런데 누가 고양이를 놀라게 했지."),
+        };
+
+        /// <summary>가설#4 보이는 진실 × 세피 → A-3 (C 세피의 자백)</summary>
+        public static List<Acc> AccH4Sepi() => new List<Acc>
+        {
+            Opt("세피는 고양이 아래 만년필을 알고 있었다.",
+                Seq("[시안] 추론 #4×세피",
+                    P("고양이 아래에 반짝이는 저것. 세피 씨, 당신은 처음부터 알고 있었죠."),
+                    A("……", ExpressionId.Nervous, "(고양이 쪽을 힐끗 본다)", StageAnimation.GlanceCat)),
+                "End_A3"),
+            Undecided("..만년필은 저 아래에 있다. 남은 건 누구의 일이냐다."),
+        };
+
+        /// <summary>가설#4 × 고양이 → B-2</summary>
+        public static List<Acc> AccH4Cat() => new List<Acc>
+        {
+            Opt("고양이가 만년필을 깔고 앉아 숨겼다.",
+                Seq("[시안] 추론 #4×고양이",
                     I("..범인은 저 고양이다."),
                     P("만년필을 깔고 앉아 있던 건 저 녀석이니까."),
                     A("수사관님… 진심이세요?", ExpressionId.Flustered),
                     C("냐앙.")),
-                "고양이 지목 — 미심쩍은 결말",
-                Seq("[임시] 결과 H1×고양이 A",
-                    N("고양이는 대답하지 않았다. 조수는 한숨을 쉬었다."),
-                    I("..만년필은 돌아왔다. 어쩐지 개운하지 않다."))),
+                "End_B2"),
             Undecided("..고양이가 스스로 만년필을 옮겼을 리 없다. 다시 생각하자."),
         };
 
-        /// <summary>가설 2 (세피는 고양이 일을 숨기고 있다) × 세피</summary>
-        public static List<Acc> AccHidesSepi() => new List<Acc>
-        {
-            Opt("고양이를 숨기려던 소동 속에서 만년필을 치웠다.",
-                Seq("[임시] 추론 H2×세피 A",
-                    P("세피 씨, 당신은 고양이를 숨기고 있었습니다. 커피를 엎지른 것도, 리본이 더러워진 것도 그 소동이었고."),
-                    P("그 와중에 만년필이 고양이 아래로 들어갔죠. 당신은 알면서 모른 척했고요."),
-                    A("…", ExpressionId.Fearful)),
-                "세피의 자백 — 고양이와 만년필",
-                Seq("[임시] 결과 H2×세피 A",
-                    N("조수는 고양이를 안아 올렸다. 그 아래에서 만년필이 굴러 나왔다."),
-                    I("..사건은 끝났다.")),
-                plea: Seq("[임시] 호소 H2×세피 A",
-                    A("고양이는… 맞아요. 하지만 만년필은 정말 몰라요. 리본이 더러워진 것도 그냥 고양이가 문 거예요.", ExpressionId.Nervous)),
-                refuteIds: new List<string> { "CLUE_GLIMPSE", "TES_SAW_IT" },
-                refuteWrong: Seq("[임시] 반박 실패 H2×세피 A",
-                    A("…그건 고양이랑 상관없는 물건이잖아요.", ExpressionId.Nervous),
-                    I("..맞는 말이다. 다른 걸 대야 한다.")),
-                refuteSuccess: Seq("[임시] 반박 성공 H2×세피 A",
-                    P("고양이 아래에 비죽 나온 것. 당신은 그걸 '본 적은 있다'고 했습니다."),
-                    A("…들켰네요.", ExpressionId.Sad))),
-            Opt("고양이를 숨긴 것과 만년필은 별개다.",
-                Seq("[임시] 추론 H2×세피 B",
-                    P("고양이를 숨긴 건 알겠습니다. 하지만 만년필은 다른 이야기죠."),
-                    A("…네. 정말 다른 이야기예요.", ExpressionId.Nervous)),
-                "미해결 — 고양이만 밝혀지다",
-                Seq("[임시] 결과 H2×세피 B",
-                    N("만년필은 끝내 나오지 않았다. 기차는 다음 역에 닿았다."),
-                    I("..고양이 이야기만 듣고 끝난 셈이다."))),
-        };
-
-        /// <summary>가설 2 × 고양이</summary>
-        public static List<Acc> AccHidesCat() => new List<Acc>
-        {
-            Opt("고양이가 몰래 탄 것이 모든 소동의 시작이다.",
-                Seq("[임시] 추론 H2×고양이 A",
-                    I("..고양이가 몰래 탔다. 소동은 거기서 시작됐다."),
-                    P("그러니 만년필도 저 녀석 탓입니다."),
-                    A("그, 그렇게 되나요…?", ExpressionId.Flustered)),
-                "고양이 지목 — 절반의 진실",
-                Seq("[임시] 결과 H2×고양이 A",
-                    N("고양이는 하품을 했다. 만년필은 고양이 아래에서 나왔다."),
-                    I("..결론은 맞았는데, 이유가 틀린 기분이다."))),
-            Undecided("..고양이를 숨긴 건 세피다. 고양이가 아니라."),
-        };
-
-        /// <summary>가설 3 (커피가 쏟아진 그때) × 세피</summary>
-        public static List<Acc> AccSpillSepi() => new List<Acc>
-        {
-            Opt("커피를 엎지른 순간, 세피가 만년필을 치웠다.",
-                Seq("[임시] 추론 H3×세피 A",
-                    P("커피가 쏟아진 그때, 만년필이 자리를 옮겼습니다. 그 자리에 있던 건 당신뿐이었죠."),
-                    A("저, 저는 그때 닦느라…", ExpressionId.Flustered)),
-                "세피의 자백 — 커피와 고양이",
-                Seq("[임시] 결과 H3×세피 A",
-                    N("조수는 고양이 아래에서 만년필을 꺼냈다."),
-                    I("..사건은 끝났다.")),
-                plea: Seq("[임시] 호소 H3×세피 A",
-                    A("커피는 정말 실수였어요. 만년필은… 닦다가 어디 굴러갔나 봐요. 제가 치운 게 아니에요.", ExpressionId.Nervous)),
-                refuteIds: new List<string> { "CLUE_GLIMPSE", "REA_CAT_FLINCH" },
-                refuteWrong: Seq("[임시] 반박 실패 H3×세피 A",
-                    A("…그건 그때 일이랑 상관없어요.", ExpressionId.Nervous),
-                    I("..그렇다. 다른 걸 대야 한다.")),
-                refuteSuccess: Seq("[임시] 반박 성공 H3×세피 A",
-                    P("굴러간 곳이 하필 고양이 아래군요. 고양이 이야기만 나오면 얼굴이 굳는, 그 고양이 말입니다."),
-                    A("…네. 제가 그랬어요.", ExpressionId.Sad))),
-            Opt("커피는 실수였고, 만년필은 그때 굴러떨어졌다.",
-                Seq("[임시] 추론 H3×세피 B",
-                    P("커피는 실수였고, 만년필은 그때 굴러떨어진 겁니다. 아무도 가져가지 않았죠."),
-                    A("…네, 그럴 거예요.", ExpressionId.Nervous)),
-                "만년필 회수 — 이유는 묻지 않았다",
-                Seq("[임시] 결과 H3×세피 B",
-                    N("당신은 바닥을 살폈다. 만년필은 고양이 아래에서 나왔다. 조수는 아무 말도 하지 않았다."),
-                    I("..잃어버린 물건은 찾았다. 잃어버린 이유는 못 찾았다."))),
-        };
-
-        /// <summary>가설 3 × 고양이</summary>
-        public static List<Acc> AccSpillCat() => new List<Acc>
-        {
-            Opt("커피 소동에 놀란 고양이가 만년필을 깔고 앉았다.",
-                Seq("[임시] 추론 H3×고양이 A",
-                    I("..커피가 쏟아지고, 놀란 고양이가 만년필 위에 앉았다."),
-                    P("범인은 고양이입니다. 실수였지만."),
-                    A("…아.", ExpressionId.Surprised)),
-                "고양이 지목 — 사고였다",
-                Seq("[임시] 결과 H3×고양이 A",
-                    N("고양이는 그 자리에서 꿈쩍도 하지 않았다."),
-                    I("..틀리진 않았다. 다만 고양이가 왜 여기 있는지는 묻지 않았다."))),
-            Undecided("..고양이가 놀란 건 맞다. 그런데 누가 고양이를 여기 데려왔지."),
-        };
-
-        /// <summary>맞는 쌍이 없을 때의 기본 갈래.</summary>
+        /// <summary>맞는 쌍이 없을 때의 기본 갈래 — 실제로는 가설 4 × 용의자 2 가 모두 있어 쓰이지 않는다.</summary>
         public static List<Acc> AccDefault() => new List<Acc>
         {
-            Opt("그래도 이 사람이다.",
-                Seq("[임시] 추론 기본 A", I("..근거는 없다. 하지만 이 사람이다.")),
-                "미해결 — 근거 없는 지목",
-                Seq("[임시] 결과 기본 A",
-                    N("아무도 수긍하지 않았다. 기차는 다음 역에 닿았다."))),
             Undecided("..이 가설로는 이 사람을 가리킬 수 없다."),
         };
 
@@ -1322,7 +1376,8 @@ namespace ItIsYou.EditorTools
                 "가설이 하나라도 있으면 목록 아래 [추리를 마친다]로 추론을 마칩니다. [돌아가기]로 인물 선택 화면에 돌아갈 수 있으며, 그곳의 [추론 진행하기]로 다시 이어 갑니다."),
             Popup("POPUP_4B", "잉크와 실패", TutorialPopupTrigger.OnDeductionFirstMiss,
                 "이미 이어 본 짝은 [가설 추론]이 눌리지 않습니다. 남은 잉크만큼만 더 이어 볼 수 있습니다.\n\n" +
-                ">>2차 심문에서는 인물마다 가설 하나를 들고 들어가고, 지목에서는 가설과 용의자를 골라 추론을 세웁니다. 어떤 가설을 남길지가 곧 어떤 답을 낼 수 있을지입니다."),
+                "이미 세운 가설과 같은 가설로 이어지는 짝은 잉크를 쓰지 않고 보류됩니다.\n\n" +
+                ">>2차 심문에서는 가지고 있는 가설로 두 번 물을 수 있고, 지목에서는 가설과 용의자를 골라 답을 냅니다. 어떤 가설을 남길지가 곧 어떤 결말에 닿을지입니다."),
         };
 
         // ================================================================ 엔딩 [시안] (2026-11-27)
@@ -1359,46 +1414,30 @@ namespace ItIsYou.EditorTools
             return seq;
         }
 
-        /// <summary>[시안] 엔딩 A-1 부주의 판결 — 세피를 지목했을 때. 공통 마무리 A 포함.</summary>
-        public static List<EndingStep> EndingA1(System.Func<string, Sprite> art)
+        // ---- 세피의 이야기 컷 (A 엔딩들이 함께 쓴다) [시안] ----
+        private static List<EndingStep> SepiStorySteps(System.Func<string, Sprite> art, string code)
         {
-            var evt = art("Cutscenes/Evt_#2.png");
             return new List<EndingStep>
             {
-                Step("[시안] A-1 — 지목 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] A-1 정리",
-                    P("정리하죠. 커피를 쏟은 건, 보조 수사관입니다."),
-                    A("네? 제, 제가요?", ExpressionId.Surprised, "(눈이 휘둥그레져서)"),
-                    WithArt(P("테이블 위의 얼룩은 한쪽으로만 튀어 있습니다. 누군가 잔 바로 옆에서 크게 움직였다는 뜻이죠."), evt),
-                    A("아니에요! 저는 커피잔에 손도 안 댔는걸요!", ExpressionId.Flustered, "(두 손을 내저으며)"),
-                    P("손은 안 대셨겠죠. 대신 이건 어떻습니까?"),
-                    N("당신은 커피 자국이 밴 리본을 테이블 위에 내려놓는다."),
-                    P("커피 얼룩에, 고양이 털. 이 리본은 커피가 쏟아질 때 바로 그 자리에 있었습니다."),
-                    A("그, 그건…", ExpressionId.Nervous),
-                    P("그리고 아까 그러셨죠. ‘아까 봤던 것 같긴 한데요.’ 보셨다는 건, 그 자리에 계셨다는 뜻입니다."),
-                    A("…….", ExpressionId.Nervous, "(입술을 꾹 다물고 고양이를 힐끗 본다)"),
-                    I("시선이 또 고양이로 가는군."),
-                    P("정확히는, 고양이를 테이블 위에서 뛰게 만든 사람이 있었다는 거죠."))),
-                Step("[시안] A-1 — 컷 EA#1", EndingScreen.Cut, art("Cutscenes/EA#1.png"), EndingEffect.None, Seq("[시안] A-1 EA#1",
+                Step($"[시안] {code} — 컷 EA#1", EndingScreen.Cut, art("Cutscenes/EA#1.png"), EndingEffect.None, Seq($"[시안] {code} EA#1",
                     A("…처음엔 그냥 구경만 하려고 했어요.", ExpressionId.Sad, "(작은 목소리로)"))),
-                Step("[시안] A-1 — 컷 EA#2", EndingScreen.Cut, art("Cutscenes/EA#2.png"), EndingEffect.None, Seq("[시안] A-1 EA#2",
+                Step($"[시안] {code} — 컷 EA#2", EndingScreen.Cut, art("Cutscenes/EA#2.png"), EndingEffect.None, Seq($"[시안] {code} EA#2",
                     A("리본을 살짝 흔들었더니, 얘가 너무 좋아해서…", ExpressionId.Sad))),
-                Step("[시안] A-1 — 컷 EA#3", EndingScreen.Cut, art("Cutscenes/EA#3.png"), EndingEffect.None, Seq("[시안] A-1 EA#3",
+                Step($"[시안] {code} — 컷 EA#3", EndingScreen.Cut, art("Cutscenes/EA#3.png"), EndingEffect.None, Seq($"[시안] {code} EA#3",
                     A("안아 올린 순간에 꼬리가 잔을 쳤어요. 커피가 쏟아지고, 서류가 젖고…", ExpressionId.Sad))),
-                Step("[시안] A-1 — 컷 EA#4", EndingScreen.Cut, art("Cutscenes/EA#4.png"), EndingEffect.None, Seq("[시안] A-1 EA#4",
+                Step($"[시안] {code} — 컷 EA#4", EndingScreen.Cut, art("Cutscenes/EA#4.png"), EndingEffect.None, Seq($"[시안] {code} EA#4",
                     A("얘가 놀라서 튀어나가더니…", ExpressionId.Sad))),
-                Step("[시안] A-1 — 컷 EADD#1", EndingScreen.Cut, art("Cutscenes/EADD#1.png"), EndingEffect.None, Seq("[시안] A-1 EADD#1",
+                Step($"[시안] {code} — 컷 EADD#1", EndingScreen.Cut, art("Cutscenes/EADD#1.png"), EndingEffect.None, Seq($"[시안] {code} EADD#1",
                     A("…수사관님 만년필이, 바닥에.", ExpressionId.Sad),
-                    P("그래서, 지금 그 만년필은."),
-                    N("당신이 고양이 쪽으로 손을 뻗자, 고양이가 마지못해 몸을 일으킨다."))),
-                Step("[시안] A-1 — 컷 EB#2", EndingScreen.Cut, art("Cutscenes/EB#2.png"), EndingEffect.None, Seq("[시안] A-1 EB#2",
-                    C("…먀옹."),
-                    A("죄송해요! 조각이라도 모아 두려던 참에 얘가 그 위에 앉아 버려서… 말씀드릴 타이밍을 놓쳤어요.", ExpressionId.Flustered),
-                    Pd("하아… 본부 보고서에는 한 줄만 적겠습니다. ‘현장에서의 짐 관리 미숙.’", "(미간을 문지르며)"),
-                    A("…그 과목, 진짜로 있는 거예요?", ExpressionId.Surprised),
-                    P("방금 생겼습니다."),
-                    A("제가 처음에 얼버무린 것도… 처음부터 다 보고 계셨던 거죠?", ExpressionId.Smile, "(풉, 하고 웃음을 참으며)"),
-                    A("와, 역시 수사관님이시네요.", ExpressionId.Smile))),
-                // ---- 공통 마무리 — A ----
+                    P("그래서, 지금 그 만년필은."))),
+            };
+        }
+
+        /// <summary>[시안] 공통 마무리 A — 세피를 지목한 엔딩(A-1 · A-2 · A-3). 고양이가 세피를 따라온다(Scene #6).</summary>
+        private static List<EndingStep> ClosingA(System.Func<string, Sprite> art)
+        {
+            return new List<EndingStep>
+            {
                 Step("[시안] 공통 마무리 A — 화면 전환(복도)", EndingScreen.Black, null, EndingEffect.None, Seq("[시안] 공통 마무리 A 복도",
                     N("잠시 뒤. 당신은 복도 창밖을 보며 빈 만년필 자리를 손끝으로 두드린다."),
                     A("수사관님~! 이거 받으세요!", ExpressionId.Smile))),
@@ -1414,10 +1453,117 @@ namespace ItIsYou.EditorTools
             };
         }
 
-        /// <summary>[시안] 엔딩 B-1 침입자 퇴장 — 고양이를 지목했을 때(고양이는 객차에서 내보내진다). 공통 마무리 B 포함.</summary>
-        public static List<EndingStep> EndingB1(System.Func<string, Sprite> art)
+        /// <summary>
+        /// [시안] 공통 마무리 B — 고양이를 지목한 엔딩(B-1 · B-2). 고양이는 객차에서 내보내져, 세피 혼자 달려온다(Scene#6_2, 2026-11-30 소스).
+        /// </summary>
+        private static List<EndingStep> ClosingB(System.Func<string, Sprite> art)
         {
             return new List<EndingStep>
+            {
+                Step("[시안] 공통 마무리 B — 화면 전환(복도)", EndingScreen.Black, null, EndingEffect.None, Seq("[시안] 공통 마무리 B 복도",
+                    Who("승무원", SpeakerId.Narration, "수사관님, 고양이는 저희 칸에서 맡아 두겠습니다."),
+                    A("수사관님~! 잠깐만요!"))),
+                Step("[시안] 공통 마무리 B — 컷 Scene#6_2", EndingScreen.Cut, art("Cutscenes/Scene#6_2.png"), EndingEffect.None, Seq("[시안] 공통 마무리 B Scene#6_2",
+                    N("작은 상자를 든 소녀가 복도를 달려온다."),
+                    A("매점에 들렀다 왔어요. 만년필이 딱 하나 남아 있더라고요. 제 사비예요!", ExpressionId.Smile),
+                    P("…어느 쪽이 상사인지 모르겠군요."),
+                    I("조용히 가긴 글렀군."))),
+                Step("[시안] 공통 마무리 B — 비명 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 B 비명",
+                    N("— 그때, 객차 저편에서 날카로운 비명이 울려 퍼진다."))),
+            };
+        }
+
+        private static List<EndingStep> Join(params List<EndingStep>[] parts)
+        {
+            var all = new List<EndingStep>();
+            foreach (var p in parts) all.AddRange(p);
+            return all;
+        }
+
+        /// <summary>[시안] 엔딩 A-1 부주의 판결 — 가설#3 엉망이 된 주변 + 세피 지목 (노션: 세피의 부주의로 객실을 엉망으로 만든 게 잘못이다).
+        /// 컷 순서는 노션 A 연출: 고양이를 바라보는 세피(EA#1) › 리본 놀이(EA#2) › 커피 · 껴안기(EA#3 · EA#4) › 만년필 부서짐(EADD#1). EB 컷은 쓰지 않는다.</summary>
+        public static List<EndingStep> EndingA1(System.Func<string, Sprite> art)
+        {
+            var evt = art("Cutscenes/Evt_#2.png");
+            return Join(new List<EndingStep>
+            {
+                Step("[시안] A-1 — 지목 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] A-1 정리",
+                    P("정리하죠. 커피를 쏟은 건, 보조 수사관입니다."),
+                    A("네? 제, 제가요?", ExpressionId.Surprised, "(눈이 휘둥그레져서)"),
+                    WithArt(P("테이블 위의 얼룩은 한쪽으로만 튀어 있습니다. 누군가 잔 바로 옆에서 크게 움직였다는 뜻이죠."), evt),
+                    A("아니에요! 저는 커피잔에 손도 안 댔는걸요!", ExpressionId.Flustered, "(두 손을 내저으며)"),
+                    P("손은 안 대셨겠죠. 대신 이건 어떻습니까?"),
+                    N("당신은 커피 자국이 밴 리본을 테이블 위에 내려놓는다."),
+                    P("커피 얼룩에, 고양이 털. 이 리본은 커피가 쏟아질 때 바로 그 자리에 있었습니다."),
+                    A("그, 그건…", ExpressionId.Nervous),
+                    P("그리고 아까 그러셨죠. ‘아마 그 때 어디론가 튕겨나간 거 아닐까’. 그 때, 그 자리에 계셨다는 뜻입니다."),
+                    A("…….", ExpressionId.Nervous, "(입술을 꾹 다물고 고양이를 힐끗 본다)"),
+                    I("시선이 또 고양이로 가는군."),
+                    P("정확히는, 고양이를 테이블 위에서 뛰게 만든 사람이 있었다는 거죠."))),
+            }, SepiStorySteps(art, "A-1"), new List<EndingStep>
+            {
+                Step("[시안] A-1 — 객실", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("[시안] A-1 객실",
+                    N("당신이 고양이 쪽으로 손을 뻗자, 고양이가 마지못해 몸을 일으킨다. 그 아래에서 부서진 만년필 조각이 드러난다."),
+                    C("…먀옹."),
+                    A("어, 거기 있었어요…? 죄송해요! 어디로 튕겨 나간 줄로만 알았어요.", ExpressionId.Flustered),
+                    Pd("하아… 본부 보고서에는 한 줄만 적겠습니다. ‘현장에서의 짐 관리 미숙.’", "(미간을 문지르며)"),
+                    A("…그 과목, 진짜로 있는 거예요?", ExpressionId.Surprised),
+                    P("방금 생겼습니다."),
+                    A("와, 역시 수사관님이시네요.", ExpressionId.Smile)), DialogueStand.Sepi)),
+            }, ClosingA(art));
+        }
+
+        /// <summary>[시안] 엔딩 A-2 놀이의 대가 — 가설#1 · #2 + 세피 지목 (노션: 세피가 고양이에게 장난친 것이 잘못이다).</summary>
+        public static List<EndingStep> EndingA2(System.Func<string, Sprite> art)
+        {
+            return Join(new List<EndingStep>
+            {
+                Step("[시안] A-2 — 지목 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] A-2 정리",
+                    P("정리하죠. 이 소동의 시작은, 보조 수사관이 저 고양이와 놀아준 겁니다."),
+                    A("네? 제, 제가요?", ExpressionId.Surprised, "(눈이 휘둥그레져서)"),
+                    P("리본에 박힌 털과 커피 얼룩. 그리고 '고양이' 이야기가 나올 때마다 흔들리던 시선."),
+                    A("…….", ExpressionId.Nervous, "(고양이를 힐끗 본다)"),
+                    I("시선이 또 고양이로 가는군."))),
+            }, SepiStorySteps(art, "A-2"), new List<EndingStep>
+            {
+                Step("[시안] A-2 — 객실", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("[시안] A-2 객실",
+                    N("당신이 고양이 쪽으로 손을 뻗자, 고양이가 마지못해 몸을 일으킨다. 그 아래에서 부서진 만년필 조각이 드러난다."),
+                    C("…먀옹."),
+                    A("어, 거기 있었어요…? 죄송해요! 어디로 튕겨 나간 줄로만 알았어요.", ExpressionId.Flustered),
+                    Pd("하아… 본부 보고서에는 한 줄만 적겠습니다. ‘근무 중 고양이와 놀이.’", "(미간을 문지르며)"),
+                    A("…그런 것도 적어요?", ExpressionId.Surprised),
+                    P("방금 생겼습니다."),
+                    A("와, 역시 수사관님이시네요.", ExpressionId.Smile)), DialogueStand.Sepi)),
+            }, ClosingA(art));
+        }
+
+        /// <summary>
+        /// 엔딩 A-3 (C 세피의 자백) — 가설#4 보이는 진실 + 세피 지목. 범인 지목 없이 유일하게 자백하는 엔딩.
+        /// [노션] 표시 줄만 노션 원문, 나머지(이야기 컷의 세피 대사)는 [시안].
+        /// </summary>
+        public static List<EndingStep> EndingA3(System.Func<string, Sprite> art)
+        {
+            return Join(new List<EndingStep>
+            {
+                Step("C — 자백", EndingScreen.Keep, null, EndingEffect.None, Seq("C 자백 ([노션])",
+                    A("제,제가 제대로 다 설명드릴게요, 수사관님.", ExpressionId.Sad))),   // [노션]
+            }, SepiStorySteps(art, "C"), new List<EndingStep>
+            {
+                Step("C — 객실", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("C 객실 ([노션] 4줄)",
+                    N("[시안] 세피가 말없이 고양이를 가리킨다. 당신이 손을 뻗자, 고양이가 마지못해 몸을 일으킨다. 그 아래에 부서진 만년필 조각이 깔려 있다."),
+                    C("…먀옹."),
+                    P("하아…그냥 처음부터 말하면 됐던 거 아닙니까…?"),          // [노션]
+                    A("…그 만년필, 비싸 보였는걸요.", ExpressionId.Sad),          // [노션]
+                    A("하지만 역시 수사관님이시네요.", ExpressionId.Smile),        // [노션]
+                    A("수사관님께 숨긴다는 건 역시 무리였던거네요.", ExpressionId.Smile)), DialogueStand.Sepi)),   // [노션]
+            }, ClosingA(art));
+        }
+
+        /// <summary>[시안] 엔딩 B-1 침입자 퇴장 — 가설#2 · #3 + 고양이 지목 (노션: 고양이가 들어온 것이 잘못이다). 고양이는 객차에서 내보내진다.
+        /// 컷 순서는 노션 B 연출: EA#1 › EA#2 › 반짝눈(EB#1) › 만년필 부서짐(EADD#1). 식빵자세 아래 만년필(EB#2)은 B-2 에만.</summary>
+        public static List<EndingStep> EndingB1(System.Func<string, Sprite> art)
+        {
+            return Join(new List<EndingStep>
             {
                 Step("[시안] B-1 — 지목 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] B-1 정리",
                     P("이 소동은 저 고양이가 객실에 들어온 순간에 시작됐습니다."),
@@ -1435,31 +1581,38 @@ namespace ItIsYou.EditorTools
                     P("그리고 테이블 위를 뛰어다니는 동안, 제 만년필은 이렇게 됐습니다."),
                     N("당신은 승무원을 부르는 줄을 당긴다. 곧 문이 열리고, 승무원이 고양이를 들어 올린다. 고양이는 끝까지 다리에 힘을 주며 버티다가 결국 들려 올라간다."),
                     C("캬아악…!"))),
-                // 아래 세 줄의 [노션] 표시 줄은 노션 원문. 노션의 "진짜 못 봤는데 …" 는 화자와 뒷말이 정해지지 않아 넣지 않았다.
-                Step("[시안] B-1 — 컷 EB#2", EndingScreen.Cut, art("Cutscenes/EB#2.png"), EndingEffect.None, Seq("[시안] B-1 EB#2 ([노션] 3줄 포함)",
-                    N("고양이가 있던 자리에는, 부서진 만년필 조각이 깔려 있었다."),
-                    N("…."),                                                 // [노션]
-                    P("하아…그냥 말하면 됐던 거 아닙니까…?"),                 // [노션]
-                    A("…그 만년필, 비싸 보였는걸요.", ExpressionId.Sad),       // [노션]
-                    A("…그런데 수사관님, 얘가 만년필을 깔고 앉아 있는 것까지 처음부터 아셨던 거예요?", ExpressionId.Surprised, "(고양이가 나간 문 쪽을 한참 보다가 돌아선다)"),
-                    P("고양이가 한 자리에서 저렇게 오래 버티는 건, 그 자리가 마음에 들거나 무언가를 지키고 있거나 둘 중 하나입니다."),
+                Step("[시안] B-1 — 객실", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("[시안] B-1 객실",
+                    N("고양이가 버티던 자리에는, 부서진 만년필 조각이 남아 있었다."),
+                    A("…결국 이렇게 됐네요. 그래도 얘가 나가고 나니까 좀 허전하기도 하고요.", ExpressionId.Sad, "(고양이가 나간 문 쪽을 한참 보다가 돌아선다)"),
+                    P("범인은 현장에서 퇴장했습니다. 사건 종결입니다."),
+                    A("와, 역시 수사관님이시네요.", ExpressionId.Smile)), DialogueStand.Sepi)),
+            }, ClosingB(art));
+        }
+
+        /// <summary>[시안] 엔딩 B-2 시치미 — 가설#1 · #4 + 고양이 지목 (노션: 고양이가 부시고 숨긴게 잘못이다). 고양이는 객차에서 내보내진다.</summary>
+        public static List<EndingStep> EndingB2(System.Func<string, Sprite> art)
+        {
+            return Join(new List<EndingStep>
+            {
+                Step("[시안] B-2 — 지목 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] B-2 정리",
+                    P("만년필을 부수고, 그 위에 앉아 시치미를 뗀 건 저 고양이입니다."),
+                    K("…먁?", "(귀를 쫑긋)"),
+                    A("에이, 그건 너무해요…!", ExpressionId.Flustered, "(화들짝 놀라며)"))),
+                Step("[시안] B-2 — 컷 EA#1", EndingScreen.Cut, art("Cutscenes/EA#1.png"), EndingEffect.None, Seq("[시안] B-2 EA#1",
+                    P("저 고양이는 들어오자마자 테이블에 올랐습니다."))),
+                Step("[시안] B-2 — 컷 EA#2", EndingScreen.Cut, art("Cutscenes/EA#2.png"), EndingEffect.None, Seq("[시안] B-2 EA#2",
+                    A("…그냥 리본으로 조금 놀아 준 것뿐인데요.", ExpressionId.Nervous, "(작은 목소리로)"))),
+                Step("[시안] B-2 — 컷 EB#1", EndingScreen.Cut, art("Cutscenes/EB#1.png"), EndingEffect.None, Seq("[시안] B-2 EB#1",
+                    P("그 눈이죠. 사냥감을 발견한 눈."))),
+                Step("[시안] B-2 — 컷 EADD#1", EndingScreen.Cut, art("Cutscenes/EADD#1.png"), EndingEffect.None, Seq("[시안] B-2 EADD#1",
+                    P("테이블 위를 뛰어다니다, 제 만년필은 이렇게 됐습니다."))),
+                Step("[시안] B-2 — 컷 EB#2", EndingScreen.Cut, art("Cutscenes/EB#2.png"), EndingEffect.None, Seq("[시안] B-2 EB#2",
+                    N("당신이 고양이를 들어 올리자, 그 아래에서 부서진 만년필 조각이 드러났다."),
+                    C("캬아악…!"),
+                    P("깔고 앉은 채 시치미를 떼고 있었던 거죠."),
+                    N("곧 승무원이 와 고양이를 데려간다."),
                     A("와, 역시 수사관님이시네요.", ExpressionId.Smile))),
-                // ---- 공통 마무리 — B ----
-                Step("[시안] 공통 마무리 B — 화면 전환(복도)", EndingScreen.Black, null, EndingEffect.None, Seq("[시안] 공통 마무리 B 복도",
-                    Who("승무원", SpeakerId.Narration, "수사관님, 고양이는 저희 칸에서 맡아 두겠습니다."),
-                    A("수사관님~! 잠깐만요!"))),
-                Step("[시안] 공통 마무리 B — 컷 Scene #6", EndingScreen.Cut, art("Cutscenes/Scene #6.png"), EndingEffect.None, Seq("[시안] 공통 마무리 B Scene #6",
-                    N("작은 상자를 든 소녀가 복도를 달려온다. 그 뒤를 검은 고양이가 졸졸 따른다."),
-                    A("매점에 들렀다 왔어요. 만년필이 딱 하나 남아 있더라고요. 제 사비예요!", ExpressionId.Smile),
-                    P("…고양이는 왜 아직 거기 있습니까."),
-                    A("마지막 길은 제가 데려다 주고 싶어서요."),
-                    N("승무원이 고양이를 안아 든다. 고양이는 세피를 한 번 돌아보고, 세피는 작게 손을 흔든다."),
-                    C("…웨옹."),
-                    A("잘 가… 다음엔 만년필 말고 리본만 가지고 놀자.", ExpressionId.Sad),
-                    I("조용히 가긴 글렀군."))),
-                Step("[시안] 공통 마무리 B — 비명 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 B 비명",
-                    N("— 그때, 객차 저편에서 날카로운 비명이 울려 퍼진다."))),
-            };
+            }, ClosingB(art));
         }
 
         public const string EndingD1Message = "보조 수사관의 신뢰를 잃었습니다.";
@@ -1489,31 +1642,42 @@ namespace ItIsYou.EditorTools
             };
         }
 
-        /// <summary>[시안] 게임오버 D-2 잉크가 마른 밤 — 잉크가 다 마르도록 가설을 잇지 못했을 때(자기 비하). 컷씬#1의 거울(scene_#1E).</summary>
-        public static List<EndingStep> EndingD2(System.Func<string, Sprite> art)
+        // ---- 자존감 하락 게임오버 (노션 2026-11-30) — 컷씬 #1 + 어두운 글리치 → '괜찮…을…' 과 함께 까만 화면으로 ----
+        private static List<EndingStep> SelfLoathingSteps(System.Func<string, Sprite> art, string code, DialogueSequence first)
         {
             return new List<EndingStep>
             {
-                Step("[시안] D-2 — 추론 화면 그대로", EndingScreen.Keep, null, EndingEffect.None, Seq("[시안] D-2 추론 화면",
-                    N("마지막 잉크 방울이 마른다. 수첩에는 이었다 지운 선들만 겨우 남아 있다."),
-                    I("…허투로 낭비하지 않겠다고 했건만."),
-                    A("수사관님…? 정리, 다 되셨어요?", ExpressionId.Nervous, "(조심스럽게)"),
-                    P("…잠시 자리 좀 비우겠습니다."),
-                    A("아… 네.", ExpressionId.Sad),
-                    K("…….", "(가만히 당신을 올려다본다)"))),
-                Step("[시안] D-2 — 컷 scene_#1E (화장실 거울)", EndingScreen.Cut, art("Cutscenes/scene_#1E.png"), EndingEffect.None, Seq("[시안] D-2 거울",
-                    N("당신은 다시 세면대 거울 앞에 선다. 몇 시간 전과 같은 자리다."),
-                    I("무언가 높은 사람의 뒷배라도 있는 건가. 그렇게 생각했었지."),
-                    I("하지만 의심해야 할 건 그 소녀의 이력이 아니었다."),
-                    I("표정을 읽는다는 내가, 소녀 하나와 고양이 한 마리의 얼굴도 읽지 못했다."))),
-                Step("[시안] D-2 — 거울이 흐려진다", EndingScreen.Keep, null, EndingEffect.Darken, Seq("[시안] D-2 흐려짐",
-                    N("거울 속 얼굴이 천천히 흐려진다. 기억 짐작처럼, 한 번씩 더."),
-                    I("…지금 이 얼굴은, 무슨 표정이지."),
-                    N("그 질문에 답할 수 없다는 것이, 당신에게는 무엇보다 더 낯선 일이었다."))),
-                Step("[시안] D-2 — 까만 화면", EndingScreen.Black, null, EndingEffect.None, Seq("[시안] D-2 끝",
-                    N("거울이 완전히 흐려지며 화면이 어두워진다."))),
+                Step($"{code} — 그 자리", EndingScreen.Keep, null, EndingEffect.None, first),
+                Step($"{code} — 컷씬 #1 + 어두운 글리치", EndingScreen.Cut, art("Cutscenes/scene_#1.png"), EndingEffect.Glitch, Seq($"{code} 화장실",
+                    N("급하게 화장실로 자리를 피한 당신은 마른 세수를 하며 어떻게든 멘탈을 다 잡기 위해 혼잣말을 뱉는다."),
+                    P("후… 수사관이 되어서 이런 사소한 일하나 해결하지 못해서…"))),
+                Step($"{code} — 글리치가 심해지며 까만 화면으로", EndingScreen.Keep, null, EndingEffect.GlitchToBlack, Seq($"{code} 괜찮…을…",
+                    P("아니, 난 괜찮을거야… 괜찮…을…"))),
             };
         }
+
+        /// <summary>게임오버 D-2 자존감 하락(추론) — 잉크를 다 쓰도록 가설을 하나도 잇지 못했을 때. 노션 원문(2026-11-30). 다시 하기는 추론부터.</summary>
+        public static List<EndingStep> EndingD2(System.Func<string, Sprite> art)
+            => SelfLoathingSteps(art, "D-2", Seq("D-2 잉크 소진",
+                N("… 잉크를 다 소진해 버렸다. 당신이 정리한 가설은 제대로 이어지지도 않는 엉터리들 뿐이다."),
+                I("하아… 이렇게 간단한 가설 하나 제대로 추론해내지 못하다니… 오늘 컨디션이 많이 좋지 않은건가… 아니, 뭐가 되었던 변명일 뿐이야."),
+                A("수사관님? 괜찮으신가요?", ExpressionId.Nervous),
+                N("방금까지 의심받았던 일은 잊었는지, 걱정스러운 눈빛으로 당신을 바라보는 소녀가 보인다."),
+                N("그런 소녀의 상냥한 행동은 한 껏 낮아진 당신의 자존심을 마치 확인 사살을 하려는 것 처럼 잔인하게만 다가왔다."),
+                P("아, 됐습니다. 저는 크게 신경 쓰지 마시고 쉬시죠. 잠시 머리 좀 식히고 와야겠습니다."),
+                N("…틀렸다. 당신의 멘탈은 이미 너덜너덜하다. 자리를 피해야만 했다.")));
+
+        /// <summary>게임오버 D-4 자존감 하락(심문) — 1차 심문에서 심증을 하나도 모으지 못했을 때. 노션 원문(2026-11-30). 다시 하기는 심문부터.</summary>
+        public static List<EndingStep> EndingD4(System.Func<string, Sprite> art)
+            => SelfLoathingSteps(art, "D-4", Seq("D-4 심증 0개",
+                I("하아… 이런 간단한 심문 조차 제대로 해내지 못하다니… 오늘 컨디션이 많이 좋지 않은건가… 아니, 뭐가 되었던 변명일 뿐이야."),
+                A("수사관님? 괜찮으신가요?", ExpressionId.Nervous),
+                N("방금까지의 일은 잊었는지, 걱정스러운 눈빛으로 당신을 바라보는 세피가 보인다."),
+                N("그런 소녀의 상냥한 행동은 한 껏 낮아진 당신의 자존심을 마치 확인 사살이라도 하려는 듯, 잔인하게만 다가왔다."),
+                P("아, 됐습니다. 저는 크게 신경 쓰지 마시고 쉬시죠. 잠시 머리 좀 식히고 와야겠습니다."),
+                N("…틀렸다. 당신의 멘탈은 이미 너덜너덜하다. 자리를 피해야만 했다.")));
+
+        public const string EndingD4Message = "[시안] 심증을 하나도 얻지 못했습니다.";
 
         /// <summary>[시안] 게임오버 D-3 엉뚱한 근거 — 지목의 반박에서 관계없는 단서를 냈을 때(오늘자 신문의 예). 챕터에서 켤 때만 나온다.</summary>
         public static List<EndingStep> EndingD3(System.Func<string, Sprite> art)
@@ -1569,6 +1733,22 @@ namespace ItIsYou.EditorTools
         /// <summary>고양이 줄 — 대사 + 지문(원문 괄호) + 표정 + 연출.</summary>
         private static DialogueLine K(string text, string direction = null, ExpressionId expression = ExpressionId.Neutral, string animation = null)
             => Line(SpeakerId.Cat, text, expression, direction, animation);
+
+        /// <summary>
+        /// 심증을 집는 리액션 자리 (2026-11-30 노션: 초록색 표시 #N). 이 줄이 나오는 동안 인물을 누르면 그 심증을 얻고,
+        /// 이미 가졌으면 부수 문단이 하나 덧붙는다. key = '심증id@자리이름' — 자리마다 한 번만.
+        /// </summary>
+        private static DialogueLine Lead(DialogueLine line, string key, float openDelay = 0.35f, float window = 2.6f)
+        {
+            var cue = new ReactionCue();
+            cue.Set("clueId", key)
+               .Set("openDelay", openDelay)
+               .Set("window", window)
+               .Set("expression", line.Expression)
+               .Set("blurredFromRecallDepth", 2);
+            line.Set("reaction", cue);
+            return line;
+        }
 
         /// <summary>한 번만 나오는 인물의 줄 — 화자 이름을 직접 적는다.</summary>
         private static DialogueLine Who(string name, SpeakerId speaker, string text)

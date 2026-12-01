@@ -37,7 +37,7 @@ MonoBehaviour:
           \uD569\uB2C8\uB2E4."
         expression: 0
         stageDirection: "*\uC4F0\uB2E4\uB4EC\uC73C\uBA70*"
-        animationId: 
+        animationId: pet_cat
         reaction:
           clueId: 
           openDelay: 0
@@ -288,10 +288,10 @@ MonoBehaviour:
           \uC790\uC138\uB85C \uBAB8\uC744 \uAF3C\uC9C0\uB77D \uAC70\uB9B0\uB2E4.)"
         animationId: lookaway
         reaction:
-          clueId: 
-          openDelay: 0
-          window: 2.5
-          expression: 3
+          clueId: LEAD_4@ka3
+          openDelay: 0.35
+          window: 2.6
+          expression: 2
           blurredFromRecallDepth: 2
         illustration: {fileID: 0}
         bubble: 0
@@ -493,7 +493,7 @@ MonoBehaviour:
         text: "\uD558\uC544\u2026\uC774\uAC8C \uBB34\uC2A8 \uC9D3\uC778\uC9C0."
         expression: 0
         stageDirection: "*\uC4F0\uB2E4\uB4EC\uC73C\uBA70*"
-        animationId: 
+        animationId: pet_cat
         reaction:
           clueId: 
           openDelay: 0
@@ -588,7 +588,7 @@ MonoBehaviour:
           \uD569\uB2C8\uB2E4."
         expression: 0
         stageDirection: "*\uC4F0\uB2E4\uB4EC\uC73C\uBA70*"
-        animationId: 
+        animationId: pet_cat
         reaction:
           clueId: 
           openDelay: 0

@@ -1,4 +1,4 @@
-using ItIsYou.Data;
+﻿using ItIsYou.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,7 +29,7 @@ namespace ItIsYou.Characters
 
         public void PlayReaction(ExpressionId expression)
         {
-            if (actor != null) actor.PlayReaction();
+            if (actor != null) actor.PlayReaction(expression);
         }
 
         public void PlayAnimation(string animationId)

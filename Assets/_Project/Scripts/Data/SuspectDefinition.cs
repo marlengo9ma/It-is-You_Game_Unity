@@ -39,6 +39,9 @@ namespace ItIsYou.Data
         [Tooltip("2차 심문에 들어갈 때의 첫 마디. 비어 있으면 1차의 것을 쓴다.")]
         [SerializeField] private DialogueSequence onEnterSecondInterrogation = new DialogueSequence();
 
+        [Tooltip("2차 심문을 마칠 때(물을 횟수를 다 썼거나 직접 끝냈을 때)의 마무리 — 노션 '2차 심문 공용 마무리'. 이야기를 마무리 짓는 선택지(자백)로 끝나면 나오지 않는다. 비우면 1차의 마무리.")]
+        [SerializeField] private DialogueSequence onEndSecondInterrogation = new DialogueSequence();
+
         [Tooltip("심문 화면 안에서 클릭할 수 있는 심문 오브젝트.")]
         [SerializeField] private List<InteractableDefinition> interrogationObjects = new List<InteractableDefinition>();
 
@@ -103,6 +106,16 @@ namespace ItIsYou.Data
 
         public int TokensForRound(int round)
             => round >= 2 && secondRoundTokens > 0 ? secondRoundTokens : TimeTokens;
+
+        /// <summary>2차 심문에서 물을 수 있는 횟수를 따로 정해 두었는가 (무반응 판정이 없는 2차에서도 지킨다).</summary>
+        public int SecondRoundTokens => secondRoundTokens;
+
+        /// <summary>회차의 마무리 대사 — 2차는 '공용 마무리'가 있으면 그것 (2026-11-30).</summary>
+        public DialogueSequence ClosingForRound(int round, bool tokensExhausted)
+        {
+            if (round >= 2 && onEndSecondInterrogation != null && !onEndSecondInterrogation.IsEmpty) return onEndSecondInterrogation;
+            return tokensExhausted ? onTokensExhausted : onEndInterrogation;
+        }
 
         public DialogueSequence OpeningForRound(int round)
             => round >= 2 && onEnterSecondInterrogation != null && !onEnterSecondInterrogation.IsEmpty

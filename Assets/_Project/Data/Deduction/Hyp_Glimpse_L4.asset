@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7568a7647d7b1d049ae942c55d3cfd3f, type: 3}
+  m_Name: Hyp_Glimpse_L4
+  m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.HypothesisRecipe
+  id: HYP_GLIMPSE_L4
+  title: "\uBCF4\uC774\uB294 \uC9C4\uC2E4"
+  objectClueId: CLUE_GLIMPSE
+  leadClueId: LEAD_4
+  result: {fileID: 11400000, guid: 7d3c256d063a7a045b6d41a17583145c, type: 2}
+  onSuccess:
+    note: "\uC5B8\uB4EF \uBCF4\uC774\uB294 \uBB34\uC5B8\uAC00 + #4 \uBD88\uD3B8\uD55C
+      \uB4EF\uD55C \uC790\uC138 \u2014 \uAC00\uC124#4"
+    lines:
+    - speaker: 0
+      speakerName: 
+      text: "\uB2F9\uC2E0\uC740 \uC5CE\uB4DC\uB824 \uC788\uB294 \uACE0\uC591\uC774\uC758
+        \uC55E\uBC1C\uC744 \uC0B4\uC9DD \uCE58\uC6CC \uBCF4\uB824 \uD574 \uBCF4\uC558\uB2E4."
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    - speaker: 4
+      speakerName: 
+      text: "\uBA01?!"
+      expression: 6
+      stageDirection: 
+      animationId: startle
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    - speaker: 2
+      speakerName: 
+      text: "\uBCF4\uC774\uB294 \uBD80\uBD84\uC774 \uD39C\uC73C\uB85C\uB294 \uBCF4\uC774\uC9C0
+        \uC54A\uC9C0\uB9CC\u2026\uC544\uBB34\uB9AC \uBD10\uB3C4 \uC774 \uC544\uB798\uC5D0
+        \uAE54\uB9B0 \uAC8C \uC758\uC2EC\uC2A4\uB7EC\uC6B4\uB370 \uB9D0\uC774\uC9C0."
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    - speaker: 2
+      speakerName: 
+      text: "\uC5B4\uB5BB\uAC8C\uB4E0 \uC228\uAE30\uB824\uACE0 \uD558\uB294 \uAC83
+        \uAC19\uC544 \uBCF4\uC774\uB294 \uAD70. \uADF8\uB807\uB2E4\uBA74\u2026"
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    - speaker: 2
+      speakerName: 
+      text: "\uC774 \uAC00\uC124\uC740 \uCDA9\uBD84\uD788 \uC774\uC5B4\uC838."
+      expression: 0
+      stageDirection: 
+      animationId: 
+      reaction:
+        clueId: 
+        openDelay: 0
+        window: 2.5
+        expression: 3
+        blurredFromRecallDepth: 2
+      illustration: {fileID: 0}
+      bubble: 0
+      stand: 0
+      autoGrantClueId: 
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0
+  onFail:
+    note: 
+    lines: []
+    animationId: 
+    stand: 0
+    trustDelta: 0
+    endsInterrogation: 0

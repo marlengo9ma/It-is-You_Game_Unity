@@ -53,17 +53,17 @@ MonoBehaviour:
         autoGrantClueId: 
       - speaker: 3
         speakerName: 
-        text: "\uC0AC,\uC0AC\uC2E4\uC740\u2026 <clue=TES_SAW_IT>\uC544\uAE4C \uBD24\uB358
-          \uAC83 \uAC19\uAE34 \uD55C\uB370\uC694\u2026</clue>"
+        text: "\uC0AC,\uC0AC\uC2E4\uC740\u2026 \uC544\uAE4C \uBD24\uB358 \uAC83 \uAC19\uAE34
+          \uD55C\uB370\uC694\u2026"
         expression: 2
         stageDirection: "(\uACE0\uC591\uC774\uC640 \uB2F9\uC2E0\uC744 \uBC88\uAC08\uC544\uBCF4\uBA70
           \uACE0\uBBFC\uD558\uB294 \uBAA8\uC2B5)"
         animationId: glance_cat
         reaction:
-          clueId: 
-          openDelay: 0
-          window: 2.5
-          expression: 3
+          clueId: LEAD_2@a1
+          openDelay: 0.35
+          window: 2.6
+          expression: 2
           blurredFromRecallDepth: 2
         illustration: {fileID: 0}
         bubble: 0
@@ -189,8 +189,8 @@ MonoBehaviour:
         speakerName: 
         text: "\uC800\uB3C4 \uC218\uC0AC\uAD00\uB2D8\uAED8\uC11C \uBB34\uC2A8 \uB9CC\uB144\uD544\uC744
           \uC774\uC57C\uAE30\uD558\uC2DC\uB294 \uAC74\uC9C0\uB294 \uC54C \uAC83 \uAC19\uC544\uC694.
-          \uD558\uC9C0\uB9CC\u2026 \uC5ED\uC2DC \uC9C0\uAE08 \uC5B4\uB514\uC5D0 \uC788\uB294
-          \uC9C0\uC5D0 \uB300\uD574\uC11C\uB294 \uC798 \uBAA8\uB974\uACA0\uC5B4\uC694\u2026"
+          \uD558\uC9C0\uB9CC\u2026 \uC5ED\uC2DC <clue=LEAD_1@a2>\uC9C0\uAE08 \uC5B4\uB514\uC5D0
+          \uC788\uB294 \uC9C0\uC5D0 \uB300\uD574\uC11C</clue>\uB294 \uC798 \uBAA8\uB974\uACA0\uC5B4\uC694\u2026"
         expression: 2
         stageDirection: "(\uC0B4\uC9DD \uB208\uC744 \uD53C\uD558\uBA70)"
         animationId: lookaway
@@ -345,8 +345,8 @@ MonoBehaviour:
       lines:
       - speaker: 3
         speakerName: 
-        text: "\u2026\uD638,\uD639\uC2DC\uB77C\uB3C4 \uC800 \uACE0\uC591\uC774\uAC00
-          \uAC00\uC838\uAC14\uB2E4\uAC70\uB098\u2026?"
+        text: "\u2026\uD638,\uD639\uC2DC\uB77C\uB3C4 \uC800 <clue=LEAD_2@a3>\uACE0\uC591\uC774\uAC00
+          \uAC00\uC838\uAC14\uB2E4\uAC70\uB098</clue>\u2026?"
         expression: 2
         stageDirection: "(\uACC4\uC18D \uB208\uCE58\uB97C \uBCF4\uB2E4\uAC00)"
         animationId: glance_cat
@@ -612,8 +612,7 @@ MonoBehaviour:
       - speaker: 3
         speakerName: 
         text: "\u2026\uCC98\uC74C \uC790\uB9AC\uC5D0 \uC549\uC73C\uC168\uC744 \uB54C\uB294\u2026
-          <clue=TES_SAW_IT>\uBD84\uBA85\uD788 \uC800\uB3C4 \uBD24\uB358 \uAC83 \uAC19\uAE34
-          \uD55C\uB370\uC694.</clue>"
+          \uBD84\uBA85\uD788 \uC800\uB3C4 \uBD24\uB358 \uAC83 \uAC19\uAE34 \uD55C\uB370\uC694."
         expression: 3
         stageDirection: "(\uBC14\uB010 \uD0DC\uB3C4\uC5D0 \uC870\uAE08 \uB2F9\uD669\uD558\uACE0
           \uAE34\uC7A5\uD55C \uB4EF)"
@@ -656,10 +655,10 @@ MonoBehaviour:
           \uCABD\uC744 \uD790\uB057 \uBC14\uB77C\uBCF4\uBA70)"
         animationId: glance_cat
         reaction:
-          clueId: 
-          openDelay: 0
-          window: 2.5
-          expression: 3
+          clueId: LEAD_2@ab
+          openDelay: 0.35
+          window: 2.6
+          expression: 5
           blurredFromRecallDepth: 2
         illustration: {fileID: 0}
         bubble: 0

@@ -48,6 +48,7 @@ namespace ItIsYou.EditorTools
             (StageAnimation.Pale,      "얼굴이 하얗게 질림", null, null),
             (StageAnimation.Bow,       "고개를 숙임", null, null),
             (StageAnimation.Ponder,    "눈을 감고 생각", null, null),
+            ("glance",     "힐끔 — 주인공 손(책상 두드림 · 수첩) 쪽을 잠깐 본다", null, null),
             ("special_1",  "예비 칸 — 새 모션용", null, null),
             ("special_2",  "예비 칸 — 새 모션용", null, null),
         };
@@ -149,6 +150,7 @@ namespace ItIsYou.EditorTools
                         else if (!ReferenceEquals(listField.GetValue(fc), list)) { listField.SetValue(fc, list); log.Add("FadeMotionList 연결"); }
                     }
                 }
+                PrepareModel(root, log);
                 var animator = root.GetComponent<Animator>();
                 if (animator != null && animator.runtimeAnimatorController != null)
                 {
@@ -178,6 +180,7 @@ namespace ItIsYou.EditorTools
                 }
                 if (slot.clip == null && d.file != null) slot.clip = Clip(d.file);
             }
+            FillDraftDefaults(set, clips, log);
             if (string.IsNullOrEmpty(set.reactionSlot)) set.reactionSlot = "shock";
             if (set.expressionMotions.Count == 0)
                 set.expressionMotions.Add(new Live2DMotionSet.ExpressionMotion { expression = ExpressionId.Surprised, slot = "shock" });
@@ -205,6 +208,200 @@ namespace ItIsYou.EditorTools
             log.Add("이제 메뉴 5(전체 다시 만들기)를 돌리면 씬에 반영됩니다.");
             return string.Join("\n", log);
         }
+
+        // ================================================================ 2026-11-30 감정 루프 · 듣는 반응
+
+        /// <summary>
+        /// 모델(프리팹 · 씬의 사본)을 겹쳐 움직일 수 있게 준비한다 — 모션 층 3개(루프 · 액팅 · 이펙트), 입 · 눈 · 고개를 맡는 Live Face.
+        /// 메뉴 10 과 씬을 만들 때(메뉴 5) 부른다. 이미 되어 있으면 그대로.
+        /// </summary>
+        public static void PrepareModel(GameObject root, List<string> log = null)
+        {
+            if (root == null) return;
+            var mcType = Type.GetType("Live2D.Cubism.Framework.Motion.CubismMotionController, Live2D.Cubism");
+            var mc = mcType != null ? root.GetComponent(mcType) : null;
+            var layerField = mcType?.GetField("LayerCount");
+            if (mc != null && layerField != null && (int)layerField.GetValue(mc) < 3)
+            {
+                layerField.SetValue(mc, 3);
+                EditorUtility.SetDirty(mc);
+                log?.Add("모션 층 3개 (루프 · 액팅 · 이펙트)");
+            }
+            if (root.GetComponent<Live2DLiveFace>() == null)
+            {
+                root.AddComponent<Live2DLiveFace>();
+                log?.Add("Live2D Live Face 추가 (립싱크 · 깜빡임 · 고개)");
+            }
+        }
+
+        /// <summary>씬을 만들 때 — 아트 세트의 모션 표에 [시안] 기본값을 채운다(빈 목록만).</summary>
+        public static void FillDraftDefaults(Live2DMotionSet set, List<string> log = null)
+        {
+            if (set == null) return;
+            var clips = AssetDatabase.FindAssets("t:AnimationClip", new[] { ModelFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AnimationClip>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(c => c != null).ToList();
+            FillDraftDefaults(set, clips, log);
+        }
+
+        private static readonly (Live2DEmotion emotion, string file, float speed, float mouth, float blink)[] DraftLoops =
+        {
+            (Live2DEmotion.Neutral,    "기본",  1f,   0f,    4f),
+            (Live2DEmotion.Flustered,  null,    1.2f, 0f,    2.2f),
+            (Live2DEmotion.Friendly,   "smile", 1f,   0f,    4.5f),
+            (Live2DEmotion.Surprised,  null,    1f,   0.25f, 6f),
+            (Live2DEmotion.Suspicious, null,    1f,   0f,    5f),
+            (Live2DEmotion.Fear,       null,    1.3f, 0.1f,  1.8f),
+            (Live2DEmotion.Stern,      null,    1f,   0f,    6.5f),
+            (Live2DEmotion.Hurt,       null,    0.9f, 0f,    3.5f),
+        };
+
+        // [시안] 단어 사전 — 최종 대사가 정해지면 모션 표(SepiMotions)의 '듣는 동안의 반응'에서 고친다.
+        private static readonly (string word, string acting, Live2DEmotion? flash, string note)[] DraftWords =
+        {
+            ("고양이", StageAnimation.GlanceCat, null,                      "[시안] 고양이 얘기 — 고양이 쪽을 힐끔"),
+            ("만년필", StageAnimation.Tremble,   Live2DEmotion.Surprised,   "[시안] 만년필 — 움찔"),
+            ("리본",   StageAnimation.LookAway,  Live2DEmotion.Flustered,   "[시안] 리본 — 시선 피함"),
+            ("커피",   StageAnimation.LookAway,  null,                      "[시안] 커피 — 슬쩍 눈 돌림"),
+            ("본부",   StageAnimation.Shrink,    Live2DEmotion.Fear,        "[시안] 본부(보고) — 움츠러듦"),
+            ("숨기",   StageAnimation.Tremble,   Live2DEmotion.Fear,        "[시안] 숨기다 — 떨림"),
+            ("숨긴",   StageAnimation.Tremble,   Live2DEmotion.Fear,        "[시안] 숨긴 — 떨림"),
+            ("거짓말", StageAnimation.Startle,   Live2DEmotion.Stern,       "[시안] 거짓말 — 움찔했다가 정색"),
+            ("범인",   StageAnimation.Shrink,    Live2DEmotion.Flustered,   "[시안] 범인 — 움츠러듦"),
+            ("서류",   StageAnimation.LookAway,  null,                      "[시안] 서류 — 시선 피함"),
+        };
+
+        // [시안] 선택지 성향 · 주인공 손 신호
+        private static readonly (string cue, string acting, Live2DEmotion? flash, float delay, string note)[] DraftCues =
+        {
+            ("tone:Aggressive", StageAnimation.Shrink,    Live2DEmotion.Fear,      0.35f, "[시안] 추궁 선택지 — 움츠러듦"),
+            ("tone:Friendly",   null,                     Live2DEmotion.Friendly,  0.4f,  "[시안] 친근한 선택지 — 표정이 풀림"),
+            ("tone:Evidence",   null,                     Live2DEmotion.Surprised, 0.25f, "[시안] 증거 제시 — 놀람이 스침"),
+            ("hand:slam",       StageAnimation.Startle,   Live2DEmotion.Surprised, 0.08f, "[시안] 책상 내려침 — 깜짝"),
+            ("hand:tap",        "glance",                 null,                    0.3f,  "[시안] 오래 고민하며 두드림 — 손 쪽을 힐끔"),
+            ("hand:memo",       "glance",                 null,                    0.4f,  "[시안] 수첩에 적음 — 손 쪽을 힐끔"),
+            ("hand:present",    StageAnimation.LookAway,  null,                    0.5f,  "[시안] 증거를 내밂 — 시선 피함"),
+            ("hand:pet_cat",    StageAnimation.GlanceCat, null,                    0.3f,  "[시안] 고양이를 쓰다듬음 — 고양이 쪽을 봄"),
+        };
+
+        private static void FillDraftDefaults(Live2DMotionSet set, List<AnimationClip> clips, List<string> log)
+        {
+            AnimationClip Clip(string name) => name == null ? null : clips.FirstOrDefault(c => string.Equals(c.name, name, StringComparison.OrdinalIgnoreCase));
+            var changed = false;
+            foreach (var d in DraftLoops)
+            {
+                if (set.FindLoop(d.emotion) != null) continue;
+                set.loops.Add(new Live2DMotionSet.EmotionLoop { emotion = d.emotion, clip = Clip(d.file), speed = d.speed, mouthBase = d.mouth, blinkEvery = d.blink });
+                changed = true;
+            }
+            if (set.emotionMap.Count == 0)
+            {
+                foreach (ExpressionId e in Enum.GetValues(typeof(ExpressionId)))
+                    set.emotionMap.Add(new Live2DMotionSet.EmotionMap { expression = e, emotion = Live2DMotionSet.DefaultEmotion(e) });
+                changed = true;
+            }
+            if (set.listenWords.Count == 0)
+            {
+                foreach (var w in DraftWords)
+                    set.listenWords.Add(new Live2DMotionSet.ListenWord
+                    {
+                        word = w.word, acting = w.acting, flash = w.flash.HasValue,
+                        flashEmotion = w.flash ?? Live2DEmotion.Neutral, note = w.note
+                    });
+                changed = true;
+                log?.Add($"[시안] 단어 사전 {DraftWords.Length}개");
+            }
+            if (set.cueReactions.Count == 0)
+            {
+                foreach (var c in DraftCues)
+                    set.cueReactions.Add(new Live2DMotionSet.CueReaction
+                    {
+                        cue = c.cue, acting = c.acting, flash = c.flash.HasValue,
+                        flashEmotion = c.flash ?? Live2DEmotion.Neutral, delay = c.delay, note = c.note
+                    });
+                changed = true;
+                log?.Add($"[시안] 신호 반응 {DraftCues.Length}개");
+            }
+            if (set.FindSlot("glance") == null)
+            {
+                set.slots.Add(new Live2DMotionSet.MotionSlot { id = "glance", note = "힐끔 — 주인공 손(책상 두드림 · 수첩) 쪽을 잠깐 본다" });
+                changed = true;
+            }
+            if (changed) EditorUtility.SetDirty(set);
+        }
+
+        /// <summary>
+        /// 빈 칸 점검 — 대사 데이터의 연출 이름 · 단어 사전 · 신호 반응이 부르는 이름 가운데 모션이 비어 있는 것.
+        /// 메뉴 10-c.
+        /// </summary>
+        [MenuItem("It is You/10-c. 세피 모션 빈 칸 점검", priority = 62)]
+        public static void CheckMissingMenu()
+        {
+            var report = CheckMissing();
+            Debug.Log("[It is You] 세피 모션 빈 칸 점검\n" + report);
+            EditorUtility.DisplayDialog("세피 모션 빈 칸 점검", report.Length > 1800 ? report.Substring(0, 1800) + "\n… (콘솔에 전체)" : report, "확인");
+        }
+
+        public static string CheckMissing()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<Live2DMotionSet>(MotionSetPath);
+            if (set == null) return "모션 표가 없습니다 — 메뉴 10 을 먼저 돌리세요.";
+            var lines = new List<string>();
+
+            // 감정 루프
+            var emptyLoops = Enum.GetValues(typeof(Live2DEmotion)).Cast<Live2DEmotion>()
+                .Where(e => set.FindLoop(e)?.clip == null).Select(EmotionName).ToList();
+            lines.Add(emptyLoops.Count == 0 ? "감정 루프: 8개 모두 채워짐"
+                : $"감정 루프 빈 칸 {emptyLoops.Count}개 (기본 루프로 대신함): {string.Join(", ", emptyLoops)}");
+
+            // 대사 데이터의 연출 이름
+            var used = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            // 대사 줄은 여러 데이터 에셋(챕터 · 용의자 · 엔딩 …) 안에 들어 있다 — animationId 칸을 모두 훑는다.
+            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Project/Data" }))
+            {
+                var asset = AssetDatabase.LoadMainAssetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset == null || asset is Live2DMotionSet) continue;
+                var so = new SerializedObject(asset);
+                var it = so.GetIterator();
+                while (it.Next(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.String || it.name != "animationId" || string.IsNullOrEmpty(it.stringValue)) continue;
+                    var prefix = it.propertyPath.Substring(0, it.propertyPath.Length - "animationId".Length);
+                    var speakerProp = so.FindProperty(prefix + "speaker");
+                    if (speakerProp == null || speakerProp.intValue != (int)SpeakerId.Assistant) continue;
+                    foreach (var raw in it.stringValue.Split(','))
+                    {
+                        var n = raw.Trim();
+                        if (n.Length == 0 || ItIsYou.UI.HandsView.IsHandAction(n)) continue;
+                        used[n] = used.TryGetValue(n, out var k) ? k + 1 : 1;
+                    }
+                }
+            }
+            bool Has(string n) => set.FindSlot(n)?.clip != null || set.FindEffect(n)?.clip != null;
+            var missing = used.Where(kv => !Has(kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key}({kv.Value}줄)").ToList();
+            lines.Add(missing.Count == 0 ? "세피 대사의 연출 이름: 모두 모션 있음"
+                : $"세피 대사의 연출 이름 중 모션이 빈 것 {missing.Count}개: {string.Join(", ", missing)}");
+
+            // 반응이 부르는 이름
+            var reactNames = set.listenWords.Where(w => w != null).SelectMany(w => new[] { w.acting, w.effect })
+                .Concat(set.cueReactions.Where(c => c != null).SelectMany(c => new[] { c.acting, c.effect }))
+                .Where(n => !string.IsNullOrEmpty(n)).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(n => !Has(n)).ToList();
+            lines.Add(reactNames.Count == 0 ? "듣는 반응이 부르는 모션: 모두 있음"
+                : $"듣는 반응이 부르는 모션 중 빈 것: {string.Join(", ", reactNames)} — 비어 있어도 미세 표정(스침)과 고개 · 시선은 나온다");
+
+            var drafts = set.listenWords.Count(w => w != null && (w.note ?? "").Contains("[시안]"))
+                       + set.cueReactions.Count(c => c != null && (c.note ?? "").Contains("[시안]"));
+            if (drafts > 0) lines.Add($"[시안] 항목 {drafts}개 — 최종 대사가 정해지면 모션 표에서 고쳐 주세요.");
+            return string.Join("\n", lines);
+        }
+
+        public static string EmotionName(Live2DEmotion e) => e switch
+        {
+            Live2DEmotion.Neutral => "기본", Live2DEmotion.Flustered => "당황", Live2DEmotion.Friendly => "친근(웃음)",
+            Live2DEmotion.Surprised => "놀람", Live2DEmotion.Suspicious => "의심", Live2DEmotion.Fear => "공포",
+            Live2DEmotion.Stern => "정색", Live2DEmotion.Hurt => "서운함", _ => e.ToString()
+        };
 
         // ================================================================ 모션 폴더
 

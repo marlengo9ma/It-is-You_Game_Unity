@@ -194,6 +194,10 @@ namespace ItIsYou.Characters
                 case StageAnimation.Ponder:
                     motion = new Motion(1.4f, shakeHz: 0.8f, shakeY: 5f); return true;
 
+                // 쓰다듬음을 받는다(고양이) — 천천히 몸을 낮췄다가 돌아온다. 임시 — 고양이 Live2D 가 들어오면 그쪽 'pet' 연기로.
+                case StageAnimation.Pet:
+                    motion = new Motion(2.6f, shakeHz: 1.1f, shakeY: 4f, tilt: 3f, scale: 1.02f); return true;
+
                 default:
                     motion = default; return false;
             }

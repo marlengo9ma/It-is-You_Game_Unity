@@ -84,6 +84,9 @@ namespace ItIsYou.Deduction
         /// <summary>페이즈를 떠났다. (어떻게 떠났는가)</summary>
         public event Action<DeductionExit> Exited;
 
+        /// <summary>게임오버 뒤 '추론부터 다시'로 돌아온 판 — 진입 대사에 기시감 독백이 붙는다 (2026-11-30).</summary>
+        public bool Retry { get; set; }
+
         /// <summary>새 가설이 생겼다.</summary>
         public event Action<ClueDefinition> Deduced;
 
@@ -178,8 +181,9 @@ namespace ItIsYou.Deduction
 
             if (firstEntry)
             {
-                if (_chapter.DeductionIntro != null && !_chapter.DeductionIntro.IsEmpty)
-                    yield return dialogue.Play(_chapter.DeductionIntro);
+                var intro = _chapter.DeductionIntroFor(Retry);
+                if (intro != null && !intro.IsEmpty)
+                    yield return dialogue.Play(intro);
 
                 yield return ShowTutorial(TutorialPopupTrigger.BeforeDeduction);
 
@@ -355,7 +359,7 @@ namespace ItIsYou.Deduction
         private IEnumerator OnFail(HypothesisResult result)
         {
             dossier?.SetDim(true);
-            yield return PlayWithBanner(_chapter.GetDeductionFailure(result.FailRound), failBanner, false);
+            yield return PlayWithBanner(FailureLines(result), failBanner, false);
             dossier?.SetDim(false);
             ClearPicks();
             RefreshView();
@@ -364,10 +368,17 @@ namespace ItIsYou.Deduction
                 yield return ShowTutorial(TutorialPopupTrigger.OnDeductionFirstMiss);
         }
 
+        /// <summary>그 짝의 실패 대사(노션 조합표)가 있으면 그것, 없으면 실패 회차별 일반 대사.</summary>
+        private DialogueSequence FailureLines(HypothesisResult result)
+        {
+            if (result.Recipe != null && result.Recipe.OnFail != null && !result.Recipe.OnFail.IsEmpty) return result.Recipe.OnFail;
+            return _chapter.GetDeductionFailure(result.FailRound);
+        }
+
         private IEnumerator OnFatal(HypothesisResult result)
         {
             dossier?.SetDim(true);
-            yield return PlayWithBanner(_chapter.GetDeductionFailure(result.FailRound), failBanner, false);
+            yield return PlayWithBanner(FailureLines(result), failBanner, false);
             ClearPicks();
             RefreshView();
 

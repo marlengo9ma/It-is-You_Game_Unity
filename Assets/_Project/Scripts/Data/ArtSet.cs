@@ -124,6 +124,33 @@ namespace ItIsYou.Data
         public Sprite catStage;
         public Placement catStagePlace = Placement.Fit;
 
+        [Header("주인공 손 (심문 화면 왼쪽 아래, 수첩 대사창 뒤)")]
+        [Tooltip("평소 — 수첩을 든 손. 비워 두면 '손 (임시)' 판이 대신 나온다.")]
+        public Sprite handsHold;
+        [Tooltip("주인공이 말할 때 — 가벼운 손짓. 여러 장이면 번갈아.")]
+        public List<Sprite> handsGesture = new List<Sprite>();
+        [Tooltip("선택지를 기다릴 때 — 책상을 손끝으로 두드리는 그림(번갈아 보여 준다).")]
+        public List<Sprite> handsTap = new List<Sprite>();
+        [Tooltip("단서를 얻었을 때 — 수첩에 적는 손.")]
+        public Sprite handsMemo;
+        [Tooltip("증거를 내밀 때.")]
+        public Sprite handsPresent;
+        [Tooltip("책상을 내려칠 때 (선택). 여러 장이면 차례로.")]
+        public List<Sprite> handsSlam = new List<Sprite>();
+        [Tooltip("고양이를 쓰다듬으러 뻗는 손. 비우면 평소 그림이 그대로 뻗는다.")]
+        public Sprite handsReach;
+        public Placement handsPlace = Placement.Fit;
+
+        [Header("대사창 색 (수첩 판 뒤로 손이 비쳐 보이게)")]
+        [Tooltip("주인공 대사창 판에 곱하는 색. 1,1,1 이면 원래 색 — 낮출수록 어두워진다.")]
+        public Color speechBoxTint = new Color(0.78f, 0.78f, 0.78f, 1f);
+        [Tooltip("주인공 대사창의 불투명도 배율 (1 = 원래대로).")]
+        [Range(0.2f, 1f)] public float speechBoxAlpha = 0.85f;
+        [Tooltip("속마음 줄일 때의 불투명도 배율 — 더 옅게.")]
+        [Range(0.1f, 1f)] public float speechBoxInnerAlpha = 0.6f;
+        [Tooltip("속마음 줄일 때 쓸 다른 판 그림 (선택). 비우면 같은 판을 옅게만.")]
+        public Sprite notebookInner;
+
         [Header("대사창")]
         [Tooltip("주인공의 수첩 판 1024×224. 9-slice 로 늘리려면 Sprite Editor 에서 border 를 잡는다.")]
         public Sprite notebook;

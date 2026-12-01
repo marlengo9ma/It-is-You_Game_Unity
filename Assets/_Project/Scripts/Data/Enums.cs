@@ -141,6 +141,8 @@
         /// <summary>자기 비하 엔딩 — 단서 부족으로 조합 불가.</summary>
         SelfLoathing = 2,
         /// <summary>엉뚱한 근거 — 지목의 반박에서 관계없는 단서를 거듭 냈다 (D-3, 챕터에서 켤 때만).</summary>
-        WrongEvidence = 3
+        WrongEvidence = 3,
+        /// <summary>자존감 하락 — 1차 심문에서 심증을 하나도 모으지 못했다 (2026-11-30 노션). 심문부터 다시.</summary>
+        NoLeads = 4
     }
 }

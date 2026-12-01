@@ -141,7 +141,8 @@ namespace ItIsYou.Interrogation
             Round = Math.Max(1, round);
 
             SharesTokens = sharedTokens != null;
-            Tokens = sharedTokens ?? new TimeTokenPool(untimed ? 999 : suspect.TokensForRound(Round));
+            // 2차(무반응 판정 없음)라도 물을 횟수를 정해 두었으면 그만큼 — 노션 2026-11-30 "2번의 심문".
+            Tokens = sharedTokens ?? new TimeTokenPool(untimed ? (Round >= 2 && suspect.SecondRoundTokens > 0 ? suspect.SecondRoundTokens : 999) : suspect.TokensForRound(Round));
             Pressure = new PressureTracker(chapter);
             Idle = new IdleTimer(chapter.IdleSeconds);
             Recall = new MemoryRecall();
@@ -352,18 +353,19 @@ namespace ItIsYou.Interrogation
         // ------------------------------------------------------------------ 수집
 
         /// <summary>대사 중 밑줄 구간을 클릭해 증언을 수집한다.</summary>
-        public bool CollectTestimony(ClueDefinition clue)
+        public bool CollectTestimony(ClueDefinition clue, string key = null)
         {
             if (IsOver || clue == null) return false;
             Idle.Restart();
-            return _inventory.Add(clue);
+            // 2026-11-30 — 같은 심증을 다른 자리에서 다시 집으면 부수 문단이 하나 덧붙는다.
+            return _inventory.Collect(clue, key);
         }
 
         /// <summary>
         /// 리액션 타이밍에 캐릭터를 클릭해 정황 단서를 수집한다.
         /// 기억 짐작 중이라면 현재 회차에서 아직 읽히는 리액션이어야 한다.
         /// </summary>
-        public bool CollectReaction(InterrogationLogEntry entry, ClueDefinition clue)
+        public bool CollectReaction(InterrogationLogEntry entry, ClueDefinition clue, string key = null)
         {
             if (IsOver || entry == null || clue == null) return false;
             if (entry.ReactionCollected) return false;
@@ -372,7 +374,7 @@ namespace ItIsYou.Interrogation
             if (cue == null || !cue.IsValid) return false;
             if (!cue.IsCollectableAtRecallDepth(Recall.EffectiveDepth)) return false;
 
-            if (!_inventory.Add(clue)) return false;
+            if (!_inventory.Collect(clue, key)) return false;
 
             entry.ReactionCollected = true;
             entry.ReactionMissed = false;
@@ -414,7 +416,7 @@ namespace ItIsYou.Interrogation
         /// 플레이어가 직접 심문을 끝낸다. 기획: "최종적으로 수동으로 페이즈를 종료시키거나".
         /// 용의자의 마무리 대사가 있으면 그것이 다음 인물로 넘어가는 다리가 된다.
         /// </summary>
-        public InterrogationStep EndManually() => Finish(InterrogationEndReason.PlayerEnded, _suspect.OnEndInterrogation);
+        public InterrogationStep EndManually() => Finish(InterrogationEndReason.PlayerEnded, _suspect.ClosingForRound(Round, false));
 
         /// <summary>무반응 판정이 났을 때 컨트롤러가 호출한다.</summary>
         public InterrogationStep ApplyIdlePenalty()
@@ -449,7 +451,7 @@ namespace ItIsYou.Interrogation
         private void OnTokensExhausted()
         {
             if (IsOver) return;
-            Finish(InterrogationEndReason.TokensExhausted, _suspect.OnTokensExhausted);
+            Finish(InterrogationEndReason.TokensExhausted, _suspect.ClosingForRound(Round, true));
         }
 
         // ---------------------------------------------------------------- 내부
@@ -480,6 +482,13 @@ namespace ItIsYou.Interrogation
                 return new InterrogationStep(main, follow, verdict, true, reason, false, penaltyLesson);
             }
 
+            // 마지막 토큰으로 이야기를 마무리 짓는 선택지(자백)를 골랐다 — 마무리 대사 없이 끝난다 (노션 2026-11-30: 공용 마무리 *가설#4 제외).
+            if (forcedEnd && IsOver)
+            {
+                Concluded = true;
+                return new InterrogationStep(main, follow, verdict, true, EndReason, tutorialLesson, penaltyLesson);
+            }
+
             if (forcedEnd && !IsOver)
             {
                 Concluded = true;
@@ -490,7 +499,7 @@ namespace ItIsYou.Interrogation
 
             // 토큰 소진으로 이미 끝났다면 그 사유를 그대로 전한다.
             if (IsOver)
-                return new InterrogationStep(main, _suspect.OnTokensExhausted, verdict, true,
+                return new InterrogationStep(main, _suspect.ClosingForRound(Round, true), verdict, true,
                     EndReason, tutorialLesson, penaltyLesson);
 
             return new InterrogationStep(main, follow, verdict, false,

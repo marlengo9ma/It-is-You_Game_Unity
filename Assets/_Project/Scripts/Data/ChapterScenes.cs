@@ -19,8 +19,22 @@ namespace ItIsYou.Data
 
         [SerializeField] private DialogueSequence sequence = new DialogueSequence();
 
+        [Header("작은 컷 (2026-11-30)")]
+        [Tooltip("회상 그림 위로 위에서 떨어져 내려와 겹치는 작은 컷. 회상 그림과 같은 크기의 투명 PNG(작은 컷만 그려진 것). 비우면 없음.")]
+        [SerializeField] private Sprite inset;
+
+        [Tooltip("작은 컷이 내려오는 대사 줄 — 이 회상의 몇 번째 줄(1부터)이 시작될 때. 0 이면 회상이 시작될 때.")]
+        [SerializeField] private int insetAtLine = 1;
+
+        [Tooltip("내려오는 데 걸리는 시간(초).")]
+        [SerializeField] private float insetDropSeconds = 0.45f;
+
         public string Name => name;
         public Sprite Image => image;
+        public Sprite Inset => inset;
+        /// <summary>작은 컷이 내려오는 줄 (0부터).</summary>
+        public int InsetLineIndex => Mathf.Max(0, insetAtLine - 1);
+        public float InsetDropSeconds => insetDropSeconds;
         public DialogueSequence Sequence => sequence;
         public bool IsEmpty => sequence == null || sequence.IsEmpty;
     }

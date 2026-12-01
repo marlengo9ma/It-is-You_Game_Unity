@@ -274,6 +274,8 @@ namespace ItIsYou.UI
             {
                 var c = _inventory.Get(id);
                 if (c == null) continue;
+                // 2026-11-30 — 추론에 쓸 수 없는 일반 수집품/기록(노션의 파란색)은 서류철에 펼치지 않는다.
+                if (!c.UsableInDeduction) continue;
                 if (c.Kind == ClueKind.Object) _evidence.Add(c);
                 else if (c.Kind == ClueKind.Testimony || c.Kind == ClueKind.Reaction) leads.Add(c);
             }
@@ -448,7 +450,7 @@ namespace ItIsYou.UI
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.textWrappingMode = TextWrappingModes.NoWrap;
 
-            row.excerptSource = clue.Tooltip;
+            row.excerptSource = _inventory != null ? _inventory.TooltipOf(clue) : clue.Tooltip;
             var ex = NewText("Excerpt", textBox, string.Empty, excerptSize, inkSoft, thumbLeft ? TextAlignmentOptions.TopLeft : TextAlignmentOptions.TopRight);
             var ert = ex.rectTransform;
             ert.anchorMin = Vector2.zero; ert.anchorMax = Vector2.one;
@@ -511,7 +513,7 @@ namespace ItIsYou.UI
             label.overflowMode = TextOverflowModes.Ellipsis;
             label.textWrappingMode = TextWrappingModes.NoWrap;
 
-            row.excerptSource = clue.Tooltip;
+            row.excerptSource = _inventory != null ? _inventory.TooltipOf(clue) : clue.Tooltip;
             var ex = NewText("Excerpt", rt, string.Empty, excerptSize, inkSoft, TextAlignmentOptions.TopLeft);
             var ert = ex.rectTransform;
             ert.anchorMin = Vector2.zero; ert.anchorMax = Vector2.one;
