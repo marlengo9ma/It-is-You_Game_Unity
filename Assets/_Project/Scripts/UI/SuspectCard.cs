@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ItIsYou.Data;
 using TMPro;
 using UnityEngine;
@@ -27,6 +28,19 @@ namespace ItIsYou.UI
         [SerializeField] private TMP_Text stateLabel;
         [SerializeField] private Outline highlight;
         [SerializeField] private CanvasGroup group;
+
+        [Serializable]
+        public class Stand
+        {
+            [Tooltip("이 인물의 id (예: SEPI, CAT).")]
+            public string suspectId;
+            [Tooltip("이 인물이 이 자리에 앉았을 때 켜지는 그림(대화 화면과 같은 스탠드 — 세피는 Live2D).")]
+            public GameObject root;
+        }
+
+        [Header("서 있는 인물 (2026-12-03)")]
+        [Tooltip("인물마다 세울 스탠드. 이 자리에 앉은 인물의 것만 켜진다. 스탠드가 있으면 초상 판은 투명한 '눌리는 자리'로만 남는다.")]
+        [SerializeField] private List<Stand> stands = new List<Stand>();
 
         [Header("반응")]
         [Tooltip("마우스를 올렸을 때 떠오르는 높이(px).")]
@@ -82,9 +96,24 @@ namespace ItIsYou.UI
                 portrait.color = Color.white;
                 portrait.preserveAspect = true;
             }
-            // 초상이 들어오면 "(아트 대기)" 글자는 끈다.
+            // 서 있는 인물(스탠드) — 이 자리에 앉은 인물의 것만 켠다 (2026-12-03).
+            var hasStand = false;
+            foreach (var s in stands)
+            {
+                if (s == null || s.root == null) continue;
+                var on = suspect != null && s.suspectId == suspect.Id;
+                s.root.SetActive(on);
+                hasStand |= on;
+            }
+            if (hasStand && portrait != null)
+            {
+                portrait.sprite = null;
+                portrait.color = new Color(1f, 1f, 1f, 0f);   // 그림은 스탠드가 — 판은 눌리는 자리로만
+            }
+
+            // 초상이나 스탠드가 있으면 "(아트 대기)" 글자는 끈다.
             var placeholder = transform.Find("ArtPlaceholder");
-            if (placeholder != null) placeholder.gameObject.SetActive(suspect == null || suspect.Portrait == null);
+            if (placeholder != null) placeholder.gameObject.SetActive(!hasStand && (suspect == null || suspect.Portrait == null));
 
             if (stateLabel != null)
             {

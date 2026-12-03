@@ -23,6 +23,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -40,6 +41,7 @@ MonoBehaviour:
     expression: 1
     stageDirection: "(\uBFCC\uB4EF\uD55C \uD45C\uC815)"
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -56,6 +58,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0

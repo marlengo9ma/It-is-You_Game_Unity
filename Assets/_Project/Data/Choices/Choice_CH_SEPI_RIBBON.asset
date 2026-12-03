@@ -44,6 +44,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -62,6 +63,7 @@ MonoBehaviour:
         stageDirection: "(\uAC11\uC791\uC2A4\uB7EC\uC6B4 \uC8FC\uC81C \uC804\uD658\uC5D0
           \uC870\uAE08 \uB2F9\uD669\uD55C \uB4EF \uD588\uC9C0\uB9CC)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -82,6 +84,7 @@ MonoBehaviour:
         stageDirection: "(\uBBF8\uCC98 \uC0DD\uAC01 \uBABB\uD55C \uBD80\uBD84\uC774
           \uC0DD\uAC01\uB09C \uB4EF, \uC0B4\uC9DD \uB180\uB77C\uBA70)"
         animationId: startle
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -99,6 +102,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -119,6 +123,7 @@ MonoBehaviour:
         stageDirection: "(\uB2F9\uC2E0\uC758 \uB9D0\uC5D0 \uC548\uC2EC\uD55C \uB4EF
           \uD558\uB2E4\uAC00, \uC7A5\uB09C\uC2A4\uB7EC\uC6B4 \uD45C\uC815\uC73C\uB85C)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -137,6 +142,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -156,6 +162,7 @@ MonoBehaviour:
           \uB2F9\uD639\uAC10\uC744 \uBCF4\uC5EC\uC8FC\uBA70) (\uACB0\uAD6D \uC2DC\uC120\uC744
           \uD53C\uD558\uBA70 \uC5BC\uBA38\uBB34\uB9B0\uB2E4)"
         animationId: lookaway
+        hop: 0
         reaction:
           clueId: LEAD_2@c1
           openDelay: 0.35
@@ -174,6 +181,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -219,6 +227,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -237,6 +246,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: "(\uC2DC\uC120\uC744 \uD53C\uD558\uC9C0\uB9CC \uB044\uB355\uC774\uBA70)"
         animationId: lookaway
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -280,6 +290,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -296,6 +307,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: "(\uACE0\uAC1C\uB97C \uAC38\uC6C3\uAE30\uC6B8\uC774\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -339,6 +351,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -355,6 +368,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: "(\uC5C9\uB6B1\uD558\uB2E4\uB294 \uD45C\uC815\uC73C\uB85C)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -396,6 +410,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -413,6 +428,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: "(\uD55C\uC228\uC744 \uC26C\uBA70)"
         animationId: sigh
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -454,6 +470,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -471,6 +488,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: "(\uD55C\uC228\uC744 \uC26C\uBA70)"
         animationId: sigh
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

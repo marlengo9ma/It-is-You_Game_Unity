@@ -17,6 +17,8 @@ namespace ItIsYou.UI
     {
         [SerializeField] private GameObject root;
         [SerializeField] private Image background;
+        [Tooltip("그림 뒤의 어두운 바탕. 컷씬 위에 띄울 때는 끈다.")]
+        [SerializeField] private Graphic backdrop;
         [Tooltip("어두운 상자 + 문장 + 버튼 묶음. 배경이 먼저 뜨고 이것이 천천히 나타난다.")]
         [SerializeField] private CanvasGroup box;
         [SerializeField] private TMP_Text message;
@@ -28,6 +30,7 @@ namespace ItIsYou.UI
         [SerializeField] private float boxFadeSeconds = 0.9f;
 
         private CanvasGroup _rootGroup;
+        private bool _overScreen;
 
         private void Awake()
         {
@@ -38,14 +41,18 @@ namespace ItIsYou.UI
 
         public bool IsShown => root != null && root.activeSelf;
 
-        public void Show(Sprite image, string text)
+        /// <param name="overScreen">지금 보이는 화면(컷씬) 위에 그대로 띄운다 — 배경을 깔지 않고 상자만 나타난다.</param>
+        public void Show(Sprite image, string text, bool overScreen = false)
         {
             if (root == null) return;
             root.SetActive(true);
+            _overScreen = overScreen;
+            if (backdrop != null) backdrop.enabled = !overScreen;
             if (background != null)
             {
                 background.sprite = image;
-                background.color = image != null ? Color.white : new Color32(0x0F, 0x11, 0x14, 0xFF);
+                background.color = overScreen ? new Color(0f, 0f, 0f, 0f)
+                    : image != null ? Color.white : new Color32(0x0F, 0x11, 0x14, 0xFF);
                 var fitter = background.GetComponent<AspectRatioFitter>();
                 if (fitter != null && image != null && image.rect.height > 0f) fitter.aspectRatio = image.rect.width / image.rect.height;
             }
@@ -60,7 +67,8 @@ namespace ItIsYou.UI
             if (_rootGroup == null) _rootGroup = root.AddComponent<CanvasGroup>();
             if (box != null) { box.alpha = 0f; box.interactable = false; box.blocksRaycasts = false; }
 
-            yield return FadeGroup(_rootGroup, backgroundFadeSeconds);
+            if (_overScreen) _rootGroup.alpha = 1f;   // 컷씬 위 — 배경 없이 상자만
+            else yield return FadeGroup(_rootGroup, backgroundFadeSeconds);
             if (boxDelaySeconds > 0f) yield return new WaitForSecondsRealtime(boxDelaySeconds);
             if (box != null)
             {

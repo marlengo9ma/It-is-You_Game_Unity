@@ -34,6 +34,7 @@ MonoBehaviour:
       expression: 1
       stageDirection: "(\uADF8\uB974\uB989)"
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -51,6 +52,7 @@ MonoBehaviour:
       expression: 0
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0

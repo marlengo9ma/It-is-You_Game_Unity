@@ -97,30 +97,48 @@ namespace ItIsYou.EditorTools
             var popupRootRt = popupRoot.GetComponent<RectTransform>();
             K.Stretch(popupRootRt);
 
-            var scrim = K.Img("Scrim", popupRootRt, new Color(0f, 0f, 0f, 0.72f));
+            // 2026-12-03 제작자 시안: 화면을 어둡게 덮고 왼쪽에 서류 그림(아래는 화면 밖으로), 오른쪽에 글 판.
+            // 닫기 버튼 없이 화면 아무 데나 누르면 넘어간다 — 어두운 막 전체가 버튼이다.
+            var scrim = K.Img("Scrim", popupRootRt, new Color(0f, 0f, 0f, 0.84f));   // 2026-12-03 제작자: 뒤를 더 어둡게
             K.Stretch(scrim.rectTransform);
+            var scrimButton = scrim.gameObject.AddComponent<Button>();
+            scrimButton.transition = Selectable.Transition.None;
 
-            var popupPanel = K.Img("Panel", popupRootRt, P.Panel);
-            K.Anchor(popupPanel.rectTransform, K.V(0.5f, 0.5f), K.V(0.5f, 0.5f),
-                K.V(-384f, -340f), K.V(384f, 340f));   // 768 x 680
-            // 서류 그림은 패널의 배경과 별개의 오브젝트여야 한다 — 같은 Image 를 쓰면 그림이 없을 때 패널까지 사라진다.
-            var popupArt = K.Img("Art", popupPanel.rectTransform, Color.white);
-            K.Anchor(popupArt.rectTransform, K.V(0, 0), K.V(1, 1),
-                K.V(L.Pad, L.Unit * 11), K.V(-L.Pad, -L.Pad));
+            // 서류 그림 — 화면 왼쪽, 위에서 184px 아래부터 폭 1020 (아래쪽은 화면 밖으로 이어진다).
+            var popupArt = K.Img("Art", popupRootRt, Color.white);
+            K.Anchor(popupArt.rectTransform, K.V(0, 1), K.V(0, 1), K.V(74f, -184f - 1238f), K.V(1094f, -184f));
             popupArt.preserveAspect = true;
             popupArt.raycastTarget = false;
             popupArt.enabled = false;
 
-            var popupPlaceholder = K.Text("Placeholder", popupPanel.rectTransform, "", T.Body, P.Ink,
+            // 글 판 — 화면 오른쪽, 위아래 가운데(1140 ~ 1800, 위 230 ~ 850). 게임의 창 그림(UI 스킨 windowPanel)을 쓴다.
+            var popupPanel = K.Img("Panel", popupRootRt, P.Panel);
+            // 화면 오른쪽에 붙인다 — 화면 비율이 16:9 가 아니어도 잘리지 않게(1920 화면에서 1140 ~ 1800).
+            K.Anchor(popupPanel.rectTransform, K.V(1, 1), K.V(1, 1), K.V(-780f, -850f), K.V(-120f, -230f));
+            UiSkin.Panel(popupPanel, small: false);
+            popupPanel.raycastTarget = false;
+
+            var popupPlaceholder = K.Text("Text", popupPanel.rectTransform, "", T.Body, P.Ink,
                 TextAlignmentOptions.TopLeft);
             popupPlaceholder.textWrappingMode = TextWrappingModes.Normal;
             popupPlaceholder.lineSpacing = 14f;
-            K.Anchor(popupPlaceholder.rectTransform, K.V(0, 0), K.V(1, 1),
-                K.V(L.Pad * 2, L.Unit * 12), K.V(-L.Pad * 2, -L.Unit * 6));
+            popupPlaceholder.raycastTarget = false;
+            K.Anchor(popupPlaceholder.rectTransform, K.V(0, 0), K.V(1, 1), K.V(64f, 112f), K.V(-64f, -64f));
 
-            var popupClose = K.Button("Close", popupPanel.rectTransform, "닫기", T.Choice);
-            K.Anchor(popupClose.rect, K.V(0.5f, 0), K.V(0.5f, 0),
-                K.V(-96f, L.Unit * 3), K.V(96f, L.Unit * 3 + 56f));
+            // 오른쪽 아래 '›' — 누르면 넘어간다는 표시 (UI 스킨의 › 그림, 없으면 글자).
+            var nextSprite = UiSkin.Art != null ? UiSkin.Art.iconNext : null;
+            if (nextSprite != null)
+            {
+                var popupNext = K.Img("Next", popupPanel.rectTransform, P.Brass);
+                popupNext.sprite = nextSprite; popupNext.preserveAspect = true; popupNext.raycastTarget = false;
+                K.Anchor(popupNext.rectTransform, K.V(1, 0), K.V(1, 0), K.V(-112f, 40f), K.V(-60f, 92f));
+            }
+            else
+            {
+                var popupNext = K.Text("Next", popupPanel.rectTransform, "›", 72f, P.Brass, TextAlignmentOptions.Center);
+                popupNext.raycastTarget = false;
+                K.Anchor(popupNext.rectTransform, K.V(1, 0), K.V(1, 0), K.V(-120f, 24f), K.V(-40f, 120f));
+            }
 
             // ====================================================== 끝 막
             var endFade = K.Img("EndFade", root, Color.black);
@@ -142,7 +160,8 @@ namespace ItIsYou.EditorTools
                       .Set("popupRoot", popupRoot)
                       .Set("popupImage", popupArt)
                       .Set("popupPlaceholder", popupPlaceholder)
-                      .Set("popupCloseButton", popupClose.button)
+                      .Set("popupTextPanel", popupPanel.gameObject)
+                      .Set("popupCloseButton", scrimButton)
                       .Set("skipButton", skip.button)
                       .Set("endFade", endGroup)
                       .Set("endFadeSeconds", 1.0f);

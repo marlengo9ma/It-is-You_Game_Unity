@@ -12,8 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 403ae2dd693bb1d4b924f6b8d206b053, type: 3}
   m_Name: sepi_model.fadeMotionList
   m_EditorClassIdentifier: Live2D.Cubism::Live2D.Cubism.Framework.MotionFade.CubismFadeMotionList
-  MotionInstanceIds: 4ce4ffffb0d0ffff40d0ffff
+  MotionInstanceIds: 4ce4ffffb0d0ffff40d0ffff2458f8ff2610ffff0a10fffff658f8ff4a59f8ff2e59f8ff1259f8ffe858f8ffcc58f8ffb058f8ff9458f8ff7858f8ff5c58f8ff4058f8ff1658f8fffa57f8ffde57f8ffc257f8ffa657f8ff8a57f8fffe3cf8ff5859f8ff
   CubismFadeMotionObjects:
   - {fileID: 11400000, guid: 2a0c08dc31f361c47a015aff9a5e9fab, type: 2}
   - {fileID: 11400000, guid: 56bb9c7a1a6804841a2e0b6409425efe, type: 2}
   - {fileID: 11400000, guid: a90b16dd83d583045b4ad6a2155d40cb, type: 2}
+  - {fileID: 11400000, guid: 5f5777f4909d50d4db3db46c58601509, type: 2}
+  - {fileID: 11400000, guid: 1a5466e972983e842ba01daa914f2a3d, type: 2}
+  - {fileID: 11400000, guid: ae6af668a9f04454898d0c834c24912a, type: 2}
+  - {fileID: 11400000, guid: d52bf6b4ddc19f04fbdc608b5bb43342, type: 2}
+  - {fileID: 11400000, guid: bcfd36797e14b634082773b14883ddd4, type: 2}
+  - {fileID: 11400000, guid: 9b1f1cdc112afe848bf0dc75a51545cb, type: 2}
+  - {fileID: 11400000, guid: aaa146155d793264d82185660c478f9f, type: 2}
+  - {fileID: 11400000, guid: 4c7bdc799f379a54b910be63292dda9d, type: 2}
+  - {fileID: 11400000, guid: 32c2a6988c932c64f9dda84bfe162514, type: 2}
+  - {fileID: 11400000, guid: 2f014f7e4867c8c47811b32eb1916c0c, type: 2}
+  - {fileID: 11400000, guid: f7dfe29dac5be4c4286402c60c69bc47, type: 2}
+  - {fileID: 11400000, guid: 175eca4779158b44e86e49b3cb9b14d2, type: 2}
+  - {fileID: 11400000, guid: 2d1f7d121acade441b51c190b1a7de99, type: 2}
+  - {fileID: 11400000, guid: b30339919e0cfbe41a7b374e0d92a6df, type: 2}
+  - {fileID: 11400000, guid: 45a48fd7ccf392340ab0b6b98918686f, type: 2}
+  - {fileID: 11400000, guid: a95ac29fbedb95e4e96416aae4afeda9, type: 2}
+  - {fileID: 11400000, guid: ffb3ee8943499a9429a44516a04edd30, type: 2}
+  - {fileID: 11400000, guid: 0870828fae3718b41a63176540fa10e3, type: 2}
+  - {fileID: 11400000, guid: 4d271e0df616c1e4f9b842687351fc27, type: 2}
+  - {fileID: 11400000, guid: 83996b9d4d2d24741a94062a3ba59fda, type: 2}
+  - {fileID: 11400000, guid: f818b1f92bcd0ce43a75d2c95a29a730, type: 2}
+  - {fileID: 11400000, guid: 1e2757a57c7dea743a6fd933ba8cc67a, type: 2}

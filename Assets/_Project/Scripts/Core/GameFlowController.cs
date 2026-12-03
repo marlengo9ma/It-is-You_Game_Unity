@@ -232,7 +232,8 @@ namespace ItIsYou.Core
             // ---- 사건 이전: [게임플레이 배경_캐릭터 씬] ----
             if (Due("preIncident") && (!IsEmpty(chapter.PreIncidentTalk) || first))
             {
-                yield return Enter(GamePhase.PreIncidentTalk, chapter.PreIncidentTalk, null, first); first = false;
+                // 기차역 → 객실: 이동 연출(검은 화면 + 걷는 소리) — 챕터의 '이동 연출' 칸 (2026-12-03).
+                yield return Enter(GamePhase.PreIncidentTalk, chapter.PreIncidentTalk, null, first, chapter.WalkToTrain); first = false;
                 yield return PlayStory("preIncident", chapter.PreIncidentTalk, LineOf("preIncident"));
             }
 
@@ -241,7 +242,7 @@ namespace ItIsYou.Core
             // 장소가 바뀐 것이 읽히지 않으므로, 화면을 한 번 덮었다 걷는다.
             if (!IsEmpty(chapter.Cutscene) && Due("cutscene"))
             {
-                yield return Enter(GamePhase.Cutscene, null, () => cutsceneView?.Show(chapter.CutsceneName, chapter.CutsceneImage), first); first = false;
+                yield return Enter(GamePhase.Cutscene, null, () => cutsceneView?.Show(chapter.CutsceneName, chapter.CutsceneImage), first, chapter.WalkToRestroom); first = false;
                 yield return PlayStory("cutscene", chapter.Cutscene, LineOf("cutscene"));
             }
 
@@ -291,7 +292,7 @@ namespace ItIsYou.Core
         /// 장면 하나로 들어간다. first 면(씬의 첫 화면) 까만 화면에서 천천히 밝아지고, 아니면 덮었다 걷는다.
         /// 대화 화면에 서 있을 인물은 화면이 보이기 전에 맞춘다(DialogueSequence.Stand) — 전환 뒤에 바뀌면 툭 사라져 보인다.
         /// </summary>
-        private IEnumerator Enter(GamePhase phase, DialogueSequence prepare, Action before, bool first)
+        private IEnumerator Enter(GamePhase phase, DialogueSequence prepare, Action before, bool first, string walk = null)
         {
             if (prepare != null) dialogue?.Prepare(prepare);
             if (first && fader != null && openingFadeSeconds > 0f)
@@ -302,7 +303,7 @@ namespace ItIsYou.Core
                 yield return fader.FadeIn(openingFadeSeconds);
                 yield break;
             }
-            yield return TransitionWith(phase, before);
+            yield return MoveTo(phase, before, walk);
         }
 
         /// <summary>스토리 장면의 대사 묶음을 재생한다. 한 줄마다 자동 저장 칸에 자리를 적는다(autosave 일 때).</summary>
@@ -738,7 +739,7 @@ namespace ItIsYou.Core
                     yield break;
 
                 case EndingKind.Interlude:
-                    yield return PlayEndingSteps(def, fromStep, fromLine, autosave: true);
+                    yield return PlayEndingSteps(def, fromStep, fromLine, autosave: true, demoEndOnLastCut: true);
                     yield return RunDemoEnd();
                     yield break;
 
@@ -763,7 +764,8 @@ namespace ItIsYou.Core
         }
 
         /// <summary>엔딩의 단계를 차례로 — 화면을 깔고, 연출을 걸고, 대사를 재생한다(대사가 없으면 클릭을 기다린다).</summary>
-        private IEnumerator PlayEndingSteps(EndingDefinition def, int fromStep, int fromLine, bool autosave)
+        /// <param name="demoEndOnLastCut">마지막 단계가 대사 없는 컷이면 클릭을 기다리지 않는다 — 바로 위에 데모 종료(감사 문구)가 뜬다 (2026-12-04 제작자).</param>
+        private IEnumerator PlayEndingSteps(EndingDefinition def, int fromStep, int fromLine, bool autosave, bool demoEndOnLastCut = false)
         {
             var steps = def.Steps;
             if (steps == null) yield break;
@@ -783,7 +785,8 @@ namespace ItIsYou.Core
                 else
                 {
                     if (autosave) Checkpoint(SavePoint.Story, id, 0);
-                    if (Phase == GamePhase.Ending && ending != null) yield return ending.WaitClick();
+                    var lastCut = demoEndOnLastCut && i == steps.Count - 1 && step.Screen == EndingScreen.Cut;
+                    if (!lastCut && Phase == GamePhase.Ending && ending != null) yield return ending.WaitClick();
                 }
                 // 글리치가 까맣게 가득 찰 때까지 (노션 2026-11-30: '괜찮…을…' 과 함께 검은 화면으로 가득찬다).
                 if (step.Effect == EndingEffect.GlitchToBlack && ending != null) yield return ending.WaitGlitchFull();
@@ -813,7 +816,12 @@ namespace ItIsYou.Core
             {
                 case EndingScreen.Cut:
                     if (Phase != GamePhase.Ending)
-                        yield return TransitionWith(GamePhase.Ending, () => { ending?.ResetEffects(); ending?.SetCutInstant(cut); });
+                        yield return MoveTo(GamePhase.Ending, () => { ending?.ResetEffects(); ending?.SetCutInstant(cut); }, resumed ? null : step.Walk);
+                    else if (cut != null && ending != null && !resumed && !string.IsNullOrEmpty(step.Walk) && fader != null)
+                    {
+                        // 엔딩 화면 안에서 컷이 바뀌는 이동 — 검은 화면에서 머문 뒤 새 컷.
+                        yield return fader.Walk(() => { ending.ResetEffects(); ending.SetCutInstant(cut); }, chapter != null ? chapter.WalkBlackSeconds : 2f, step.Walk);
+                    }
                     else if (cut != null && ending != null)
                     {
                         ending.ResetEffects();
@@ -825,7 +833,7 @@ namespace ItIsYou.Core
                     if (Phase != GamePhase.PreIncidentTalk)
                     {
                         if (step.HasTalk) dialogue?.Prepare(step.Talk);
-                        yield return TransitionWith(GamePhase.PreIncidentTalk, () => ending?.ResetEffects());
+                        yield return MoveTo(GamePhase.PreIncidentTalk, () => ending?.ResetEffects(), resumed ? null : step.Walk);
                     }
                     break;
 
@@ -841,7 +849,7 @@ namespace ItIsYou.Core
         {
             var intro = chapter.ChapterOneIntro;
             if (intro != null && intro.Steps != null && intro.Steps.Count > 0)
-                yield return PlayEndingSteps(intro, 0, 0, autosave: true);
+                yield return PlayEndingSteps(intro, 0, 0, autosave: true, demoEndOnLastCut: true);
             yield return RunDemoEnd();
         }
 
@@ -855,7 +863,8 @@ namespace ItIsYou.Core
                 yield break;
             }
             if (Phase == GamePhase.None) yield return TransitionWith(GamePhase.Ending, () => demoEnd.Show(chapter.DemoEndImage, chapter.DemoEndMessage));
-            else demoEnd.Show(chapter.DemoEndImage, chapter.DemoEndMessage);
+            // 컷씬 화면 위라면, 데모 종료 그림을 따로 정하지 않았을 때 그 컷 위에 감사 문구가 바로 뜬다 (2026-12-04 제작자).
+            else demoEnd.Show(chapter.DemoEndImage, chapter.DemoEndMessage, overScreen: Phase == GamePhase.Ending && chapter.DemoEndImage == null);
         }
 
         // ================================================================ 게임오버
@@ -1094,6 +1103,19 @@ namespace ItIsYou.Core
                 yield break;
             }
             yield return fader.Transition(() => { before?.Invoke(); SetPhase(next); });
+        }
+
+        /// <summary>
+        /// 이동 연출 이름(walk)이 있으면 검은 화면에서 잠시 머물며 걷는 소리를 내는 이동 연출로, 없으면 보통 전환으로 넘어간다 (2026-12-03).
+        /// </summary>
+        private IEnumerator MoveTo(GamePhase next, Action before, string walk)
+        {
+            if (string.IsNullOrEmpty(walk) || fader == null)
+            {
+                yield return TransitionWith(next, before);
+                yield break;
+            }
+            yield return fader.Walk(() => { before?.Invoke(); SetPhase(next); }, chapter != null ? chapter.WalkBlackSeconds : 2f, walk);
         }
 
         /// <summary>화면을 덮은 채로 페이즈를 갈아 끼우고 다시 걷는다.</summary>

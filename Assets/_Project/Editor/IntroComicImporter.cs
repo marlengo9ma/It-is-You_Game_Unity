@@ -185,7 +185,9 @@ namespace ItIsYou.EditorTools
                         if (isNew) { t = CreateCut(pageGo.transform, c.Name).transform; created++; }
 
                         var img = t.GetComponent<Image>();
-                        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(c.SpritePath);
+                        // 2026-12-03 손으로 잘라 끼운 그림(이름 끝 _crop, 예: 봉투 C4_B_crop)은 메뉴 9 가 덮어쓰지 않는다. 9-b 초기화 때만 원본으로.
+                        var handCropped = !isNew && !resetLayout && img.sprite != null && img.sprite.name.EndsWith("_crop", StringComparison.OrdinalIgnoreCase);
+                        if (!handCropped) img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(c.SpritePath);
                         img.color = Color.white;
                         img.preserveAspect = false;
                         img.raycastTarget = false;
@@ -200,6 +202,7 @@ namespace ItIsYou.EditorTools
                                 .Set("distance", d.Distance)
                                 .Set("duration", d.Duration)
                                 .Set("delay", d.Delay)
+                                .Set("lag", d.Lag)
                                 .Set("ease", d.Ease)
                                 .Set("fade", true)
                                 .Set("popStartScale", 0.6f)
@@ -274,6 +277,7 @@ namespace ItIsYou.EditorTools
             public int Depth;            // 클수록 앞
             public CutMotion Motion;
             public float Distance, Duration, Delay;
+            public float Lag;                // 같은 순번 안에서 늦게 따라 나오기(초)
             public CutEase Ease;
             public Vector2Int SourceShift;   // 원본 자리에서 더 옮길 픽셀(원본 기준, 아래가 +)
         }
@@ -284,7 +288,7 @@ namespace ItIsYou.EditorTools
         /// </summary>
         private static CutDefaults Defaults(SourceCut c)
         {
-            // 순번 = 컷 번호 × 10. 말풍선(1a)은 그 컷 바로 뒤(+5)에 저절로 뜨고, 앞뒤로는 모든 컷보다 앞.
+            // 순번 = 컷 번호 × 10. 말풍선 · 효과음 글씨(1a)는 그 컷과 같은 순번으로 0.4초 늦게 뜨고, 앞뒤로는 모든 컷보다 앞.
             var number = LeadingNumber(c.Suffix);
             var d = new CutDefaults
             {
@@ -296,9 +300,10 @@ namespace ItIsYou.EditorTools
             };
             if (IsOverlay(c))
             {
-                d.Order = number * 10 + 5;
                 d.Depth = 100 + number;
                 d.Motion = CutMotion.Pop; d.Distance = 0f; d.Duration = 0.4f; d.Ease = CutEase.Back; d.Delay = 0.3f;
+                // 효과음 글씨 · 말풍선은 그림과 한 컷으로 나오고 0.4초 뒤 따라 뜬다 (2026-12-03).
+                d.Order = number * 10; d.Lag = 0.4f;
                 return d;
             }
 

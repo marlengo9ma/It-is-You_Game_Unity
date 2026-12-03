@@ -46,6 +46,57 @@ namespace ItIsYou.Data
         /// <paramref name="collectedClueIds"/> 에 이미 있는 단서는 밑줄을 지우고 수집 완료 색으로 칠한다.
         /// <paramref name="collectable"/> 이 false 면(예: 기억 짐작에서 왜곡된 구간) 링크 자체를 만들지 않는다.
         /// </summary>
+        /// <summary>
+        /// 인물 대사의 괄호 지시문 "(…)" 을 화면에 보이지 않게 한다 (2026-12-01 제작자). 데이터의 글은 그대로 남는다.
+        /// 지문(나레이션) 줄의 괄호 — "다행(?)인지", "…(생략)" — 와 효과음 "((쾅))" 은 그대로 보인다.
+        /// </summary>
+        public static bool HideParentheticals = true;
+
+        private static readonly Regex Parenthetical = new Regex(@"\s*[\(（][^\(\)（）]*[\)）]", RegexOptions.Compiled);
+        private static readonly Regex SoundEffect = new Regex(@"[\(（][\(（][^\(\)（）]*[\)）][\)）]", RegexOptions.Compiled);
+        private static readonly Regex DoubleSpace = new Regex(@"[ \t]{2,}", RegexOptions.Compiled);
+        private static readonly Regex SoundInDirection = new Regex(@"효과음\s*[‘'""“]?\s*(?<s>[^’‘'""”\)）]+?)\s*[’‘'""”]", RegexOptions.Compiled);
+
+        /// <summary>화면에 낼 본문 — 지문 줄은 그대로, 인물 대사는 괄호 지시문을 지운다(효과음 ((…)) 은 남김).</summary>
+        public static string ForDisplay(string text, SpeakerId speaker)
+        {
+            if (speaker == SpeakerId.Narration) return text;
+            // 고양이의 짧은 괄호 — (그르릉) · (하품) — 는 울음소리로 보인다: ((그르릉)) (2026-12-01 제작자).
+            if (speaker == SpeakerId.Cat && !string.IsNullOrEmpty(text)) text = CatSound.Replace(text, m => "((" + m.Groups["s"].Value + "))");
+            return StripParentheticals(text);
+        }
+
+        /// <summary>고양이 울음소리로 볼 괄호 — 띄어쓰기 없는 네 글자 이하(예: (그르릉), (하품)). 겹괄호는 이미 효과음이라 건드리지 않는다.</summary>
+        private static readonly Regex CatSound = new Regex(@"(?<![\(（])[\(（](?<s>[^\s\(\)（）/]{1,4})[\)）](?![\)）])", RegexOptions.Compiled);
+
+        /// <summary>괄호로 묶인 구간을 지운다(괄호 안 글 포함). 효과음 ((…)) 은 남긴다. 지운 뒤 남는 겹친 띄어쓰기도 정리한다.</summary>
+        public static string StripParentheticals(string source)
+        {
+            if (!HideParentheticals || string.IsNullOrEmpty(source) || (source.IndexOf('(') < 0 && source.IndexOf('（') < 0)) return source;
+            // 효과음 ((…)) 은 잠시 빼 두었다가 되돌린다.
+            var kept = new List<string>();
+            var result = SoundEffect.Replace(source, m => { kept.Add(m.Value); return "\u0002" + (kept.Count - 1) + "\u0003"; });
+            result = Parenthetical.Replace(result, string.Empty);
+            result = DoubleSpace.Replace(result, " ").Trim();
+            for (int i = 0; i < kept.Count; i++) result = result.Replace("\u0002" + i + "\u0003", kept[i]);
+            return result;
+        }
+
+        /// <summary>지시문에 적힌 효과음(예: "…-효과음 ‘쾅‘")을 ((쾅)) 꼴로 돌려준다. 없으면 null.</summary>
+        public static string SoundEffectIn(string direction, SpeakerId speaker = SpeakerId.Narration)
+        {
+            if (string.IsNullOrEmpty(direction)) return null;
+            var m = SoundInDirection.Match(direction);
+            if (m.Success) return "((" + m.Groups["s"].Value.Trim() + "))";
+            // 고양이 줄의 지시문이 짧은 소리 하나뿐이면(예: (그르릉)) 울음소리로.
+            if (speaker == SpeakerId.Cat)
+            {
+                var c = CatSound.Match(direction.Trim());
+                if (c.Success && c.Length == direction.Trim().Length) return "((" + c.Groups["s"].Value + "))";
+            }
+            return null;
+        }
+
         public static string ToRichText(string source, ICollection<string> collectedClueIds, bool collectable = true,
             System.Func<string, bool> isAvailable = null)
         {

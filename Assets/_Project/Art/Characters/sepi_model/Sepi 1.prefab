@@ -14369,6 +14369,8 @@ MonoBehaviour:
   headSharpness: 9
   saccadeSize: 0.06
   speed: 1
+  motions: {fileID: 0}
+  blinkPaused: 0
 --- !u!1 &8661230894400491512
 GameObject:
   m_ObjectHideFlags: 0

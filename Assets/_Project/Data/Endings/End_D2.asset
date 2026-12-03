@@ -22,6 +22,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "D-2 \uC789\uD06C \uC18C\uC9C4"
       lines:
@@ -33,6 +34,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -52,6 +54,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -68,6 +71,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -86,6 +90,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -105,6 +110,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -123,6 +129,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -141,6 +148,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -159,6 +167,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: b1bb6fcf57795724ba272a9fceeaab07, type: 3}
     effect: 5
+    walk: "\uD654\uC7A5\uC2E4\uB85C"
     talk:
       note: "D-2 \uD654\uC7A5\uC2E4"
       lines:
@@ -171,6 +180,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -188,6 +198,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -207,6 +218,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 6
+    walk: 
     talk:
       note: "D-2 \uAD1C\uCC2E\u2026\uC744\u2026"
       lines:
@@ -216,6 +228,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

@@ -170,6 +170,8 @@ namespace ItIsYou.Data
         [Header("아이콘 · 잡동사니")]
         [Tooltip("우측 패널 '기록' 버튼 (돋보기) 72×72.")]
         public Sprite iconRecord;
+        [Tooltip("추론 화면 가설 칸의 돋보기 (2026-12-03 — '기록' 아이콘이 수첩으로 바뀌어 따로 뺐다). 비우면 '기록' 아이콘을 쓴다.")]
+        public Sprite iconLens;
 
         [Tooltip("우측 패널 · 대화 씬 우상단 '설정' 버튼 (톱니) 64×64.")]
         public Sprite iconSettings;
@@ -230,6 +232,20 @@ namespace ItIsYou.Data
         public Sprite chapterPlate;
         [Tooltip("회상씬(E#1 ~ E#3) 위에 덮는 빛바랜 질감.")]
         public Sprite recallOverlay;
+
+        [Header("심문 화면 겹 (2026-12-03 — Phase3)")]
+        [Tooltip("창밖 풍경. 배경 뒤에서 옆으로 흘러간다(배경의 창은 투명이어야 한다). 비우면 없음.")]
+        public Sprite interrogationOutside;
+        [Tooltip("심문 배경(창이 투명한 객실). 비우면 예전 배경.")]
+        public Sprite interrogationRoom;
+        [Tooltip("테이블 앞면(고양이 · 서류 포함, 나머지는 투명). 세피 앞 · 주인공 손 뒤에 놓인다. 비우면 없음.")]
+        public Sprite interrogationTableFront;
+
+        [Header("화면 테두리 (2026-12-03 — UI_Frame_Up · Down)")]
+        [Tooltip("화면 오른쪽 위 모서리 장식(설정 톱니 뒤). 비우면 없음.")]
+        public Sprite frameCornerTopRight;
+        [Tooltip("화면 아래 테두리 — 양쪽 모서리 장식과 아래 띠(LOG · AUTO 뒤). 화면 폭에 맞춰 깔린다. 비우면 없음.")]
+        public Sprite frameBottom;
 
         [Header("UI 스킨 — SKIP · AUTO")]
         [Tooltip("AUTO 꺼짐 — 어두운 알약 판.")]
@@ -303,6 +319,10 @@ namespace ItIsYou.Data
         [Tooltip("마우스를 올린 메뉴 버튼 왼쪽에 나타나는 펜촉 표식.")]
         public Sprite titleMarker;
 
+        [Header("팀 로고 (게임을 켤 때 검은 화면에 2초)")]
+        [Tooltip("팀 로고(투명 배경 PNG 권장). 검은 화면 가운데에 놓인다. 넣은 뒤 메뉴 3(또는 5)으로 타이틀 씬을 다시 만든다. 비우면 안내 글이 대신 보인다.")]
+        public Sprite teamLogo;
+
         [Header("타이틀 화면")]
         [Tooltip("타이틀 화면 배경. 화면을 꽉 채우도록 깔린다(비율이 달라도 빈 띠 없이 가장자리만 잘림). 위아래 자리는 아래 offset 으로.")]
         public Sprite titleBackground;
@@ -334,6 +354,7 @@ namespace ItIsYou.Data
         public Vector2 eyeHotspot = new Vector2(16f, 16f);
         public Vector2 reactionHotspot = new Vector2(16f, 16f);
 
+        public Sprite LensIcon => iconLens != null ? iconLens : iconRecord;
         public Sprite StageOrRoom => stageBackground != null ? stageBackground : roomBackground;
         public Sprite SepiOnStage => sepiInterrogation != null ? sepiInterrogation : sepiTalk;
         public Sprite CatOnTalk => catTalk != null ? catTalk : catStage;

@@ -57,6 +57,9 @@ namespace ItIsYou.Data
         [Tooltip("단계가 시작될 때 한 번 거는 연출.")]
         [SerializeField] private EndingEffect effect = EndingEffect.None;
 
+        [Tooltip("이동 연출 이름 (2026-12-03). 적어 두면 이 단계로 화면이 바뀔 때 검은 화면에서 잠시 머물며 걷는 소리(사운드 표의 '이동 연출이 시작될 때' 줄)가 난다. 비우면 보통 전환.")]
+        [SerializeField] private string walk;
+
         [Tooltip("이 단계의 대사. 줄마다 '일러스트' 칸에 그림을 넣으면 팝업(예: Evt_#2)으로 뜬다. 비우면 화면만 보이고 클릭을 기다린다.")]
         [SerializeField] private DialogueSequence talk = new DialogueSequence();
 
@@ -64,6 +67,7 @@ namespace ItIsYou.Data
         public EndingScreen Screen => screen;
         public Sprite Cut => cut;
         public EndingEffect Effect => effect;
+        public string Walk => walk;
         public DialogueSequence Talk => talk;
         public bool HasTalk => talk != null && !talk.IsEmpty;
     }

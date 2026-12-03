@@ -38,6 +38,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -54,6 +55,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -71,6 +73,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -87,6 +90,7 @@ MonoBehaviour:
         expression: 3
         stageDirection: "(\uB2F9\uD669\uD558\uBA70 \uACE0\uAC1C\uB97C \uD53C\uD55C\uB2E4.)"
         animationId: lookaway
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -105,6 +109,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -122,6 +127,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -139,6 +145,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: "(\uBD80\uB044\uB7EC\uC6B4 \uB4EF \uACE0\uBBFC\uD558\uB2E4\uAC00)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -155,6 +162,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

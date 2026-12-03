@@ -145,6 +145,9 @@ namespace ItIsYou.EditorTools
             // UI 스킨(아트 세트의 버튼 · 창 그림)을 입힌다.
             UiSkin.ApplyButtons(root);
 
+            // -------------------------------------------------------- 팀 로고 화면 (2026-12-03) — 맨 위에 덮는다
+            BuildSplash(root, art != null ? art.teamLogo : null);
+
             // UI 편집기에서 바꾼 자리 · 이미지 · 글자 모양을 입히고 저장한다(기준도 함께 적는다).
             UiLayout.SaveBuiltScene(scene, ScenePath);
             AssetDatabase.Refresh();
@@ -285,6 +288,45 @@ namespace ItIsYou.EditorTools
             mat = new Material(shader) { name = "UI_TitleShine" };
             AssetDatabase.CreateAsset(mat, ShineMaterialPath);
             return mat;
+        }
+
+        /// <summary>
+        /// 게임을 켤 때 검은 화면 + 팀 로고. 모든 것 위에 덮이도록 따로 Canvas(정렬 순서 높게)를 둔다.
+        /// 로고는 가운데 960×540 상자 안에 비율을 지켜 놓인다 — 자리 · 크기는 UI 편집기로 옮길 수 있다.
+        /// </summary>
+        private static void BuildSplash(Transform root, Sprite teamLogo)
+        {
+            var go = K.UI("Splash", root);
+            var rt = (RectTransform)go.transform;
+            K.Stretch(rt);
+            var canvas = go.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 1000;
+            go.AddComponent<GraphicRaycaster>();
+            go.AddComponent<CanvasGroup>();
+
+            var black = K.Img("Black", rt, Color.black);
+            K.Stretch(black.rectTransform);
+            black.raycastTarget = true;   // 로고가 보이는 동안 메뉴가 눌리지 않게
+
+            var logo = K.Img("Logo", rt, Color.white);
+            var lrt = logo.rectTransform;
+            lrt.anchorMin = lrt.anchorMax = lrt.pivot = new Vector2(0.5f, 0.5f);
+            lrt.sizeDelta = new Vector2(960f, 540f);
+            lrt.anchoredPosition = Vector2.zero;
+            logo.preserveAspect = true;
+            logo.raycastTarget = false;
+            logo.sprite = teamLogo;
+
+            var hint = K.Text("LogoPlaceholder", rt, "[임시] 팀 로고 — 아트 세트의 Team Logo 에 그림을 넣어 주세요", T.Body, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Center);
+            hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = hint.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            hint.rectTransform.sizeDelta = new Vector2(1200f, 80f);
+            hint.rectTransform.anchoredPosition = Vector2.zero;
+            hint.raycastTarget = false;
+
+            go.AddComponent<TitleSplash>()
+              .Set("logo", logo)
+              .Set("placeholder", hint.gameObject);
         }
 
         /// <summary>아트 세트의 자리 값(offset · scale · 좌우 반전)을 적용한다.</summary>

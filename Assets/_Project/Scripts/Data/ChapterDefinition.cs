@@ -18,6 +18,16 @@ namespace ItIsYou.Data
                  "대신 관련 설명 팝업이 뜬다.")]
         [SerializeField] private bool isTutorial;
 
+        [Header("이동 연출 (2026-12-03) — 화면이 바뀔 때 검은 화면에서 걷는 소리와 함께 잠시 머문다")]
+        [Tooltip("기차역 → 객실로 넘어갈 때의 이동 연출 이름. 사운드 표의 '이동 연출이 시작될 때' 줄에서 이 이름으로 걷는 소리를 고른다. 비우면 이동 연출 없이 보통 전환.")]
+        [SerializeField] private string walkToTrain = "객실로";
+
+        [Tooltip("객실 → 화장실(일러스트 컷씬#1)로 넘어갈 때의 이동 연출 이름. 비우면 보통 전환.")]
+        [SerializeField] private string walkToRestroom = "화장실로";
+
+        [Tooltip("이동 연출에서 검은 화면이 머무는 시간(초).")]
+        [SerializeField] private float walkBlackSeconds = 2f;
+
         [Header("인트로 대화 (기차역)")]
         [Tooltip("인트로 카툰이 끝난 뒤, 기차에 오르기 전까지의 대화 — 노션 <대화 씬으로 화면 전환> 부터 튜토리얼 챕터 시작점 전까지. 배경은 기차역.")]
         [SerializeField] private DialogueSequence preludeTalk = new DialogueSequence();
@@ -138,6 +148,21 @@ namespace ItIsYou.Data
         [Tooltip("장소. 예: 대륙 횡단 열차")]
         [SerializeField] private string sceneLocation = "대륙 횡단 열차";
 
+        [Header("화면 표기 — 흐르는 시계 (2026-12-04)")]
+        [Tooltip("게임 흐름에 따라 시계를 돌리는 표. 페이즈에 들어갈 때, 또는 대화 묶음(이름 일부)이 시작될 때 시계가 그 시각으로 넘어간다.\n" +
+                 "시각이 앞으로 가면 숫자가 굴러가며 넘어가고, 뒤로 가면(다시 하기 등) 바로 바뀐다. 시계 옆의 AM/PM 도 시각을 따라간다.")]
+        [SerializeField] private List<ClockMark> clockMarks = new List<ClockMark>();
+        [Tooltip("심문 중에 대화 묶음이 하나 지날 때마다 흐르는 분. 0 이면 위 표에 적은 때만 바뀐다. (2026-12-04 제작자: 시간이 흐르는 건 심문에서만)")]
+        [SerializeField] private int minutesPerExchange = 1;
+        [Tooltip("단서를 하나 얻을 때마다 흐르는 분. 0 이면 흐르지 않는다. (2026-12-04 제작자: 기본 0 — 단서 수집 중에는 흐르지 않게)")]
+        [SerializeField] private int minutesPerClue = 0;
+        [Tooltip("1차 심문에서 타임 토큰을 하나 쓸 때마다 흐르는 분 (2026-12-04 제작자: 2분). 0 이면 1차 심문도 대화마다 흐른다(위 칸).")]
+        [SerializeField] private int minutesPerToken = 2;
+
+        [Tooltip("심문 페이즈에서 우측 아래 아이콘 위에 작게 뜨는 'Tip' 글 (2026-12-04 제작자). 비우면 Tip 란이 숨는다.")]
+        [TextArea(2, 4)]
+        [SerializeField] private string interrogationTip = "대화창을 꾹 누르고 있으면 배속이됩니다.\n배속의 속도는 설정창에서 설정할 수 있습니다.";
+
         [Header("단서 조합 — 가설")]
         [Tooltip("가설 조합식. 물품 단서 + 정황 단서 → 추론. 여기 없는 짝은 전부 실패다.")]
         [SerializeField] private List<HypothesisRecipe> hypotheses = new List<HypothesisRecipe>();
@@ -183,6 +208,10 @@ namespace ItIsYou.Data
 
         [Tooltip("지목 — 반박할 단서를 고르라는 한 줄.")]
         [SerializeField] private string refutePrompt = "우측에서 반박할 단서를 고른다.";
+
+        [Tooltip("지목 — 처음 반박할 때 한 번 뜨는 튜토리얼 안내 (2026-12-03). 단서 수집 튜토리얼과 같은 안내창으로, 화면이 어두워지고 우측 목록만 밝게 남는다. 비우면 뜨지 않는다.")]
+        [TextArea(2, 5)]
+        [SerializeField] private string refuteGuide;
 
         [Tooltip("〈가설〉 + 〈용의자〉 쌍마다의 추론 갈래.")]
         [SerializeField] private List<AccusationBranch> accusationBranches = new List<AccusationBranch>();
@@ -268,6 +297,11 @@ namespace ItIsYou.Data
         public string SceneClock => sceneClock;
         public string SceneDate => sceneDate;
         public string SceneLocation => sceneLocation;
+        public IReadOnlyList<ClockMark> ClockMarks => clockMarks;
+        public int MinutesPerExchange => Mathf.Max(0, minutesPerExchange);
+        public int MinutesPerClue => Mathf.Max(0, minutesPerClue);
+        public int MinutesPerToken => Mathf.Max(0, minutesPerToken);
+        public string InterrogationTip => interrogationTip;
 
         public IReadOnlyList<HypothesisRecipe> Hypotheses => hypotheses;
         public int DeductionInk => Mathf.Max(1, deductionInk);
@@ -294,6 +328,7 @@ namespace ItIsYou.Data
         public string AccusationHypothesisPrompt => accusationHypothesisPrompt;
         public string AccusationReasoningPrompt => accusationReasoningPrompt;
         public string RefutePrompt => refutePrompt;
+        public string RefuteGuide => refuteGuide;
         public IReadOnlyList<AccusationBranch> AccusationBranches => accusationBranches;
 
         /// <summary>가설 + 용의자 쌍의 추론 갈래. 없으면 기본 갈래(그것도 없으면 null).</summary>
@@ -344,6 +379,9 @@ namespace ItIsYou.Data
 
         public DialogueSequence PreludeTalk => preludeTalk;
         public DialogueSequence PreIncidentTalk => preIncidentTalk;
+        public string WalkToTrain => walkToTrain;
+        public string WalkToRestroom => walkToRestroom;
+        public float WalkBlackSeconds => walkBlackSeconds;
         public string CutsceneName => cutsceneName;
         public Sprite CutsceneImage => cutsceneImage;
         public DialogueSequence Cutscene => cutscene;

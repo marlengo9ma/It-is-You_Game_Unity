@@ -457,8 +457,11 @@ namespace ItIsYou.EditorTools
                    .Set("accusationPrompt", "누가 가져갔다고 보십니까?")
                    .Set("accusationReasoningPrompt", "그렇다면, 어떻게 된 일인가.")
                    .Set("refutePrompt", "우측에서 반박할 단서를 고른다.")
+                   .Set("refuteGuide", TutorialScript.RefuteGuide)   // 반박 튜토리얼 안내 (2026-12-03 제작자 원문)
                    .Set("accusationBranches", branches)
                    .Set("defaultAccusationBranch", accDefault);
+            // 흐르는 시계 (2026-12-04) — [임시] 시각표. 표가 비어 있을 때만 채운다(인스펙터에서 고친 시각은 그대로).
+            if (chapter.ClockMarks.Count == 0) chapter.Set("clockMarks", TutorialScript.ClockMarks());
             // 엔딩 컷씬(#End) — 엔딩 분기 컷씬들 뒤의 마지막 한 장 (2026-10-19 제작자: Scene #6).
             FillArt(chapter, "endingCutscene", "Cutscenes/Scene #6.png");
 

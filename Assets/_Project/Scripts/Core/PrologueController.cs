@@ -37,6 +37,8 @@ namespace ItIsYou.Core
         [SerializeField] private GameObject popupRoot;
         [SerializeField] private Image popupImage;
         [SerializeField] private TMP_Text popupPlaceholder;
+        [Tooltip("오른쪽 글 판 (2026-12-03). 글이 없으면 숨긴다.")]
+        [SerializeField] private GameObject popupTextPanel;
         [SerializeField] private Button popupCloseButton;
 
         [Header("건너뛰기")]
@@ -156,19 +158,21 @@ namespace ItIsYou.Core
             if (advanceHint != null) advanceHint.SetActive(visible);
         }
 
-        public IEnumerator ShowPopup(Sprite image, string placeholder)
+        public IEnumerator ShowPopup(Sprite image, string text)
         {
+            // 2026-12-03 제작자: 왼쪽에 서류 그림, 오른쪽에 글 판. 닫기 버튼 없이 아무 데나 누르면 넘어간다.
+            // 이 창이 떠 있는 동안은 카툰이 저절로 넘어가지 않는다(누를 때까지 기다린다).
             if (popupImage != null)
             {
                 popupImage.sprite = image;
                 popupImage.enabled = image != null;
             }
+            var hasText = !string.IsNullOrEmpty(text);
+            if (popupTextPanel != null) popupTextPanel.SetActive(hasText);
             if (popupPlaceholder != null)
             {
-                var showText = image == null;
-                popupPlaceholder.gameObject.SetActive(showText);
-                if (showText)
-                    popupPlaceholder.text = DialogueMarkup.ToRichText(placeholder ?? string.Empty, null, collectable: false);
+                popupPlaceholder.gameObject.SetActive(hasText);
+                if (hasText) popupPlaceholder.text = DialogueMarkup.ToRichText(text, null, collectable: false);
             }
             if (popupRoot != null) popupRoot.SetActive(true);
 

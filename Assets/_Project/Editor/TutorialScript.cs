@@ -1385,11 +1385,12 @@ namespace ItIsYou.EditorTools
         // [컷 이름] 한 번이 한 단계(EndingStep), [팝업 Evt_#2] 는 바로 다음 줄의 '일러스트' 칸.
         // 데이터 빌더는 엔딩 에셋(End_*)이 비어 있을 때만 이것으로 채운다 — 인스펙터에서 고친 엔딩은 다시 덮어쓰지 않는다.
 
-        private static EndingStep Step(string note, EndingScreen screen, Sprite cut, EndingEffect effect, DialogueSequence talk)
+        private static EndingStep Step(string note, EndingScreen screen, Sprite cut, EndingEffect effect, DialogueSequence talk, string walk = null)
         {
             var step = new EndingStep();
             step.Set("note", note).Set("screen", screen).Set("cut", cut).Set("effect", effect)
                 .Set("talk", talk ?? new DialogueSequence());
+            if (!string.IsNullOrEmpty(walk)) step.Set("walk", walk);   // 이동 연출 (2026-12-03)
             return step;
         }
 
@@ -1615,6 +1616,29 @@ namespace ItIsYou.EditorTools
             }, ClosingB(art));
         }
 
+        /// <summary>지목 — 처음 반박할 때 뜨는 튜토리얼 안내 (2026-12-03 제작자 원문).</summary>
+        /// <summary>
+        /// 흐르는 시계 (2026-12-04) — [임시] 시각. 챕터 에셋의 '흐르는 시계' 표가 비어 있을 때만 채운다.
+        /// 시각은 앞으로만 간다. 사건 발생 10:24 는 예전 고정 시계 값 그대로.
+        /// </summary>
+        public static List<ClockMark> ClockMarks() => new List<ClockMark>
+        {
+            // 2026-12-04 제작자: 기차에 올라탈 때 · 화장실에서 돌아올 때 · 페이즈가 바뀔 때 · 심문 중에만 시간이 흐른다.
+            ClockMark.AtPhase(GamePhase.Prelude, "09:42", "[임시] 기차역 — 출발 전"),
+            ClockMark.AtPhase(GamePhase.PreIncidentTalk, "10:05", "[임시] 기차에 올라탐 (객실)"),
+            ClockMark.AtSequence("사건 이전 — 복도", "10:16", "[임시] 화장실에서 돌아옴 (복도)"),
+            ClockMark.AtPhase(GamePhase.Intro, "10:24", "사건 발생 (예전 고정 시계)"),
+            ClockMark.AtPhase(GamePhase.ClueCollection, "10:27", "[임시] 단서 수집"),
+            ClockMark.AtPhase(GamePhase.SuspectSelect, "10:41", "[임시] 용의자 고르기"),
+            ClockMark.AtPhase(GamePhase.Interrogation1, "10:45", "[임시] 1차 심문"),
+            ClockMark.AtPhase(GamePhase.Deduction, "11:08", "[임시] 단서 조합"),
+            ClockMark.AtPhase(GamePhase.Interrogation2, "11:20", "[임시] 2차 심문"),
+            ClockMark.AtPhase(GamePhase.Accusation, "11:34", "[임시] 범인 지목"),
+            ClockMark.AtPhase(GamePhase.Ending, "11:50", "[임시] 결말"),
+        };
+
+        public const string RefuteGuide = "용의자는 얌전히 당신의 추리에 수긍하지 않는 경우가 많습니다. 당신이 지금까지 모아왔던 수집/기록/정황 중에 반박할 단서를 골라 반박하세요!";
+
         public const string EndingD1Message = "보조 수사관의 신뢰를 잃었습니다.";
         public const string EndingD2Message = "아무것도 잇지 못했습니다.";
         public const string EndingD3Message = "엉뚱한 근거로 신뢰를 잃었습니다.";
@@ -1650,7 +1674,7 @@ namespace ItIsYou.EditorTools
                 Step($"{code} — 그 자리", EndingScreen.Keep, null, EndingEffect.None, first),
                 Step($"{code} — 컷씬 #1 + 어두운 글리치", EndingScreen.Cut, art("Cutscenes/scene_#1.png"), EndingEffect.Glitch, Seq($"{code} 화장실",
                     N("급하게 화장실로 자리를 피한 당신은 마른 세수를 하며 어떻게든 멘탈을 다 잡기 위해 혼잣말을 뱉는다."),
-                    P("후… 수사관이 되어서 이런 사소한 일하나 해결하지 못해서…"))),
+                    P("후… 수사관이 되어서 이런 사소한 일하나 해결하지 못해서…")), walk: "화장실로"),
                 Step($"{code} — 글리치가 심해지며 까만 화면으로", EndingScreen.Keep, null, EndingEffect.GlitchToBlack, Seq($"{code} 괜찮…을…",
                     P("아니, 난 괜찮을거야… 괜찮…을…"))),
             };
@@ -1717,7 +1741,8 @@ namespace ItIsYou.EditorTools
                 Step("[임시] 1챕터 인트로 — 대화 장면 (약 30줄 들어갈 자리)", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("[임시] 1챕터 인트로 대화",
                     N("[임시] 1챕터 인트로 대화가 들어갈 자리입니다."),
                     N("[임시] 챕터 에셋 › 1챕터 인트로(End_Ch1Intro) › 단계 1 › 대사에 넣어 주세요.")), DialogueStand.SepiAndCat)),
-                Step("[임시] 1챕터 인트로 — 컷씬", EndingScreen.Cut, art("Cutscenes/Scene_End.png"), EndingEffect.None, new DialogueSequence()),
+                // 2026-12-04 제작자: 마지막 컷 = C1#1 러프 (감사 문구 · 타이틀이 이 위에 뜬다).
+                Step("[임시] 1챕터 인트로 — 컷씬", EndingScreen.Cut, art("Cutscenes/C1#1.png"), EndingEffect.None, new DialogueSequence()),
             };
         }
 

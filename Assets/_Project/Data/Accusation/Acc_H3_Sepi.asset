@@ -28,6 +28,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -44,6 +45,7 @@ MonoBehaviour:
         expression: 3
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -68,6 +70,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -94,6 +97,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -110,6 +114,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -134,6 +139,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -150,6 +156,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -190,6 +197,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

@@ -66,6 +66,15 @@ namespace ItIsYou.Core
             DuckChanged -= Apply;
         }
 
+        /// <summary>코드로 만든 소스에 채널 종류를 정한다 (사운드 연출 SoundDirector 가 쓴다).</summary>
+        public void Init(SoundChannelKind channel, bool duck)
+        {
+            kind = channel;
+            duckable = duck;
+            if (_source == null) _source = GetComponent<AudioSource>();
+            Apply();
+        }
+
         /// <summary>원래 볼륨을 바꾼다. 설정 배율은 여기서 다시 곱한다.</summary>
         public void SetBase(float volume)
         {

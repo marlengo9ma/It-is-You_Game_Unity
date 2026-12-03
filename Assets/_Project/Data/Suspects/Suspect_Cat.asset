@@ -94,6 +94,7 @@ MonoBehaviour:
       expression: 0
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -110,6 +111,7 @@ MonoBehaviour:
       expression: 6
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -134,6 +136,7 @@ MonoBehaviour:
       stageDirection: "(\uBB34\uC5B8\uAC00 \uB9C8\uC74C\uC5D0 \uB4E4\uC9C0 \uC54A\uB294
         \uB4EF \uD558\uB2E4.)"
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -159,6 +162,7 @@ MonoBehaviour:
       expression: 0
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -175,6 +179,7 @@ MonoBehaviour:
       expression: 6
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -200,6 +205,7 @@ MonoBehaviour:
       expression: 0
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -216,6 +222,7 @@ MonoBehaviour:
       expression: 2
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -232,6 +239,7 @@ MonoBehaviour:
       expression: 0
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -248,6 +256,7 @@ MonoBehaviour:
       expression: 2
       stageDirection: 
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -272,6 +281,7 @@ MonoBehaviour:
       stageDirection: "(\uAF2C\uB9AC\uB97C \uBAB8\uCABD\uC73C\uB85C \uB9D0\uBA70
         \uB2F9\uC2E0\uC758 \uAE30\uBD84\uC744 \uC0B4\uD540\uB2E4)"
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -295,6 +305,7 @@ MonoBehaviour:
       stageDirection: "(\uAF2C\uB9AC\uB97C \uC88C\uC6B0\uB85C \uD754\uB4E4\uBA70
         \uBD88\uB9CC\uC744 \uD45C\uD558\uB294 \uB4EF\uD558\uB2E4.)"
       animationId: 
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -318,6 +329,7 @@ MonoBehaviour:
       stageDirection: "(\uD14C\uC774\uBE14\uC5D0 \uAF2C\uB9AC\uB97C \uD0C1\uD0C1\uCE58\uBA70
         \uC9DC\uC99D\uC744 \uD1A0\uB85C\uD558\uB294 \uB4EF\uD558\uB2E4.)"
       animationId: fume
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0
@@ -342,6 +354,7 @@ MonoBehaviour:
       stageDirection: "(\uD14C\uC774\uBE14\uC5D0 \uAF2C\uB9AC\uB97C \uD0C1\uD0C1\uCE58\uBA70
         \uC9DC\uC99D\uC744 \uD1A0\uB85C\uD558\uB294 \uB4EF\uD558\uB2E4.)"
       animationId: fume
+      hop: 0
       reaction:
         clueId: 
         openDelay: 0

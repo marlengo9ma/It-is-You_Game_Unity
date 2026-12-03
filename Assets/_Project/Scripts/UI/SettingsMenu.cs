@@ -62,10 +62,12 @@ namespace ItIsYou.UI
         [SerializeField] private Slider bgmSlider;
         [SerializeField] private Slider sfxSlider;
         [SerializeField] private Slider voiceSlider;
+        [SerializeField] private Slider ambienceSlider;
         [SerializeField] private TMP_Text masterValue;
         [SerializeField] private TMP_Text bgmValue;
         [SerializeField] private TMP_Text sfxValue;
         [SerializeField] private TMP_Text voiceValue;
+        [SerializeField] private TMP_Text ambienceValue;
         [SerializeField] private OptionCycler mute;
 
         [Header("게임")]
@@ -83,7 +85,7 @@ namespace ItIsYou.UI
         [SerializeField] private Color tabIdle = new Color32(0x9A, 0x96, 0x8D, 0xFF);
 
         private static readonly string[] DisplayModeNames = { "전체 화면", "창 모드" };
-        private static readonly string[] AspectNames = { "16 : 9", "4 : 3 (임시)" };
+        private static readonly string[] AspectNames = { "16 : 9 (고정)" };   // 2026-12-04 제작자: 16:9 고정
         private static readonly string[] OnOff = { "꺼짐", "켜짐" };
 
         private List<Vector2Int> _resolutions = new List<Vector2Int>();
@@ -142,6 +144,7 @@ namespace ItIsYou.UI
             Hook(bgmSlider, v => { GameSettings.BgmVolume = v; GameSettings.ApplyAudio(); Percent(bgmValue, v); });
             Hook(sfxSlider, v => { GameSettings.SfxVolume = v; GameSettings.ApplyAudio(); Percent(sfxValue, v); });
             Hook(voiceSlider, v => { GameSettings.VoiceVolume = v; GameSettings.ApplyAudio(); Percent(voiceValue, v); });
+            Hook(ambienceSlider, v => { GameSettings.AmbienceVolume = v; GameSettings.ApplyAudio(); Percent(ambienceValue, v); });
             if (mute != null) mute.Changed += i => { if (_suppress) return; GameSettings.Muted = i == 1; GameSettings.ApplyAudio(); };
 
             Hook(textSpeedSlider, v => { GameSettings.TextSpeed = v; if (textSpeedValue != null) textSpeedValue.text = $"{v:0.0}×"; });
@@ -238,6 +241,7 @@ namespace ItIsYou.UI
             Set(bgmSlider, GameSettings.BgmVolume); Percent(bgmValue, GameSettings.BgmVolume);
             Set(sfxSlider, GameSettings.SfxVolume); Percent(sfxValue, GameSettings.SfxVolume);
             Set(voiceSlider, GameSettings.VoiceVolume); Percent(voiceValue, GameSettings.VoiceVolume);
+            Set(ambienceSlider, GameSettings.AmbienceVolume); Percent(ambienceValue, GameSettings.AmbienceVolume);
             if (mute != null) mute.SetOptions(OnOff, GameSettings.Muted ? 1 : 0);
 
             Set(textSpeedSlider, GameSettings.TextSpeed);
@@ -289,7 +293,7 @@ namespace ItIsYou.UI
             var fullscreen = displayMode != null && displayMode.Index == (int)DisplayModeOption.Fullscreen;
             var wide = aspect == null || aspect.Index == (int)AspectOption.Wide16x9;
             graphicsNote.text = fullscreen && wide
-                ? "전체 화면(16:9)은 모니터 해상도로 그려집니다. 해상도 선택은 창 모드에서 적용됩니다."
+                ? "전체 화면은 모니터 해상도로 그려집니다(16:9 가 아닌 모니터는 검은 띠). 해상도 선택은 창 모드에서 적용됩니다."
                 : "적용을 누르면 화면이 잠시 깜빡일 수 있습니다.";
         }
 

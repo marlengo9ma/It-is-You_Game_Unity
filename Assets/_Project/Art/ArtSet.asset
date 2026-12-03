@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29d174ad3daf17a4596fbe364b580cc2, type: 3}
   m_Name: ArtSet
   m_EditorClassIdentifier: ItIsYou.Runtime::ItIsYou.Data.ArtSet
-  roomBackground: {fileID: 21300000, guid: a08b19a5fe08bd9498cdb7a2bc5a30a7, type: 3}
+  roomBackground: {fileID: 21300000, guid: efa1d062446f8734fb3f801eea6492ac, type: 3}
   roomBackgroundPlace:
     offset: {x: 0, y: 0}
     scale: 1
     flipX: 0
     preserveAspect: 0
-  preludeBackground: {fileID: 21300000, guid: 802ad88c3e142144e97868db46c01830, type: 3}
+  preludeBackground: {fileID: 21300000, guid: 8e4c6701d23726d4db7b879299135543, type: 3}
   preludeBackgroundPlace:
     offset: {x: 0, y: 0}
     scale: 1.075
@@ -30,7 +30,7 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 0
-  collectionStage: {fileID: 21300000, guid: a08b19a5fe08bd9498cdb7a2bc5a30a7, type: 3}
+  collectionStage: {fileID: 21300000, guid: 410b0c554dfd5a44ab872c913e7e12c0, type: 3}
   collectionStagePlace:
     offset: {x: 0, y: 0}
     scale: 1
@@ -62,7 +62,7 @@ MonoBehaviour:
     flipX: 0
     preserveAspect: 1
   sepiExpressions: []
-  sepiLive2D: {fileID: 8648706558504605094, guid: 3bb525a09fbbbb6429811c718ec5bc3b, type: 3}
+  sepiLive2D: {fileID: 6974404175715112813, guid: fd9b7930309a3d14eb63260843aba66c, type: 3}
   sepiLive2DMotions: {fileID: 11400000, guid: 9bfe55308cee1a14eb5d68205d65103a, type: 2}
   useSepiLive2D: 1
   catTalk: {fileID: 21300000, guid: 5fc39e4f374dada4dba68b26bf52f4e1, type: 3}
@@ -77,16 +77,17 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 1
-  handsHold: {fileID: 0}
-  handsGesture: []
+  handsHold: {fileID: 21300000, guid: 2f0bd2345f7df79478cea983f1954e65, type: 3}
+  handsGesture:
+  - {fileID: 21300000, guid: dc92adff63d8b10418a9477e5666a22a, type: 3}
   handsTap: []
   handsMemo: {fileID: 0}
   handsPresent: {fileID: 0}
   handsSlam: []
   handsReach: {fileID: 0}
   handsPlace:
-    offset: {x: 0, y: 0}
-    scale: 1
+    offset: {x: 80, y: 12}
+    scale: 1.6
     flipX: 0
     preserveAspect: 1
   speechBoxTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
@@ -98,9 +99,10 @@ MonoBehaviour:
   bubbleTail: {fileID: 21300000, guid: a29322831bcac7c4ba7cdca14ba17c17, type: 3}
   nameTagBrush: {fileID: 21300000, guid: 7d0c3dcc7b7d22f41a7567bf1605ae1b, type: 3}
   bottomGradient: {fileID: 21300000, guid: 1ae45a0a18fd5ef4fb6ece1749a9b999, type: 3}
-  iconRecord: {fileID: 21300000, guid: b497b2bd5dd246a439b9868d729cdf5a, type: 3}
-  iconSettings: {fileID: 21300000, guid: 0a1844358ea007440ac733a0ab897e91, type: 3}
-  iconLog: {fileID: 21300000, guid: 26cc8280b225c7a46b355e8198146efd, type: 3}
+  iconRecord: {fileID: 21300000, guid: a15c61664714a5a469fb245c7f9392d9, type: 3}
+  iconLens: {fileID: 21300000, guid: b497b2bd5dd246a439b9868d729cdf5a, type: 3}
+  iconSettings: {fileID: 21300000, guid: e13021cbecaeb0e4182898a84d31da2b, type: 3}
+  iconLog: {fileID: 21300000, guid: a15c61664714a5a469fb245c7f9392d9, type: 3}
   inkDrop: {fileID: 0}
   buttonNormal: {fileID: 21300000, guid: 50c70e280ec7c214198c79dd98be00b5, type: 3}
   buttonHover: {fileID: 21300000, guid: a7387761e071ad04bb7bcfbdf9760a3a, type: 3}
@@ -123,10 +125,15 @@ MonoBehaviour:
   iconPrev: {fileID: 21300000, guid: 7bf9a2f345405a74b890fb7df983c42e, type: 3}
   iconNext: {fileID: 21300000, guid: c599d051d5d49aa4883d8c21494e2b91, type: 3}
   advanceArrow: {fileID: 21300000, guid: 489ff9922980e834fa428d7effe15105, type: 3}
-  topBar: {fileID: 21300000, guid: 09eac7ffbb3d218409f4c885ee28640e, type: 3}
+  topBar: {fileID: 21300000, guid: 6ab16a5f866d6964392623553ecb7c17, type: 3}
   clockOrnament: {fileID: 21300000, guid: 6adc714ae0b9a784f80771db88113d25, type: 3}
   chapterPlate: {fileID: 21300000, guid: 59bd0c41879d17f4688bf00d21a96f08, type: 3}
   recallOverlay: {fileID: 21300000, guid: 1b05f5c60b56f254fa9c3c9efc14dd76, type: 3}
+  interrogationOutside: {fileID: 21300000, guid: e1eef2211a0aa1a4d872df838f7e013a, type: 3}
+  interrogationRoom: {fileID: 21300000, guid: 277e4621da90e3845b46f2fc0efff73c, type: 3}
+  interrogationTableFront: {fileID: 21300000, guid: 4e69b1d884e3f044bae786962022e7dc, type: 3}
+  frameCornerTopRight: {fileID: 21300000, guid: e446351b670fb774c90520b506d2c37d, type: 3}
+  frameBottom: {fileID: 21300000, guid: 2da7e11eb720ebd47ac2a2d0406feb6e, type: 3}
   autoTrackOff: {fileID: 21300000, guid: 7c0c5f61148427040aa44cae798b0ac0, type: 3}
   autoTrackOn: {fileID: 21300000, guid: 14a3522e7b4898e4596ff36ff3e98931, type: 3}
   autoKnobOff: {fileID: 21300000, guid: a10642d8b1c966740b826e2edd4133f6, type: 3}
@@ -166,6 +173,7 @@ MonoBehaviour:
   titleMenuNormal: {fileID: 21300000, guid: 5198be365e2ef3b49a6e73a7b7609821, type: 3}
   titleMenuHover: {fileID: 21300000, guid: ef63dc9065f98c440a4aff4775aa8d4b, type: 3}
   titleMarker: {fileID: 21300000, guid: e15af42eac7f7c1469c8133cd486d903, type: 3}
+  teamLogo: {fileID: 0}
   titleBackground: {fileID: 21300000, guid: 2a06acc9f22f9d5489cf7bce8f869487, type: 3}
   titleBackgroundPlace:
     offset: {x: 0, y: 0}
@@ -173,7 +181,7 @@ MonoBehaviour:
     flipX: 0
     preserveAspect: 1
   titleBackgroundVideo: {fileID: 0}
-  titleLogo: {fileID: 21300000, guid: c9c505e4f85179145ac3dfeb8bc429e9, type: 3}
+  titleLogo: {fileID: 21300000, guid: 09a602b9e7292944196d38a39999cf47, type: 3}
   titleLogoPlace:
     offset: {x: 0, y: 0}
     scale: 1
@@ -186,10 +194,10 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 1
-  penCursor: {fileID: 0}
-  eyeCursor: {fileID: 0}
+  penCursor: {fileID: 2800000, guid: 4eb2c5a6cbd1b6445a1c2f0d2542f439, type: 3}
+  eyeCursor: {fileID: 2800000, guid: d0857631339cecf4fb45d1eead8d209e, type: 3}
   eyeCursorBlink: {fileID: 0}
   reactionCursor: {fileID: 0}
-  penHotspot: {x: 0, y: 0}
-  eyeHotspot: {x: 16, y: 16}
-  reactionHotspot: {x: 16, y: 16}
+  penHotspot: {x: 1, y: 1}
+  eyeHotspot: {x: 1, y: 1}
+  reactionHotspot: {x: 1, y: 1}

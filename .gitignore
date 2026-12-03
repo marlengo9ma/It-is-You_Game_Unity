@@ -123,3 +123,8 @@ _git-setup.*
 /ArtSource/_대용량원본/
 # 교체 전 인트로 원본 보관(이전 판은 git 기록에도 있음)
 /ArtSource/Intro/_이전*/
+
+# 구매한 음원 원본 (에셋 스토어 등 — 공개 저장소에 원본을 올리면 안 됨). 빌드에는 그대로 들어간다.
+# 원본은 따로 백업해 둘 것.
+/[Aa]ssets/_Project/Audio/Licensed/
+/[Aa]ssets/_Project/Audio/Licensed.meta

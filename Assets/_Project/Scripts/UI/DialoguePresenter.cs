@@ -25,6 +25,8 @@ namespace ItIsYou.UI
         [SerializeField] private TMP_Text speakerLabel;
         [SerializeField] private TMP_Text bodyLabel;
         [SerializeField] private TMP_Text stageDirectionLabel;
+        [Tooltip("대사 줄의 괄호 지시문(예: (작은 목소리로))을 화면에 보일까. 2026-12-01 제작자: 보이지 않게 — 연출 참고용으로만 남긴다.")]
+        [SerializeField] private bool showStageDirections = false;
         [SerializeField] private GameObject advanceIndicator;
         [SerializeField] private Camera uiCamera;
 
@@ -384,7 +386,20 @@ namespace ItIsYou.UI
 
             // 이미 출력된 본문을 다시 그려 밑줄을 없앤다.
             if (_currentLine != null && _lineFullyShown && ActiveBody != null)
-                ActiveBody.text = DialogueMarkup.ToRichText(_currentLine.Text, _collectedIds, true, Available);
+                ActiveBody.text = OrEllipsis(DialogueMarkup.ToRichText(DialogueMarkup.ForDisplay(_currentLine.Text, _currentLine.Speaker), _collectedIds, true, Available), _currentLine);
+        }
+
+        /// <summary>
+        /// 괄호 지시문만 있던 줄(예: 고양이의 (그르릉))은 지시문을 숨기면 본문이 비므로 '…' 로 둔다.
+        /// 지시문에 효과음이 적혀 있으면(예: "…-효과음 ‘쾅‘") 그 효과음을 ((쾅)) 으로 보인다.
+        /// </summary>
+        private static string OrEllipsis(string display, DialogueLine line)
+        {
+            if (!string.IsNullOrWhiteSpace(display)) return display;
+            var fx = line != null ? DialogueMarkup.SoundEffectIn(line.StageDirection, line.Speaker) : null;
+            if (fx != null) return fx;
+            var hadSomething = line != null && (!string.IsNullOrEmpty(line.Text) || !string.IsNullOrEmpty(line.StageDirection));
+            return hadSomething ? "…" : display;
         }
 
         // -------------------------------------------------------------- 재생
@@ -465,7 +480,7 @@ namespace ItIsYou.UI
             }
             if (direction != null)
             {
-                var hasDirection = !string.IsNullOrEmpty(line.StageDirection);
+                var hasDirection = showStageDirections && !string.IsNullOrEmpty(line.StageDirection);
                 direction.gameObject.SetActive(hasDirection);
                 if (hasDirection) direction.text = line.StageDirection;
             }
@@ -477,10 +492,11 @@ namespace ItIsYou.UI
             // "일부 흐릿해진 표정 리액션이나 왜곡된 텍스트에서는 수집이 불가능해집니다."
             var collectable = corruption < 0.5f;
             var displayText = DialogueMarkup.ToRichText(
-                corruption > 0f ? Corrupt(line.Text, corruption) : line.Text,
+                corruption > 0f ? Corrupt(DialogueMarkup.ForDisplay(line.Text, line.Speaker), corruption) : DialogueMarkup.ForDisplay(line.Text, line.Speaker),
                 _collectedIds,
                 collectable,
                 Available);
+            displayText = OrEllipsis(displayText, line);
 
             var body = ActiveBody;
             if (body != null)

@@ -55,6 +55,8 @@ namespace ItIsYou.Characters
         private float _flashEnd = -1f;
         private float _fxWeight = 1f, _fxWeightTarget = 1f;
         private Coroutine _speaking;
+        private float _lastTilt = -100f;
+        private bool _tiltedThisLine;
 
         public string CharacterId => characterId;
         public Live2DMotionSet Motions => motions;
@@ -83,6 +85,7 @@ namespace ItIsYou.Characters
                 _face.angleXId = motions.angleXParam; _face.angleYId = motions.angleYParam; _face.angleZId = motions.angleZParam;
                 _face.eyeBallXId = motions.eyeBallXParam; _face.eyeBallYId = motions.eyeBallYParam;
                 _face.mouthGain = motions.mouthGain;
+                _face.motions = motions;   // 깜빡임 모션 (2026-12-01)
             }
             if (dialogue != null)
             {
@@ -123,6 +126,8 @@ namespace ItIsYou.Characters
             }
             if (_flashEnd > 0f && now >= _flashEnd) { _flashEnd = -1f; _fxWeightTarget = 0f; }
             TickController();
+            if (CurrentSpecial == null) _actingPausesBlink = false;
+            if (_face != null) _face.blinkPaused = _actingPausesBlink;
         }
 
         // ================================================================ 감정 · 액팅 · 이펙트
@@ -154,6 +159,8 @@ namespace ItIsYou.Characters
                 var name = raw.Trim();
                 if (name.Length == 0) continue;
                 if (name == _lastName && Time.unscaledTime - _lastTime < duplicateWindow) { any = true; continue; }
+                // 눈 전용 모션(시선 피하기 · 눈동자 떨림 · 동공 축소) — 몸 모션과 따로 겹쳐진다.
+                if (_face != null && _face.PlayEye(name)) { any = true; Remember(name); }
                 var slot = motions.FindSlot(name);
                 if (slot != null && slot.clip != null && PlayActing(slot)) { any = true; Remember(name); continue; }
                 var fx = motions.FindEffect(name);
@@ -163,6 +170,12 @@ namespace ItIsYou.Characters
         }
 
         private void Remember(string name) { _lastName = name; _lastTime = Time.unscaledTime; }
+
+        /// <summary>지금 재생 중인 액팅이 '깜빡임 멈춤'인가 — 그 동안 자동 깜빡임을 쉰다.</summary>
+        private bool _actingPausesBlink;
+
+        /// <summary>지금 한 번 깜빡인다(모션 표의 깜빡임 비율대로) — 미리보기용.</summary>
+        public void BlinkNow() { if (_face != null) _face.Blink(); }
 
         /// <summary>미세 표정 — 다른 감정이 잠깐 스쳤다가 지금 감정으로 돌아온다.</summary>
         public void Flash(Live2DEmotion emotion)
@@ -195,11 +208,14 @@ namespace ItIsYou.Characters
         private void OnLine(DialogueLine line)
         {
             if (line == null) return;
+            _face?.EndLineOverlays();   // '그 줄 동안' 눈 덧씌우기는 새 줄에서 걷힌다 (2026-12-03)
             _ownLine = line.Speaker == speaker;
             _hearing = !_ownLine && line.Speaker == SpeakerId.Protagonist && OnStage;
             _heard.Clear();
             _prevChar = '\0';
-            if (_face != null) _face.gazeBase = _ownLine || motions == null ? Vector2.zero : motions.listenGaze;
+            _tiltedThisLine = false;
+            // 듣는 시선(주인공 손 쪽)은 심문 중 주인공이 말할 때만 — 도입부 · 지문 줄에서는 정면 (2026-12-03).
+            if (_face != null) _face.gazeBase = _hearing && motions != null ? motions.listenGaze : Vector2.zero;
             if (!_ownLine) return;
 
             SetEmotion(motions != null ? motions.EmotionFor(line.Expression) : Live2DEmotion.Neutral);
@@ -236,7 +252,7 @@ namespace ItIsYou.Characters
             var g = Gain;
             switch (c)
             {
-                case '?': case '？': _face.Impulse(new Vector3(0f, 1.5f * g, 6f * g), 0.55f); break;
+                case '?': case '？': QuestionTilt(g); break;
                 case '!': case '！': _face.Impulse(new Vector3(0f, 4f * g, 0f), 0.3f); break;
                 case '…': _face.Glance(new Vector2(0f, -0.35f), 0.8f); break;
                 case '.':
@@ -245,6 +261,24 @@ namespace ItIsYou.Characters
                     break;
             }
             _prevChar = c;
+        }
+
+        /// <summary>
+        /// 물음표 갸웃 — 모션 표의 확률 · 최소 간격을 따르고, 한 대사 줄에서는 많아야 한 번 (2026-12-04).
+        /// 갸웃 액팅 칸(tilt)이 있으면 그 모션을, 없거나 다른 액팅이 재생 중이면 코드로 고개를 살짝 기울인다.
+        /// </summary>
+        private void QuestionTilt(float g)
+        {
+            if (_face == null) return;
+            if (motions == null) { _face.Impulse(new Vector3(0f, 1.5f * g, 6f * g), 0.55f); return; }
+            var now = Time.unscaledTime;
+            if (_tiltedThisLine || now - _lastTilt < motions.questionTiltCooldown) return;
+            if (UnityEngine.Random.value > motions.questionTiltChance) return;
+            _tiltedThisLine = true;
+            _lastTilt = now;
+            var slot = string.IsNullOrEmpty(motions.questionTiltActing) ? null : motions.FindSlot(motions.questionTiltActing);
+            if (CurrentSpecial == null && slot != null && slot.clip != null && Play(motions.questionTiltActing)) return;
+            _face.Impulse(new Vector3(0f, 1.5f * g, 6f * g), 0.55f);
         }
 
         /// <summary>한글 모음으로 입을 얼마나 벌릴지. 띄어쓰기 · 문장부호는 0(닫힘).</summary>
@@ -323,6 +357,7 @@ namespace ItIsYou.Characters
         private IEnumerator SpeakRoutine(string text, float cps)
         {
             _prevChar = '\0';
+            _tiltedThisLine = false;
             foreach (var c in text)
             {
                 var wait = 1f / cps;
@@ -441,6 +476,7 @@ namespace ItIsYou.Characters
             var layer = UsesLoops ? ActLayer : LoopLayer;
             PlayOn(layer, slot.clip, false, slot.speed <= 0f ? 1f : slot.speed);
             CurrentSpecial = slot.id;
+            _actingPausesBlink = slot.pauseBlink;
             return true;
         }
 

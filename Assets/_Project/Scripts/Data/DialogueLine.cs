@@ -30,6 +30,9 @@ namespace ItIsYou.Data
         [Tooltip("이 줄이 나올 때 캐릭터에 거는 연출 이름. 표정만 바뀌는 것은 위 '표정' 칸이 맡는다. (StageAnimation 참고)")]
         [SerializeField] private string animationId;
 
+        [Tooltip("이 줄이 나올 때 말하는 인물이 대화 화면에서 살짝 튀어 오른다. 필요한 줄에만 켠다. 메뉴 5 로 다시 만들어도 글이 같은 줄이면 남는다.")]
+        [SerializeField] private bool hop;
+
         [Tooltip("이 줄이 출력되는 동안 캐릭터를 클릭해 수집할 수 있는 리액션. 비어 있으면 리액션 없음.")]
         [SerializeField] private ReactionCue reaction = new ReactionCue();
 
@@ -52,6 +55,8 @@ namespace ItIsYou.Data
         public ExpressionId Expression => expression;
         public string StageDirection => stageDirection;
         public string AnimationId => animationId;
+        /// <summary>이 줄에서 말하는 인물이 살짝 튀어 오르는가 (2026-12-01).</summary>
+        public bool Hop => hop;
         public ReactionCue Reaction => reaction;
         public string AutoGrantClueId => autoGrantClueId;
         public Sprite Illustration => illustration;

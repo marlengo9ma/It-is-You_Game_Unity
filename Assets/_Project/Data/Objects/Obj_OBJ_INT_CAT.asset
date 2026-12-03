@@ -22,6 +22,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -40,6 +41,7 @@ MonoBehaviour:
     stageDirection: "(\uACE0\uC591\uC774\uCABD\uC744 \uBCF4\uACE0 \uBCA0\uC2DC\uC2DC
       \uC6C3\uC73C\uBA70)"
     animationId: glance_cat
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -56,6 +58,7 @@ MonoBehaviour:
     expression: 2
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -72,6 +75,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -88,6 +92,7 @@ MonoBehaviour:
     expression: 1
     stageDirection: "(\uC0B4\uC9DD \uB180\uB77C \uAE30\uC058\uAC8C \uC6C3\uC73C\uBA70)"
     animationId: startle
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0

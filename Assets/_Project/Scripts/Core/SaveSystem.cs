@@ -102,6 +102,12 @@ namespace ItIsYou.Core
         /// <summary>세이브 칸이 바뀌었다.</summary>
         public static event Action Changed;
 
+        /// <summary>플레이어가 칸에 저장했다 (자동 저장은 빼고) — 저장 효과음 (2026-12-03).</summary>
+        public static event Action Saved;
+
+        /// <summary>세이브를 불러오기 시작했다 — 불러오기 효과음 (2026-12-03).</summary>
+        public static event Action Loading;
+
         /// <summary>지금 판의 저장할 자리를 돌려주는 곳. 챕터 씬의 GameFlowController 가 연결한다. 없으면 저장할 수 없다.</summary>
         public static Func<SaveData> CurrentProvider;
 
@@ -160,6 +166,7 @@ namespace ItIsYou.Core
             var data = CurrentProvider?.Invoke();
             if (data == null) return false;
             Write(slot, data.Clone());
+            Saved?.Invoke();
             return true;
         }
 
@@ -168,6 +175,7 @@ namespace ItIsYou.Core
         {
             if (data == null) return;
             _pending = data.Clone();
+            Loading?.Invoke();
             UI.PauseMenu.ForceUnpause();
             SceneManager.LoadScene(SceneRoutes.TutorialChapter);
         }

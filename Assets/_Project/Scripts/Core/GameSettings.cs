@@ -35,6 +35,7 @@ namespace ItIsYou.Core
         private const string KeyBgm = "settings.volume.bgm";
         private const string KeySfx = "settings.volume.sfx";
         private const string KeyVoice = "settings.volume.voice";
+        private const string KeyAmbience = "settings.volume.ambience";
         private const string KeyMuted = "settings.muted";
         private const string KeyTextSpeed = "settings.textSpeed";
         private const string KeyAutoAdvance = "settings.autoAdvance";
@@ -68,6 +69,8 @@ namespace ItIsYou.Core
         public static float BgmVolume { get; set; } = 0.8f;
         public static float SfxVolume { get; set; } = 0.8f;
         public static float VoiceVolume { get; set; } = 1f;
+        /// <summary>환경음(기차 소리 · 빗소리 등) 볼륨 (2026-12-03).</summary>
+        public static float AmbienceVolume { get; set; } = 0.8f;
         public static bool Muted { get; set; }
 
         /// <summary>평범한 대화의 글자 속도 배율. 심문의 '말하는 속도'에는 적용하지 않는다.</summary>
@@ -113,8 +116,8 @@ namespace ItIsYou.Core
             var staleDisplay = PlayerPrefs.GetInt(KeyDisplayVersion, 0) < DisplayDefaultsVersion;
             DisplayMode = staleDisplay ? DisplayModeOption.Windowed
                 : (DisplayModeOption)PlayerPrefs.GetInt(KeyDisplayMode, (int)DisplayModeOption.Windowed);
-            Aspect = staleDisplay ? AspectOption.Wide16x9
-                : (AspectOption)PlayerPrefs.GetInt(KeyAspect, (int)AspectOption.Wide16x9);
+            // 2026-12-04 제작자: 화면 비율은 16:9 고정 (4:3 은 쓰지 않는다 — 남는 자리는 AspectLock 이 검은 띠로).
+            Aspect = AspectOption.Wide16x9;
             Width = staleDisplay ? 1280 : PlayerPrefs.GetInt(KeyWidth, 1280);
             Height = staleDisplay ? 720 : PlayerPrefs.GetInt(KeyHeight, 720);
 
@@ -122,6 +125,7 @@ namespace ItIsYou.Core
             BgmVolume = PlayerPrefs.GetFloat(KeyBgm, 0.8f);
             SfxVolume = PlayerPrefs.GetFloat(KeySfx, 0.8f);
             VoiceVolume = PlayerPrefs.GetFloat(KeyVoice, 1f);
+            AmbienceVolume = PlayerPrefs.GetFloat(KeyAmbience, 0.8f);
             Muted = PlayerPrefs.GetInt(KeyMuted, 0) == 1;
             TextSpeed = PlayerPrefs.GetFloat(KeyTextSpeed, 1f);
             AutoAdvanceSeconds = PlayerPrefs.GetFloat(KeyAutoAdvance, 2f);
@@ -140,6 +144,7 @@ namespace ItIsYou.Core
             PlayerPrefs.SetFloat(KeyBgm, BgmVolume);
             PlayerPrefs.SetFloat(KeySfx, SfxVolume);
             PlayerPrefs.SetFloat(KeyVoice, VoiceVolume);
+            PlayerPrefs.SetFloat(KeyAmbience, AmbienceVolume);
             PlayerPrefs.SetInt(KeyMuted, Muted ? 1 : 0);
             PlayerPrefs.SetFloat(KeyTextSpeed, TextSpeed);
             PlayerPrefs.SetFloat(KeyAutoAdvance, AutoAdvanceSeconds);
@@ -160,6 +165,7 @@ namespace ItIsYou.Core
             BgmVolume = 0.8f;
             SfxVolume = 0.8f;
             VoiceVolume = 1f;
+            AmbienceVolume = 0.8f;
             Muted = false;
             TextSpeed = 1f;
             AutoAdvanceSeconds = 2f;
@@ -211,6 +217,7 @@ namespace ItIsYou.Core
             SoundChannelKind.Bgm => Mathf.Clamp01(BgmVolume),
             SoundChannelKind.Sfx => Mathf.Clamp01(SfxVolume),
             SoundChannelKind.Voice => Mathf.Clamp01(VoiceVolume),
+            SoundChannelKind.Ambience => Mathf.Clamp01(AmbienceVolume),
             _ => 1f
         };
 
@@ -266,5 +273,7 @@ namespace ItIsYou.Core
         Bgm = 1,
         Sfx = 2,
         Voice = 3,
+        /// <summary>환경음 — 기차 소리 · 웅성거림 · 빗소리처럼 깔리는 소리 (2026-12-03).</summary>
+        Ambience = 4,
     }
 }

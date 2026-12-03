@@ -57,7 +57,7 @@ namespace ItIsYou.UI
         {
             if (line == null) return;
 
-            var text = DialogueMarkup.ToPlainText(line.Text);
+            var text = DialogueMarkup.ToPlainText(DialogueMarkup.ForDisplay(line.Text, line.Speaker));   // 2026-12-01 인물 대사의 괄호 지시문은 숨김
             if (string.IsNullOrWhiteSpace(text)) return;
 
             var speaker = dialogue != null ? dialogue.SpeakerLabelFor(line) : string.Empty;

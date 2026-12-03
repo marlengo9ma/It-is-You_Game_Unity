@@ -23,6 +23,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -41,6 +42,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -59,6 +61,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0

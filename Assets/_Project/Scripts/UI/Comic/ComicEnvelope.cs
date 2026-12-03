@@ -21,6 +21,9 @@ namespace ItIsYou.UI
         [Tooltip("봉투에서 꺼내지는 서류 컷 (C4_M).")]
         [SerializeField] private ComicCutView document;
 
+        [Tooltip("서류와 함께 움직이는 다른 조각 (2026-12-03) — 예: 봉투 앞판 위에 얹히는 손. 서류와 같은 거리만큼 같이 오르내린다.")]
+        [SerializeField] private System.Collections.Generic.List<ComicCutView> documentParts = new System.Collections.Generic.List<ComicCutView>();
+
         [Tooltip("봉투 안에 있을 때의 자리 — 꺼낸 뒤 자리에서 얼마나 떨어져 있는가 (픽셀, 1920×1080 화면 기준). 아래로는 y 가 음수.")]
         [SerializeField] private Vector2 insideOffset = new Vector2(0f, -381f);
 
@@ -47,6 +50,10 @@ namespace ItIsYou.UI
         [TextArea(3, 12)]
         [SerializeField] private string popupPlaceholder;
 
+        [Tooltip("서류 그림 오른쪽 글 판에 띄울 글 (2026-12-03). 비우면 글 판 없이 그림만 — 그림도 없으면 위 안내 글.")]
+        [TextArea(3, 12)]
+        [SerializeField] private string popupText;
+
         private bool _clicked;
         private bool _wired;
 
@@ -63,6 +70,7 @@ namespace ItIsYou.UI
         {
             Wire();
             if (document != null) document.SetShift(insideOffset);
+            foreach (var p in documentParts) if (p != null) p.SetShift(insideOffset);
             SetClickable(false);
         }
 
@@ -94,17 +102,21 @@ namespace ItIsYou.UI
                     if (d.Skipping) yield break;
                     if (!d.Paused) e += Time.unscaledDeltaTime;
                     var k = ComicEase.Evaluate(pullEase, pullSeconds <= 0f ? 1f : e / pullSeconds);
-                    document.SetShift(Vector2.LerpUnclamped(insideOffset, Vector2.zero, k));
+                    var shift = Vector2.LerpUnclamped(insideOffset, Vector2.zero, k);
+                    document.SetShift(shift);
+                    foreach (var p in documentParts) if (p != null) p.SetShift(shift);
                     yield return null;
                 }
                 document.SetShift(Vector2.zero);
+                foreach (var p in documentParts) if (p != null) p.SetShift(Vector2.zero);
             }
 
             var w = 0f;
             while (w < popupDelay && !d.Skipping) { if (!d.Paused) w += Time.unscaledDeltaTime; yield return null; }
             if (d.Skipping) yield break;
 
-            yield return d.ShowPopup(popupImage, popupPlaceholder);
+            // 그림이 있으면 오른쪽 글 판에 popupText, 그림이 없으면 예전처럼 안내 글.
+            yield return d.ShowPopup(popupImage, popupImage != null ? popupText : (string.IsNullOrEmpty(popupText) ? popupPlaceholder : popupText));
         }
 
         private void SetClickable(bool on)

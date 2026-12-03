@@ -22,6 +22,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] D-3 \uC2E0\uBB38"
       lines:
@@ -31,6 +32,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -47,6 +49,7 @@ MonoBehaviour:
         expression: 6
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -64,6 +67,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -82,6 +86,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: "(\uACE0\uAC1C\uB97C \uAC38\uC6C3\uD558\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -98,6 +103,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -114,6 +120,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: "(\uB208\uC744 \uAC10\uACE0 \uB298\uC5B4\uC9C0\uAC8C \uD558\uD488\uD55C\uB2E4)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -130,6 +137,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -146,6 +154,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -162,6 +171,7 @@ MonoBehaviour:
         expression: 4
         stageDirection: "(\uD45C\uC815\uC774 \uCC9C\uCC9C\uD788 \uC2DD\uB294\uB2E4)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -180,6 +190,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -196,6 +207,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: "(\uC9E7\uAC8C \uD55C\uC228\uC744 \uC26C\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -214,6 +226,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -231,6 +244,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -250,6 +264,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -266,6 +281,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -284,6 +300,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 3
+    walk: 
     talk:
       note: "[\uC2DC\uC548] D-3 \uB05D"
       lines:
@@ -293,6 +310,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

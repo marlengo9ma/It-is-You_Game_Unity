@@ -41,6 +41,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -58,6 +59,7 @@ MonoBehaviour:
         stageDirection: "(\uB2F9\uC2E0\uC758 \uB208\uCE58\uB97C \uBCF4\uB4EF \uB208\uC744
           \uD53C\uD558\uBA70)"
         animationId: lookaway
+        hop: 0
         reaction:
           clueId: LEAD_4@kc1
           openDelay: 0.35
@@ -75,6 +77,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -91,6 +94,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: "(\uB534\uCCAD\uD558\uB294 \uB4EF \uC6B8\uC5B4\uB300\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -108,6 +112,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -126,6 +131,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -144,6 +150,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -187,6 +194,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -203,6 +211,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: "(\uBBF8\uC548\uD55C \uB4EF \uB208\uCE58\uB97C \uBCF4\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -244,6 +253,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -260,6 +270,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: "(\uACE0\uAC1C\uB97C \uAC38\uC6C3\uAE30\uC6B8\uC774\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -301,6 +312,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -317,6 +329,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: "(\uADC0\uB97C \uCAD1\uAE0B, \uC8FC\uC778\uACF5\uC744 \uBC14\uB77C\uBCF4\uBA70)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -358,6 +371,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -375,6 +389,7 @@ MonoBehaviour:
         stageDirection: "(\uB180\uB790\uB2E4\uB294 \uB4EF \uB3D9\uACF5\uC774 \uC218\uCD95\uB418\uBA70
           \uAF2C\uB9AC\uAC00 \uC138\uC6CC\uC9C4\uB2E4.)"
         animationId: startle
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -392,6 +407,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -408,6 +424,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -449,6 +466,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: "*\uC4F0\uB2E4\uB4EC\uC73C\uBA70*"
         animationId: pet_cat
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -465,6 +483,7 @@ MonoBehaviour:
         expression: 8
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -481,6 +500,7 @@ MonoBehaviour:
         expression: 2
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

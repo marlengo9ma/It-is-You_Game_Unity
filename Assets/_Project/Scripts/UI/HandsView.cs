@@ -86,6 +86,17 @@ namespace ItIsYou.UI
         [Tooltip("고양이에게 시킬 연기 이름 (고양이 모션 표의 칸 이름).")]
         [SerializeField] private string petAnimation = StageAnimation.Pet;
 
+        [Header("부드럽게 (2026-12-04 제작자)")]
+        [Tooltip("그림이 바뀔 때(수첩 ↔ 손짓 등) 앞 그림이 스르르 사라지고 새 그림이 나타나는 시간(초). 0 이면 바로 바뀐다.")]
+        [SerializeField] private float crossfadeSeconds = 0.28f;
+        [Tooltip("주인공 대사마다 손짓 그림으로 바뀔 확률 (0~1). 0.4 = 10줄 중 4줄쯤.")]
+        [Range(0f, 1f)] [SerializeField] private float gestureChance = 0.4f;
+        [Tooltip("평소 · 손짓 자리로 옮겨 갈 때의 부드러움 — 클수록 빨리 따라간다.")]
+        [SerializeField] private float followSharpness = 9f;
+
+        private Image _ghost;          // 바뀌기 전 그림 — 위에 겹쳐 두고 서서히 사라진다
+        private float _fade = -1f;     // 전환 진행도 0~1 (-1 = 전환 없음)
+
         private Vector2 _home;
         private bool _homeKnown;
         private Coroutine _action;
@@ -113,6 +124,57 @@ namespace ItIsYou.UI
             if (dialogue != null) { dialogue.LineStarted += OnLine; dialogue.LineCompleted += OnLineDone; }
             if (interrogation != null) interrogation.ChoicePicked += OnChoice;
             if (flow != null) flow.ClueCollected += OnClue;
+            EnsureGhost();
+        }
+
+        private void EnsureGhost()
+        {
+            if (_ghost != null || image == null) return;
+            var go = new GameObject("HandFade", typeof(RectTransform));
+            go.transform.SetParent(image.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            _ghost = go.AddComponent<Image>();
+            _ghost.raycastTarget = false;
+            _ghost.enabled = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (_fade < 0f || image == null) return;
+            _fade += Time.unscaledDeltaTime / Mathf.Max(0.01f, crossfadeSeconds);
+            var k = Mathf.Clamp01(_fade);
+            var e = k * k * (3f - 2f * k);
+            if (image.sprite != null) image.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.35f, 1f, e));
+            if (_ghost != null) _ghost.color = new Color(1f, 1f, 1f, 1f - e);
+            if (k >= 1f)
+            {
+                _fade = -1f;
+                if (_ghost != null) _ghost.enabled = false;
+                if (image.sprite != null) image.color = Color.white;
+            }
+        }
+
+        /// <summary>앞 그림을 위에 겹쳐 두고 서서히 지운다 — 새 그림은 그 아래에서 나타난다.</summary>
+        private void BeginCrossfade(Sprite from)
+        {
+            if (crossfadeSeconds <= 0f || from == null || !isActiveAndEnabled) return;
+            EnsureGhost();
+            if (_ghost == null) return;
+            _ghost.sprite = from;
+            _ghost.preserveAspect = image.preserveAspect;
+            _ghost.color = Color.white;
+            _ghost.enabled = true;
+            _fade = 0f;
+        }
+
+        /// <summary>손 자리를 목표로 부드럽게 옮긴다.</summary>
+        private void SmoothTo(Vector2 target)
+        {
+            if (hand == null) return;
+            var k = 1f - Mathf.Exp(-Mathf.Max(0.1f, followSharpness) * Time.unscaledDeltaTime);
+            hand.anchoredPosition = Vector2.Lerp(hand.anchoredPosition, target, k);
         }
 
         private void OnDestroy()
@@ -155,7 +217,8 @@ namespace ItIsYou.UI
         private void OnLine(DialogueLine line)
         {
             if (line == null) return;
-            _speaking = line.Speaker == SpeakerId.Protagonist;
+            // 2026-12-04 제작자: 주인공이 말할 때마다가 아니라 확률(기본 40%)로 손짓 그림이 된다.
+            _speaking = line.Speaker == SpeakerId.Protagonist && UnityEngine.Random.value < gestureChance;
             if (string.IsNullOrEmpty(line.AnimationId)) return;
             foreach (var raw in line.AnimationId.Split(','))
             {
@@ -317,7 +380,7 @@ namespace ItIsYou.UI
             {
                 State = "gesture";
                 Step(gestureInterval, gestureSprites);
-                hand.anchoredPosition = _home + new Vector2(Mathf.Sin(now * 2.3f) * 4f, Mathf.Abs(Mathf.Sin(now * 3.1f)) * 5f);
+                SmoothTo(_home + new Vector2(Mathf.Sin(now * 2.3f) * 4f, Mathf.Abs(Mathf.Sin(now * 3.1f)) * 5f));
                 return;
             }
 
@@ -325,7 +388,7 @@ namespace ItIsYou.UI
             _tapSignalled = false;
             Show(holdSprite);
             var bob = bobSeconds > 0f ? Mathf.Sin(now * Mathf.PI * 2f / bobSeconds) * bobPixels : 0f;
-            hand.anchoredPosition = _home + new Vector2(0f, bob);
+            SmoothTo(_home + new Vector2(0f, bob));
         }
 
         private void Step(float interval, List<Sprite> frames)
@@ -342,8 +405,12 @@ namespace ItIsYou.UI
             {
                 if (sprite != null)
                 {
-                    if (image.sprite != sprite) image.sprite = sprite;
-                    image.color = Color.white;
+                    if (image.sprite != sprite)
+                    {
+                        BeginCrossfade(image.sprite);
+                        image.sprite = sprite;
+                    }
+                    if (_fade < 0f) image.color = Color.white;   // 전환 중에는 LateUpdate 가 투명도를 맡는다
                 }
                 else
                 {

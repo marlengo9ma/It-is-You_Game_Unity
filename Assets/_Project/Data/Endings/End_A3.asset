@@ -22,6 +22,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "C \uC790\uBC31 ([\uB178\uC158])"
       lines:
@@ -32,6 +33,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -50,6 +52,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: 3a876c99defd70949873943f24ac97cc, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] C EA#1"
       lines:
@@ -60,6 +63,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: "(\uC791\uC740 \uBAA9\uC18C\uB9AC\uB85C)"
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -78,6 +82,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: 3680ff97c1cb5354c98b56ba352e71c9, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] C EA#2"
       lines:
@@ -88,6 +93,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -106,6 +112,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: 3849e8e20f7c9e248aa4e2ca3c86fdc3, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] C EA#3"
       lines:
@@ -117,6 +124,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -135,6 +143,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: bd1fdbf379c267642be6eb9d30545f8a, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] C EA#4"
       lines:
@@ -144,6 +153,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -162,6 +172,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: a2298c5b0d826d446b087de9c987507b, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] C EADD#1"
       lines:
@@ -171,6 +182,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -187,6 +199,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -205,6 +218,7 @@ MonoBehaviour:
     screen: 2
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "C \uAC1D\uC2E4 ([\uB178\uC158] 4\uC904)"
       lines:
@@ -218,6 +232,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -234,6 +249,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -251,6 +267,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -267,6 +284,7 @@ MonoBehaviour:
         expression: 5
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -283,6 +301,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -300,6 +319,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -318,6 +338,7 @@ MonoBehaviour:
     screen: 3
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \uBCF5\uB3C4"
       lines:
@@ -329,6 +350,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -345,6 +367,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -363,6 +386,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: 65aee89b8fef78246896bc26ac8e27fe, type: 3}
     effect: 0
+    walk: 
     talk:
       note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A Scene #6"
       lines:
@@ -374,6 +398,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -392,6 +417,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -408,6 +434,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -425,6 +452,7 @@ MonoBehaviour:
         expression: 1
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -441,6 +469,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -460,6 +489,7 @@ MonoBehaviour:
     screen: 0
     cut: {fileID: 0}
     effect: 1
+    walk: 
     talk:
       note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \uBE44\uBA85"
       lines:
@@ -470,6 +500,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -487,6 +518,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0

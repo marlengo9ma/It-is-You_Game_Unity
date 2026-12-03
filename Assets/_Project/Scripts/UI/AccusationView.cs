@@ -38,6 +38,13 @@ namespace ItIsYou.UI
         [Tooltip("지금까지 고른 것을 보여 주는 줄. 예: 가설 「…」 · 세피")]
         [SerializeField] private TMP_Text summary;
 
+        [Header("반박 튜토리얼 (2026-12-03)")]
+        [Tooltip("단서 수집 튜토리얼과 같은 안내창. 처음 반박할 때 한 번, 챕터의 '반박 튜토리얼 안내' 글을 띄운다.")]
+        [SerializeField] private CoachMarkView coachMark;
+        [SerializeField] private string guideButtonLabel = "확인";
+
+        private bool _refuteGuideShown;
+
         private readonly List<Button> _spawned = new List<Button>();
         private ChapterDefinition _chapter;
         private ClueInventory _inventory;
@@ -187,6 +194,13 @@ namespace ItIsYou.UI
                 yield break;
             }
 
+            // 처음 반박할 때 한 번 — 화면을 어둡게 하고 우측 목록만 밝힌 채 안내 (단서 수집 튜토리얼과 같은 방식).
+            if (!_refuteGuideShown && _chapter != null && !string.IsNullOrEmpty(_chapter.RefuteGuide))
+            {
+                _refuteGuideShown = true;
+                yield return ShowRefuteGuide(_chapter.RefuteGuide);
+            }
+
             clueTray.ClueSelected -= OnRefuteClue;
             clueTray.ClueSelected += OnRefuteClue;
             clueTray.SetSelectionMode(true);
@@ -217,6 +231,22 @@ namespace ItIsYou.UI
 
             clueTray.ClueSelected -= OnRefuteClue;
             clueTray.SetSelectionMode(false);
+        }
+
+        private IEnumerator ShowRefuteGuide(string text)
+        {
+            if (coachMark == null) coachMark = FindFirstObjectByType<CoachMarkView>(FindObjectsInactive.Include);
+            if (coachMark == null) yield break;
+            var pressed = false;
+            void OnPressed() => pressed = true;
+            coachMark.ButtonPressed += OnPressed;
+            var tray = clueTray != null ? clueTray.transform as RectTransform : null;
+            // '수집/기록/정황' 처럼 빗금으로 이은 말이 줄 끝에서 갈라지지 않게 묶는다 (글자는 그대로).
+            var shown = System.Text.RegularExpressions.Regex.Replace(text, @"\S*/\S*", "<nobr>$0</nobr>");
+            coachMark.Show(shown, guideButtonLabel, true, () => CoachMarkView.WorldRect(tray));
+            while (!pressed) yield return null;
+            coachMark.ButtonPressed -= OnPressed;
+            coachMark.Hide();
         }
 
         // ------------------------------------------------------------------ 목록

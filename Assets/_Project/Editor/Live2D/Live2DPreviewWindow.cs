@@ -57,6 +57,17 @@ namespace ItIsYou.EditorTools
                 e => Live2DSetup.EmotionName(e) + (set.FindLoop(e)?.clip == null ? " (빈칸)" : ""),
                 e => actor.SetEmotion(e, force: true));
 
+            var face = actor.GetComponent<Live2DLiveFace>();
+            Header("눈 깜빡임 — 모션 표 '눈 깜빡임 모션'의 비율대로 (지금: " + (face != null && face.CurrentBlink != null ? face.CurrentBlink : "—") + ")");
+            if (!set.HasBlinks) EditorGUILayout.HelpBox("깜빡임 모션이 없어 코드 깜빡임(눈만 감았다 뜸)이 나옵니다.", MessageType.None);
+            if (GUILayout.Button("지금 깜빡이기")) actor.BlinkNow();
+
+            Header("눈 — 눈동자 · 동공 전용 (지금: " + (face != null ? face.CurrentEye : "—") + ")");
+            if (!set.HasEyeLoops) EditorGUILayout.HelpBox("눈 기본 루프가 비어 있어 코드 시선이 쓰입니다. 모션 표 '눈' 칸에 클립을 넣으세요.", MessageType.None);
+            Grid(set.eyeActings.Where(e => e != null).ToArray(), e => e.id + " · " + e.note + (e.Usable ? "" : " (빈칸)"), e => actor.Play(e.id), 2);
+            Grid(set.eyeOverlays.Where(e => e != null).ToArray(), e => "덧씌우기 " + e.id + " · " + e.note + (e.Usable ? "" : " (빈칸)"), e => actor.Play(e.id), 2);
+            if (face != null && GUILayout.Button("덧씌우기 모두 걷기")) face.StopOverlays();
+
             Header("미세 표정 — 0.3초 스쳤다가 돌아온다 (층 1)");
             Grid(System.Enum.GetValues(typeof(Live2DEmotion)).Cast<Live2DEmotion>().ToArray(),
                 e => "스침 " + Live2DSetup.EmotionName(e), e => actor.Flash(e));

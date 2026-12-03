@@ -32,8 +32,11 @@ namespace ItIsYou.UI
         [Tooltip("들어오는 데 걸리는 시간(초). 작을수록 빠르다.")]
         [SerializeField] private float duration = 0.55f;
 
-        [Tooltip("앞 순번의 컷이 다 나온 뒤, 이 컷이 저절로 출발하기 전까지 기다리는 시간(초). 클릭으로 나오는 컷(Wait For Click)에는 쓰이지 않는다.")]
+        [Tooltip("앞 순번의 컷이 다 나온 뒤, 이 컷이 저절로 출발하기 전까지 기다리는 시간(초). 장면이 바뀌는 컷(Wait For Click)에는 쓰이지 않는다 — 그때는 페이지의 '머무는 시간'을 쓴다.")]
         [SerializeField] private float delay = 0.25f;
+
+        [Tooltip("같은 순번의 컷과 한 컷처럼 함께 나오되, 이만큼 늦게 따라 나온다(초). 효과음 글씨 · 말풍선을 그림 뒤에 붙일 때 쓴다 (예: 0.4).")]
+        [SerializeField] private float lag;
 
         [Tooltip("감속 곡선.")]
         [SerializeField] private CutEase ease = CutEase.EaseOutStrong;
@@ -45,7 +48,8 @@ namespace ItIsYou.UI
         [Range(0.1f, 1f)]
         [SerializeField] private float popStartScale = 0.6f;
 
-        [Tooltip("켜면 화면을 한 번 눌러야 이 컷이 나온다(기본). 끄면 앞 컷에 이어 Delay 만큼 쉬었다가 저절로 나온다.")]
+        [Tooltip("장면이 바뀌는 컷인가. 켜면 앞 컷을 보여 주며 페이지의 '머무는 시간'만큼 쉬었다가 나온다(그 사이 누르면 바로).\n" +
+                 "페이지의 자동 진행을 끄면 한 번 눌러야 나온다. 끄면 앞 컷에 이어 Delay 만큼 쉬었다가 저절로 나온다.")]
         [SerializeField] private bool waitForClick;
 
         private RectTransform _rt;
@@ -58,6 +62,7 @@ namespace ItIsYou.UI
         public int Order => order;
         public float Duration => motion == CutMotion.Instant ? 0f : Mathf.Max(0f, duration);
         public float Delay => Mathf.Max(0f, delay);
+        public float Lag => Mathf.Max(0f, lag);
         public bool WaitForClick => waitForClick;
         public CutMotion Motion => motion;
 

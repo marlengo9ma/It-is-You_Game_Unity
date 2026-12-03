@@ -50,6 +50,21 @@ namespace ItIsYou.UI
             yield return To(0f);
         }
 
+        /// <summary>이동 연출이 시작됐다(검은 화면이 다 덮인 순간) — 인자는 이동 연출 이름. 사운드 표가 걷는 소리를 낸다.</summary>
+        public static event System.Action<string> MoveStarted;
+
+        /// <summary>
+        /// 이동 연출 (2026-12-03). 덮고 → 화면을 갈아 끼우고 → 검은 화면에서 <paramref name="blackSeconds"/> 머물며(걷는 소리) → 걷는다.
+        /// </summary>
+        public IEnumerator Walk(System.Action between, float blackSeconds, string moveName)
+        {
+            yield return To(1f);
+            between?.Invoke();
+            MoveStarted?.Invoke(moveName);
+            if (blackSeconds > 0f) yield return new WaitForSecondsRealtime(blackSeconds);
+            yield return To(0f);
+        }
+
         /// <summary>바로 까맣게 덮는다. 씬이 시작되는 첫 프레임에 부르면 화면이 덮인 채로 뜬다.</summary>
         public void Cover()
         {

@@ -23,6 +23,7 @@ MonoBehaviour:
     screen: 2
     cut: {fileID: 0}
     effect: 0
+    walk: 
     talk:
       note: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \uB300\uD654"
       lines:
@@ -33,6 +34,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -50,6 +52,7 @@ MonoBehaviour:
         expression: 0
         stageDirection: 
         animationId: 
+        hop: 0
         reaction:
           clueId: 
           openDelay: 0
@@ -66,8 +69,9 @@ MonoBehaviour:
       endsInterrogation: 0
   - note: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \u2014 \uCEF7\uC52C"
     screen: 1
-    cut: {fileID: 21300000, guid: cfeb0c957d3b4e04c83814273f8e4559, type: 3}
+    cut: {fileID: 21300000, guid: f7ffe017f68c633488b4fd59297aa967, type: 3}
     effect: 0
+    walk: 
     talk:
       note: 
       lines: []

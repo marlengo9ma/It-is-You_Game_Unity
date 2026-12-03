@@ -133,7 +133,7 @@ namespace ItIsYou.Deduction
 
             if (dossier != null)
             {
-                dossier.Open(inventory, chapter.FirstRoundSuspects, _session.MaxHypotheses, chapter.SceneClock, chapter.SceneLocation);
+                dossier.Open(inventory, chapter.FirstRoundSuspects, _session.MaxHypotheses, ItIsYou.Core.ChapterHud.ClockText ?? chapter.SceneClock, chapter.SceneLocation);
                 dossier.SetInk(_session.InkCapacity, _session.Ink);
             }
 

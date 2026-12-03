@@ -104,6 +104,7 @@ namespace ItIsYou.EditorTools
             var master = SliderRow(sPage, "전체 음량", 0f, 1f);
             var bgm = SliderRow(sPage, "배경 음악", 0f, 1f);
             var sfx = SliderRow(sPage, "효과음", 0f, 1f);
+            var ambience = SliderRow(sPage, "환경음", 0f, 1f);   // 2026-12-03
             var voice = SliderRow(sPage, "음성", 0f, 1f);
             var mute = CyclerRow(sPage, "음소거");
 
@@ -164,6 +165,7 @@ namespace ItIsYou.EditorTools
                 .Set("bgmSlider", bgm.slider).Set("bgmValue", bgm.value)
                 .Set("sfxSlider", sfx.slider).Set("sfxValue", sfx.value)
                 .Set("voiceSlider", voice.slider).Set("voiceValue", voice.value)
+                .Set("ambienceSlider", ambience.slider).Set("ambienceValue", ambience.value)
                 .Set("mute", mute)
                 .Set("textSpeedSlider", textSpeed.slider).Set("textSpeedValue", textSpeed.value)
                 .Set("autoAdvanceSlider", autoSpeed.slider).Set("autoAdvanceValue", autoSpeed.value)

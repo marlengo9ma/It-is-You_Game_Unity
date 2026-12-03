@@ -24,6 +24,10 @@ namespace ItIsYou.UI
         [Tooltip("대사 묶음이 '화면 기본값'일 때 서 있을 인물.")]
         [SerializeField] private DialogueStand defaultStand = DialogueStand.SepiAndCat;
         [SerializeField] private float fadeSeconds = 0.3f;
+        [Tooltip("켜면 '화면 기본값'일 때 고양이는 단서 수집이 시작된 뒤부터 나온다 (2026-12-04 제작자: 초반 세피와의 대화에는 고양이 없이).\n" +
+                 "대사 묶음 · 줄에서 '고양이'를 직접 고른 곳은 그대로 따른다.")]
+        [SerializeField] private bool catAfterClueCollection = true;
+        [SerializeField] private ItIsYou.Core.GameFlowController flow;
 
         private Coroutine _sepiFade, _catFade;
 
@@ -32,13 +36,14 @@ namespace ItIsYou.UI
         private void Awake()
         {
             if (dialogue == null) dialogue = FindFirstObjectByType<DialoguePresenter>(FindObjectsInactive.Include);
+            if (flow == null) flow = FindFirstObjectByType<ItIsYou.Core.GameFlowController>(FindObjectsInactive.Include);
             if (dialogue != null)
             {
                 dialogue.SequencePreparing += OnPreparing;
                 dialogue.SequenceStarted += OnSequence;
                 dialogue.LineStarted += OnLine;
             }
-            Apply(defaultStand, instant: true);
+            Apply(DialogueStand.Default, instant: true);
         }
 
         private void OnDestroy()
@@ -49,7 +54,27 @@ namespace ItIsYou.UI
             dialogue.LineStarted -= OnLine;
         }
 
-        private DialogueStand Resolve(DialogueStand s) => s == DialogueStand.Default ? defaultStand : s;
+        private DialogueStand Resolve(DialogueStand s)
+        {
+            if (s != DialogueStand.Default) return s;
+            var d = defaultStand;
+            if (catAfterClueCollection && !ClueCollectionStarted())
+            {
+                if (d == DialogueStand.SepiAndCat) d = DialogueStand.Sepi;
+                else if (d == DialogueStand.Cat) d = DialogueStand.None;
+            }
+            return d;
+        }
+
+        /// <summary>단서 수집이 시작됐나 — 단서가 하나라도 있거나 단서 수집 이후의 페이즈.</summary>
+        private bool ClueCollectionStarted()
+        {
+            if (flow == null) return true;
+            if (flow.Session != null && flow.Session.Clues.Count > 0) return true;
+            var p = flow.Phase;
+            return p == GamePhase.ClueCollection || p == GamePhase.SuspectSelect || p == GamePhase.Interrogation1
+                || p == GamePhase.Deduction || p == GamePhase.Interrogation2 || p == GamePhase.Accusation || p == GamePhase.Ending;
+        }
 
         private void OnPreparing(DialogueSequence seq) => Apply(Resolve(seq.Stand), instant: true);
 

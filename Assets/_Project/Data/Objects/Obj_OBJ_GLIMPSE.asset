@@ -23,6 +23,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -40,6 +41,7 @@ MonoBehaviour:
     stageDirection: "(\uAF2C\uB9AC\uB97C \uC0B4\uB791\uC774\uBA70 \uC790\uC138\uB97C
       \uACE0\uCCD0 \uC549\uB294\uB2E4)"
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0
@@ -56,6 +58,7 @@ MonoBehaviour:
     expression: 0
     stageDirection: 
     animationId: 
+    hop: 0
     reaction:
       clueId: 
       openDelay: 0

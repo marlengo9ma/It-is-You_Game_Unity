@@ -15,8 +15,168 @@ MonoBehaviour:
   targets:
   - key: Assets/_Project/Scenes/Tutorial_Chapter.unity
     entries:
-    - path: Canvas/Screen_Interrogation/Backdrop
-      props: 77
+    - path: Canvas/Screen_Collection
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 1, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 0.0006713867, y: 0.0006713867}
+        sizeDelta: {x: -0.0012207, y: 0.0010986}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Collection/ProgressPlate
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 174, y: 880}
+        sizeDelta: {x: 280, y: 52}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 615e827808444684b9bd408224d72868, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Collection/ProgressPlate/Icon
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 0.5}
+        anchorMax: {x: 0, y: 0.5}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 24.7766, y: -1.4652}
+        sizeDelta: {x: 29.5533, y: 21.0697}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: a25553686ac35e647a79ad89bbc56130, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 1
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Collection/StartInterrogation
+      props: 12
+      values:
+        anchorMin: {x: 1, y: 0}
+        anchorMax: {x: 1, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: -719, y: 83}
+        sizeDelta: {x: 220.1727, y: 52.8415}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 50c70e280ec7c214198c79dd98be00b5, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Interrogation/Stage/Outside
+      props: 13
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 985, y: 534.42}
+        sizeDelta: {x: 2071.385, y: 1156.122}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Interrogation/Stage/Backdrop
+      props: 13
       values:
         anchorMin: {x: 0, y: 0}
         anchorMax: {x: 0, y: 0}
@@ -26,7 +186,71 @@ MonoBehaviour:
         scale: {x: 1, y: 1, z: 1}
         rotationZ: 0
         hasImage: 1
-        sprite: {fileID: 21300000, guid: ded982a4aa4992a44bc339c31fde72f4, type: 3}
+        sprite: {fileID: 21300000, guid: 277e4621da90e3845b46f2fc0efff73c, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Interrogation/Stage/TableFront
+      props: 13
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 985, y: 534.42}
+        sizeDelta: {x: 2071.385, y: 1156.122}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 4e69b1d884e3f044bae786962022e7dc, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/Screen_Interrogation/Hands
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 195, y: 240}
+        sizeDelta: {x: 440, y: 330}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
         imageColor: {r: 1, g: 1, b: 1, a: 1}
         preserveAspect: 0
         imageType: 0
@@ -48,7 +272,7 @@ MonoBehaviour:
         preferredSize: {x: 0, y: 0}
         flexibleSize: {x: 0, y: 0}
     - path: Canvas/Screen_Accusation/Backdrop
-      props: 76
+      props: 12
       values:
         anchorMin: {x: 0, y: 0}
         anchorMax: {x: 1, y: 1}
@@ -58,39 +282,7 @@ MonoBehaviour:
         scale: {x: 1, y: 1, z: 1}
         rotationZ: 0
         hasImage: 1
-        sprite: {fileID: 21300000, guid: f1b6ca4fb46be0145b099573bb20b39d, type: 3}
-        imageColor: {r: 1, g: 1, b: 1, a: 1}
-        preserveAspect: 0
-        imageType: 0
-        hasText: 0
-        font: {fileID: 0}
-        fontSize: 0
-        textColor: {r: 1, g: 1, b: 1, a: 1}
-        alignment: 0
-        fontStyle: 0
-        characterSpacing: 0
-        lineSpacing: 0
-        hasLayoutGroup: 0
-        padding: {x: 0, y: 0, z: 0, w: 0}
-        spacing: {x: 0, y: 0}
-        cellSize: {x: 0, y: 0}
-        childAlignment: 0
-        hasLayoutElement: 0
-        minSize: {x: 0, y: 0}
-        preferredSize: {x: 0, y: 0}
-        flexibleSize: {x: 0, y: 0}
-    - path: Canvas/Screen_Talk/Backdrop
-      props: 64
-      values:
-        anchorMin: {x: 0, y: 0}
-        anchorMax: {x: 1, y: 1}
-        pivot: {x: 0.5, y: 0.5}
-        anchoredPosition: {x: 0, y: 0}
-        sizeDelta: {x: 0, y: 0}
-        scale: {x: 1, y: 1, z: 1}
-        rotationZ: 0
-        hasImage: 1
-        sprite: {fileID: 21300000, guid: f1b6ca4fb46be0145b099573bb20b39d, type: 3}
+        sprite: {fileID: 21300000, guid: efa1d062446f8734fb3f801eea6492ac, type: 3}
         imageColor: {r: 1, g: 1, b: 1, a: 1}
         preserveAspect: 0
         imageType: 0
@@ -123,8 +315,8 @@ MonoBehaviour:
         rotationZ: 0
         hasImage: 1
         sprite: {fileID: 21300000, guid: b1bb6fcf57795724ba272a9fceeaab07, type: 3}
-        imageColor: {r: 1, g: 1, b: 1, a: 1}
-        preserveAspect: 1
+        imageColor: {r: 0.08235294, g: 0.09411765, b: 0.10980392, a: 1}
+        preserveAspect: 0
         imageType: 0
         hasText: 0
         font: {fileID: 0}
@@ -144,7 +336,7 @@ MonoBehaviour:
         preferredSize: {x: 0, y: 0}
         flexibleSize: {x: 0, y: 0}
     - path: Canvas/Screen_SuspectSelect/Backdrop
-      props: 204
+      props: 140
       values:
         anchorMin: {x: 0, y: 0}
         anchorMax: {x: 1, y: 1}
@@ -154,7 +346,7 @@ MonoBehaviour:
         scale: {x: 1, y: 1, z: 1}
         rotationZ: 0
         hasImage: 1
-        sprite: {fileID: 21300000, guid: f1b6ca4fb46be0145b099573bb20b39d, type: 3}
+        sprite: {fileID: 21300000, guid: efa1d062446f8734fb3f801eea6492ac, type: 3}
         imageColor: {r: 0.7132075, g: 0.7132075, b: 0.7132075, a: 1}
         preserveAspect: 0
         imageType: 0
@@ -186,10 +378,362 @@ MonoBehaviour:
         scale: {x: 1, y: 1, z: 1}
         rotationZ: 0
         hasImage: 1
-        sprite: {fileID: 0}
+        sprite: {fileID: 21300000, guid: 998d49cff8795f84d8582333007c21b9, type: 3}
         imageColor: {r: 0.10980392, g: 0.1254902, b: 0.14509805, a: 0.9647059}
         preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/DialoguePanel
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 1, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: -219.57549, y: 152}
+        sizeDelta: {x: -835.1338, y: 224}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 78ff80d3aba42b04382ae8b236345a53, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 0.97}
+        preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/DialoguePanel/Speaker
+      props: 2052
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0.5, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 7, y: -55}
+        sizeDelta: {x: -48, y: 32}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
         imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 24
+        textColor: {r: 0.41960785, g: 0.16470589, b: 0.13333334, a: 1}
+        alignment: 513
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/ClockIcon
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 0.4084015, y: -46.507}
+        sizeDelta: {x: 94.1832, y: 93.0142}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 6adc714ae0b9a784f80771db88113d25, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 1
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/Clock
+      props: 2052
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.35, y: 0.5}
+        anchoredPosition: {x: 107.7, y: -43.866}
+        sizeDelta: {x: 172, y: 60}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 60
+        textColor: {r: 0.87058824, g: 0.8509804, b: 0.8117647, a: 1}
+        alignment: 4097
+        fontStyle: 0
+        characterSpacing: 3
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/Date
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 1, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 95.2, y: -58.29}
+        sizeDelta: {x: -232, y: 26}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 19
+        textColor: {r: 0.6039216, g: 0.5882353, b: 0.5529412, a: 1}
+        alignment: 1025
+        fontStyle: 0
+        characterSpacing: 1
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/Location
+      props: 2052
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 1, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 95.2, y: -27.866}
+        sizeDelta: {x: -232, y: 28}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 26
+        textColor: {r: 0.87058824, g: 0.8509804, b: 0.8117647, a: 1}
+        alignment: 257
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/PhaseLabel
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 1, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 21.5, y: -5}
+        sizeDelta: {x: -52, y: 26}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 14
+        textColor: {r: 0.76862746, g: 0.654902, b: 0.36078432, a: 1}
+        alignment: 513
+        fontStyle: 16
+        characterSpacing: 10
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/TokenCaption
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 95.5, y: -90.28997}
+        sizeDelta: {x: 96, y: 24}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 14
+        textColor: {r: 0.6039216, g: 0.5882353, b: 0.5529412, a: 1}
+        alignment: 513
+        fontStyle: 16
+        characterSpacing: 10
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/TokenValue
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 354.6, y: -87.29}
+        sizeDelta: {x: 108, y: 30}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 1
+        font: {fileID: 11400000, guid: 7929d8be7326d934d8d818eb95e1b918, type: 2}
+        fontSize: 20
+        textColor: {r: 0.76862746, g: 0.654902, b: 0.36078432, a: 1}
+        alignment: 513
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/TokenIcons
+      props: 4
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 218.6, y: -88.29}
+        sizeDelta: {x: 176, y: 34}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/TopBar/IdleBar
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 246.0136, y: -108.75991}
+        sizeDelta: {x: 253.5872, y: 6.9498}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: de01dda3987a72942a62c0a35d6c2030, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 1
         hasText: 0
         font: {fileID: 0}
         fontSize: 0
@@ -239,6 +783,134 @@ MonoBehaviour:
         minSize: {x: 0, y: 0}
         preferredSize: {x: 0, y: 0}
         flexibleSize: {x: 0, y: 0}
+    - path: Canvas/DialogueToolbar/LogButton
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 103.16681, y: 109.23346}
+        sizeDelta: {x: 110.3335, y: 154.4669}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: a15c61664714a5a469fb245c7f9392d9, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 1
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/DialogueToolbar/AutoButton
+      props: 4
+      values:
+        anchorMin: {x: 1, y: 0}
+        anchorMax: {x: 1, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: -167, y: 72}
+        sizeDelta: {x: 164, y: 52}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: 7c0c5f61148427040aa44cae798b0ac0, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/DialogueToolbar/SkipButton
+      props: 4
+      values:
+        anchorMin: {x: 1, y: 0}
+        anchorMax: {x: 1, y: 0}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: -174, y: 235}
+        sizeDelta: {x: 150, y: 52}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 0}
+        imageColor: {r: 0, g: 0, b: 0, a: 0}
+        preserveAspect: 0
+        imageType: 1
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    - path: Canvas/ScreenCorner/CornerTopRight/GearButton
+      props: 12
+      values:
+        anchorMin: {x: 0, y: 1}
+        anchorMax: {x: 0, y: 1}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 241, y: -105}
+        sizeDelta: {x: 136.1678, y: 136.1678}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 1
+        sprite: {fileID: 21300000, guid: e13021cbecaeb0e4182898a84d31da2b, type: 3}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 1
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
     orders:
     - parentPath: Canvas
       children:
@@ -254,15 +926,18 @@ MonoBehaviour:
       - Screen_Prelude
       - Screen_Cutscene
       - Screen_SuspectSelect
+      - IllustrationPopup
+      - CinematicGradient
+      - ScreenFrame
       - SidePanel
       - CloseUpPopup
-      - IllustrationPopup
       - DialoguePanel
+      - TopBar
       - SpeechBubble
       - CinematicDialogue
-      - TopBar
       - ChapterTitle
       - DialogueToolbar
+      - ScreenCorner
       - DialogueLog
       - RestoreCatcher
       - ClueReadingWindow
@@ -270,7 +945,22 @@ MonoBehaviour:
       - TitleCard
       - CoachMark
       - ConfirmPopup
+      - DemoEnd
       - PauseMenu
       - SettingsMenu
       - TitleConfirmPopup
+      - SaveSlots
       - ScreenFader
+    - parentPath: Canvas/Screen_Interrogation
+      children:
+      - Stage
+      - Hands
+      - ChoicePanel
+    - parentPath: Canvas/SpeechBubble
+      children:
+      - Tail
+      - Panel
+      - Speaker
+      - Body
+      - StageDirection
+      - AdvanceIndicator

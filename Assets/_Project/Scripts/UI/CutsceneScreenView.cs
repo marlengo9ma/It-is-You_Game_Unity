@@ -28,10 +28,27 @@ namespace ItIsYou.UI
         [SerializeField] private float insetBounce = 18f;
 
         private Coroutine _drop;
+        private Sprite _sceneSprite;
+        private bool _captured;
 
-        /// <summary>그림을 보인다. recall = 회상씬이면 빛바랜 질감을 덮는다.</summary>
+        private void Awake() => CaptureSceneSprite();
+
+        /// <summary>
+        /// 씬에 미리 넣어 둔 그림(UI 편집기로 바꾼 컷씬#1 그림 등)을 기억해 둔다 —
+        /// 챕터 데이터의 그림 칸이 비어 있으면 이걸 쓴다(2026-12-01: 비어 있는 칸이 UI 편집기 그림을 지워 첫 컷씬이 빈 화면으로 나오던 문제).
+        /// </summary>
+        private void CaptureSceneSprite()
+        {
+            if (_captured) return;
+            _captured = true;
+            if (image != null) _sceneSprite = image.sprite;
+        }
+
+        /// <summary>그림을 보인다. recall = 회상씬이면 빛바랜 질감을 덮는다. sprite 가 비면 씬에 넣어 둔 그림을 쓴다.</summary>
         public void Show(string name, Sprite sprite, bool recall = false)
         {
+            CaptureSceneSprite();
+            if (sprite == null && !recall) sprite = _sceneSprite;
             HideInset();
             if (recallOverlay != null) recallOverlay.SetActive(recall);
             if (image != null)
