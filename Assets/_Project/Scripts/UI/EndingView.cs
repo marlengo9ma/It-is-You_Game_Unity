@@ -79,7 +79,7 @@ namespace ItIsYou.UI
         {
             if (PauseMenu.IsPaused) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) _advance = true;
+            if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame)) _advance = true;
         }
 
         // ================================================================ 단계별 (2026-11-27)

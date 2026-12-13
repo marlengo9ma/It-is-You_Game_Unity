@@ -85,6 +85,12 @@ namespace ItIsYou.Core
 
         // ---- 세이브 ----
         private SaveData _current;      // 지금 자리 — 수동 저장이 이것을 적는다
+
+        [Header("자동 저장 (2026-12-13 제작자)")]
+        [Tooltip("켜면 자동 저장은 추론 단계까지만 적힌다 — 2차 심문 · 범인 지목 · 엔딩 · 1챕터 인트로 · 데모 종료에서는 자동 저장 칸을 건드리지 않는다. " +
+                 "그래서 끝까지 본 뒤에도 '이어하기'는 추론 단계에서 시작한다. 수동 저장(저장하기 · Q.SAVE)은 그대로 된다.")]
+        [SerializeField] private bool autosaveOnlyUntilDeduction = true;
+        private bool _autosaveSealed;
         private string _retryJson;      // 단서 수집 시작의 세이브 — 게임오버의 '단서 수집부터 다시'
         private string _retryInterrogationJson;   // 1차 심문 시작 — 심증 0개 게임오버의 '심문부터 다시' (2026-11-30)
         private string _retryDeductionJson;       // 추론 시작(잉크 가득) — 추론 게임오버의 '추론부터 다시' (2026-11-30)
@@ -1047,8 +1053,15 @@ namespace ItIsYou.Core
             d.retryInterrogationJson = _retryInterrogationJson;
             d.retryDeductionJson = _retryDeductionJson;
             _current = d;
-            SaveSystem.Write(SaveSystem.AutoSlot, d);
+
+            // 추론 다음 단계부터는 자동 저장 칸에 쓰지 않는다 — 한 번 넘어서면 이 판에서는 계속.
+            if (autosaveOnlyUntilDeduction && IsPastDeduction(point, step)) _autosaveSealed = true;
+            if (!_autosaveSealed) SaveSystem.Write(SaveSystem.AutoSlot, d);
         }
+
+        private static bool IsPastDeduction(SavePoint point, string step)
+            => point == SavePoint.Interrogation2 || point == SavePoint.Accusation || point == SavePoint.DemoEnd
+            || (point == SavePoint.Story && step != null && step.StartsWith("ending:"));
 
         /// <summary>세이브 칸에 보일 설명.</summary>
         private string Describe(SaveData d)

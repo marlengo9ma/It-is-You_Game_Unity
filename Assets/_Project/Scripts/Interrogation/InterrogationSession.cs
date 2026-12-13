@@ -426,7 +426,11 @@ namespace ItIsYou.Interrogation
             Tokens.Spend(1, TimeTokenPool.SpendReason.Idle);
             Idle.Restart();
 
-            if (IsOver) return InterrogationStep.Nothing; // 토큰 소진으로 이미 끝났다
+            // 토큰 소진으로 방금 끝났다 — 마무리 대사와 함께 종료 스텝을 돌려준다.
+            // (예전에는 Nothing 을 돌려줘서, 오래 가만히 있다 토큰이 다 떨어지면 심문이 끝나지도 이어지지도 않고 멈췄다.)
+            if (IsOver)
+                return new InterrogationStep(_suspect.ClosingForRound(Round, true), null, PressureVerdict.None,
+                    true, EndReason, false);
 
             // 직전 선택지에 <시간 경과> 대사가 붙어 있으면 그것이 먼저다.
             // 강압 선택지의 시간 경과 뒤에는 페널티 설명 팝업이 이어진다.

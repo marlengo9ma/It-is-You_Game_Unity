@@ -44,6 +44,15 @@ namespace ItIsYou.UI
 
         public bool IsShown => _shown;
 
+        /// <summary>안내창에 버튼이 보이고 있는가 — 키보드(엔터·스페이스·Z)로 누를 수 있는가.</summary>
+        public bool HasButton => _shown && captionButton != null && captionButton.gameObject.activeInHierarchy && captionButton.interactable;
+
+        /// <summary>버튼을 누른 것과 같다.</summary>
+        public void Press()
+        {
+            if (HasButton) ButtonPressed?.Invoke();
+        }
+
         private void Awake()
         {
             if (captionButton != null) captionButton.onClick.AddListener(() => ButtonPressed?.Invoke());

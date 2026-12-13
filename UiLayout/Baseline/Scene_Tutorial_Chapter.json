@@ -22,17 +22,17 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": 612.199951171875,
-                    "y": 373.70001220703127
+                    "x": 508.1999816894531,
+                    "y": 374.1000061035156
                 },
                 "sizeDelta": {
-                    "x": 1843.0943603515625,
-                    "y": 1125.064453125
+                    "x": 1678.36328125,
+                    "y": 1235.4893798828125
                 },
                 "scale": {
-                    "x": 0.6643175482749939,
-                    "y": 0.6643175482749939,
-                    "z": 0.6643175482749939
+                    "x": 0.6055899858474731,
+                    "y": 0.6055899858474731,
+                    "z": 0.6055899858474731
                 },
                 "rotationZ": 0.0,
                 "hasImage": false,
@@ -129,7 +129,8 @@
                 "SettingsMenu",
                 "TitleConfirmPopup",
                 "SaveSlots",
-                "ScreenFader"
+                "ScreenFader",
+                "ReactionSpotlight"
             ]
         },
         {
@@ -534,7 +535,7 @@
                     "y": 0.0
                 },
                 "sizeDelta": {
-                    "x": 157.020263671875,
+                    "x": 518.062255859375,
                     "y": 0.0
                 },
                 "scale": {
@@ -1381,7 +1382,8 @@
                 "Hint",
                 "InterrogationTip",
                 "LogButton",
-                "SettingsButton"
+                "SettingsButton",
+                "FastForwardButton"
             ]
         },
         {
@@ -5192,6 +5194,388 @@
             "children": []
         },
         {
+            "path": "Canvas/SidePanel/FastForwardButton",
+            "active": true,
+            "hasGroup": true,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 1.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 0.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": -196.0,
+                    "y": 92.0
+                },
+                "sizeDelta": {
+                    "x": 88.0,
+                    "y": 88.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": [
+                "Label",
+                "Icon",
+                "Rate"
+            ]
+        },
+        {
+            "path": "Canvas/SidePanel/FastForwardButton/Label",
+            "active": false,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 14.0,
+                "textColor": {
+                    "r": 0.8705882430076599,
+                    "g": 0.8509804010391235,
+                    "b": 0.8117647171020508,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/SidePanel/FastForwardButton/Icon",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 11.0
+                },
+                "sizeDelta": {
+                    "x": -20.0,
+                    "y": -38.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "fileID": 21300000,
+                    "guid": "1eaf26a00e647e84293066a6feef97b0",
+                    "type": 3
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": true,
+                "imageType": 0,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/SidePanel/FastForwardButton/Rate",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 0.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 15.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 26.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 17.0,
+                "textColor": {
+                    "r": 0.7254902124404907,
+                    "g": 0.6039215922355652,
+                    "b": 0.3529411852359772,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
             "path": "Canvas/StatusLabel",
             "active": true,
             "hasGroup": false,
@@ -5408,8 +5792,8 @@
                     "y": 0.0
                 },
                 "sizeDelta": {
-                    "x": 0.0,
-                    "y": 2.031494140625
+                    "x": 205.8187255859375,
+                    "y": 0.0
                 },
                 "scale": {
                     "x": 1.0,
@@ -9235,12 +9619,12 @@
             "groupBlocks": true,
             "values": {
                 "anchorMin": {
-                    "x": 0.45500001311302187,
-                    "y": 0.11999999731779099
+                    "x": 0.4519999921321869,
+                    "y": 0.10000000149011612
                 },
                 "anchorMax": {
-                    "x": 0.6000000238418579,
-                    "y": 0.3100000023841858
+                    "x": 0.6200000047683716,
+                    "y": 0.5
                 },
                 "pivot": {
                     "x": 0.5,
@@ -12883,8 +13267,8 @@
                     "y": 1080.0
                 },
                 "scale": {
-                    "x": 0.637708306312561,
-                    "y": 0.637708306312561,
+                    "x": 0.5293749570846558,
+                    "y": 0.5293749570846558,
                     "z": 1.0
                 },
                 "rotationZ": 0.0,
@@ -33342,7 +33726,9 @@
                 "LogButton",
                 "AutoButton",
                 "SkipButton",
-                "GearButton"
+                "GearButton",
+                "QuickBar",
+                "QuickToast"
             ]
         },
         {
@@ -34557,6 +34943,1150 @@
                 "alignment": 514,
                 "fontStyle": 0,
                 "characterSpacing": 4.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 48.0
+                },
+                "sizeDelta": {
+                    "x": 660.0,
+                    "y": 28.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": true,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 30.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 4,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": [
+                "QSave",
+                "QLoad",
+                "Save",
+                "Load",
+                "Config"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/QSave",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 100.0,
+                    "y": 100.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": true,
+                "minSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                },
+                "preferredSize": {
+                    "x": 90.0,
+                    "y": -1.0
+                },
+                "flexibleSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                }
+            },
+            "children": [
+                "Label"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/QSave/Label",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 19.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 3.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/QLoad",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 100.0,
+                    "y": 100.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": true,
+                "minSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                },
+                "preferredSize": {
+                    "x": 90.0,
+                    "y": -1.0
+                },
+                "flexibleSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                }
+            },
+            "children": [
+                "Label"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/QLoad/Label",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 19.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 3.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Save",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 100.0,
+                    "y": 100.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": true,
+                "minSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                },
+                "preferredSize": {
+                    "x": 64.0,
+                    "y": -1.0
+                },
+                "flexibleSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                }
+            },
+            "children": [
+                "Label"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Save/Label",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 19.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 3.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Load",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 100.0,
+                    "y": 100.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": true,
+                "minSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                },
+                "preferredSize": {
+                    "x": 64.0,
+                    "y": -1.0
+                },
+                "flexibleSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                }
+            },
+            "children": [
+                "Label"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Load/Label",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 19.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 3.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Config",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 100.0,
+                    "y": 100.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "preserveAspect": false,
+                "imageType": 1,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": true,
+                "minSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                },
+                "preferredSize": {
+                    "x": 90.0,
+                    "y": -1.0
+                },
+                "flexibleSize": {
+                    "x": -1.0,
+                    "y": -1.0
+                }
+            },
+            "children": [
+                "Label"
+            ]
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickBar/Config/Label",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 19.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 3.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/DialogueToolbar/QuickToast",
+            "active": true,
+            "hasGroup": false,
+            "groupAlpha": 1.0,
+            "groupInteractable": true,
+            "groupBlocks": true,
+            "values": {
+                "anchorMin": {
+                    "x": 0.5,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 0.5,
+                    "y": 0.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 69.0
+                },
+                "sizeDelta": {
+                    "x": 600.0,
+                    "y": 26.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": false,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": true,
+                "font": {
+                    "fileID": 11400000,
+                    "guid": "7929d8be7326d934d8d818eb95e1b918",
+                    "type": 2
+                },
+                "fontSize": 18.0,
+                "textColor": {
+                    "r": 0.95686274766922,
+                    "g": 0.9254902005195618,
+                    "b": 0.8627451062202454,
+                    "a": 0.0
+                },
+                "alignment": 514,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
                 "lineSpacing": 0.0,
                 "hasLayoutGroup": false,
                 "padding": {
@@ -37197,12 +38727,12 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": -20.0,
-                    "y": -64.0
+                    "x": -4.0,
+                    "y": -74.0
                 },
                 "sizeDelta": {
-                    "x": -56.0,
-                    "y": 32.0
+                    "x": -88.0,
+                    "y": 52.0
                 },
                 "scale": {
                     "x": 1.0,
@@ -37235,9 +38765,9 @@
                     "b": 0.8117647171020508,
                     "a": 1.0
                 },
-                "alignment": 257,
+                "alignment": 1025,
                 "fontStyle": 0,
-                "characterSpacing": 0.0,
+                "characterSpacing": 2.0,
                 "lineSpacing": 0.0,
                 "hasLayoutGroup": false,
                 "padding": {
@@ -37292,11 +38822,11 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": -20.0,
-                    "y": -87.0
+                    "x": -4.0,
+                    "y": -113.0
                 },
                 "sizeDelta": {
-                    "x": -56.0,
+                    "x": -88.0,
                     "y": 20.0
                 },
                 "scale": {
@@ -37387,12 +38917,12 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": -20.0,
-                    "y": -4.0
+                    "x": 2.0,
+                    "y": -17.0
                 },
                 "sizeDelta": {
-                    "x": -56.0,
-                    "y": -200.0
+                    "x": -76.0,
+                    "y": -242.0
                 },
                 "scale": {
                     "x": 1.0,
@@ -37704,7 +39234,7 @@
                     "guid": "7929d8be7326d934d8d818eb95e1b918",
                     "type": 2
                 },
-                "fontSize": 24.0,
+                "fontSize": 22.0,
                 "textColor": {
                     "r": 0.8705882430076599,
                     "g": 0.8509804010391235,
@@ -37713,8 +39243,8 @@
                 },
                 "alignment": 257,
                 "fontStyle": 0,
-                "characterSpacing": 0.0,
-                "lineSpacing": 14.0,
+                "characterSpacing": 1.0,
+                "lineSpacing": 26.0,
                 "hasLayoutGroup": false,
                 "padding": {
                     "x": 0.0,
@@ -38055,11 +39585,11 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": -100.0,
+                    "x": -84.0,
                     "y": 60.0
                 },
                 "sizeDelta": {
-                    "x": -216.0,
+                    "x": -248.0,
                     "y": 40.0
                 },
                 "scale": {
@@ -42998,8 +44528,7 @@
             },
             "children": [
                 "Title",
-                "List",
-                "Hint"
+                "List"
             ]
         },
         {
@@ -44591,101 +46120,6 @@
                     "a": 1.0
                 },
                 "alignment": 0,
-                "fontStyle": 0,
-                "characterSpacing": 0.0,
-                "lineSpacing": 0.0,
-                "hasLayoutGroup": false,
-                "padding": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0,
-                    "w": 0.0
-                },
-                "spacing": {
-                    "x": 0.0,
-                    "y": 0.0
-                },
-                "cellSize": {
-                    "x": 0.0,
-                    "y": 0.0
-                },
-                "childAlignment": 0,
-                "hasLayoutElement": false,
-                "minSize": {
-                    "x": 0.0,
-                    "y": 0.0
-                },
-                "preferredSize": {
-                    "x": 0.0,
-                    "y": 0.0
-                },
-                "flexibleSize": {
-                    "x": 0.0,
-                    "y": 0.0
-                }
-            },
-            "children": []
-        },
-        {
-            "path": "Canvas/PauseMenu/Panel/Hint",
-            "active": true,
-            "hasGroup": false,
-            "groupAlpha": 1.0,
-            "groupInteractable": true,
-            "groupBlocks": true,
-            "values": {
-                "anchorMin": {
-                    "x": 0.0,
-                    "y": 0.0
-                },
-                "anchorMax": {
-                    "x": 1.0,
-                    "y": 0.0
-                },
-                "pivot": {
-                    "x": 0.5,
-                    "y": 0.5
-                },
-                "anchoredPosition": {
-                    "x": 0.0,
-                    "y": 20.0
-                },
-                "sizeDelta": {
-                    "x": 0.0,
-                    "y": 24.0
-                },
-                "scale": {
-                    "x": 1.0,
-                    "y": 1.0,
-                    "z": 1.0
-                },
-                "rotationZ": 0.0,
-                "hasImage": false,
-                "sprite": {
-                    "instanceID": 0
-                },
-                "imageColor": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 1.0
-                },
-                "preserveAspect": false,
-                "imageType": 0,
-                "hasText": true,
-                "font": {
-                    "fileID": 11400000,
-                    "guid": "7929d8be7326d934d8d818eb95e1b918",
-                    "type": 2
-                },
-                "fontSize": 14.0,
-                "textColor": {
-                    "r": 0.6039215922355652,
-                    "g": 0.5882353186607361,
-                    "b": 0.5529412031173706,
-                    "a": 1.0
-                },
-                "alignment": 514,
                 "fontStyle": 0,
                 "characterSpacing": 0.0,
                 "lineSpacing": 0.0,
@@ -63490,6 +64924,99 @@
             "hasGroup": true,
             "groupAlpha": 0.0,
             "groupInteractable": true,
+            "groupBlocks": false,
+            "values": {
+                "anchorMin": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "anchorMax": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "anchoredPosition": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "sizeDelta": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotationZ": 0.0,
+                "hasImage": true,
+                "sprite": {
+                    "instanceID": 0
+                },
+                "imageColor": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "preserveAspect": false,
+                "imageType": 0,
+                "hasText": false,
+                "font": {
+                    "instanceID": 0
+                },
+                "fontSize": 0.0,
+                "textColor": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "alignment": 0,
+                "fontStyle": 0,
+                "characterSpacing": 0.0,
+                "lineSpacing": 0.0,
+                "hasLayoutGroup": false,
+                "padding": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "spacing": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "cellSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "childAlignment": 0,
+                "hasLayoutElement": false,
+                "minSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "preferredSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "flexibleSize": {
+                    "x": 0.0,
+                    "y": 0.0
+                }
+            },
+            "children": []
+        },
+        {
+            "path": "Canvas/ReactionSpotlight",
+            "active": false,
+            "hasGroup": true,
+            "groupAlpha": 0.0,
+            "groupInteractable": false,
             "groupBlocks": false,
             "values": {
                 "anchorMin": {

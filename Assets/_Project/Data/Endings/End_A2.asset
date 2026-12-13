@@ -551,40 +551,23 @@ MonoBehaviour:
         bubble: 0
         stand: 0
         autoGrantClueId: 
-      - speaker: 2
-        speakerName: 
-        text: "\uC870\uC6A9\uD788 \uAC00\uAE34 \uAE00\uB800\uAD70."
-        expression: 0
-        stageDirection: 
-        animationId: 
-        hop: 0
-        reaction:
-          clueId: 
-          openDelay: 0
-          window: 2.5
-          expression: 3
-          blurredFromRecallDepth: 2
-        illustration: {fileID: 0}
-        bubble: 0
-        stand: 0
-        autoGrantClueId: 
       animationId: 
       stand: 0
       trustDelta: 0
       endsInterrogation: 0
-  - note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \u2014 \uBE44\uBA85 \u2192
+  - note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \u2014 \uC18C\uB780 \u2192
       [1\uCC55\uD130]"
     screen: 0
     cut: {fileID: 0}
     effect: 1
     walk: 
     talk:
-      note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \uBE44\uBA85"
+      note: "[\uC2DC\uC548] \uACF5\uD1B5 \uB9C8\uBB34\uB9AC A \uC18C\uB780"
       lines:
       - speaker: 0
         speakerName: 
-        text: "\u2014 \uADF8\uB54C, \uAC1D\uCC28 \uC800\uD3B8\uC5D0\uC11C \uB0A0\uCE74\uB85C\uC6B4
-          \uBE44\uBA85\uC774 \uC6B8\uB824 \uD37C\uC9C4\uB2E4."
+        text: "\u2014 \uADF8\uB54C, \uAC1D\uCC28 \uC800\uD3B8\uC5D0\uC11C \uC18C\uB780\uC2A4\uB7EC\uC6B4
+          \uC18C\uB9AC\uAC00 \uB4E4\uB824\uC628\uB2E4."
         expression: 0
         stageDirection: 
         animationId: 

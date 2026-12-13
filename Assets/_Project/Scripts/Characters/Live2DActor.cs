@@ -71,7 +71,7 @@ namespace ItIsYou.Characters
         private bool UsesLoops => motions != null && motions.HasLoops;
 
         /// <summary>심문 중이고 이 인물이 상대인가.</summary>
-        public bool OnStage => interrogation != null && interrogation.CurrentSuspectId == characterId;
+        public bool OnStage => interrogation != null && interrogation.StagedSuspectId == characterId;
 
         private void Awake()
         {

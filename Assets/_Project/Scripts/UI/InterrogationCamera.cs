@@ -99,7 +99,7 @@ namespace ItIsYou.UI
 
         private void Update()
         {
-            var want = interrogation != null ? FindShot(interrogation.CurrentSuspectId) : null;
+            var want = interrogation != null ? FindShot(interrogation.StagedSuspectId) : null;
             if (want != _active)
             {
                 if (_active != null) RestoreDim(_active);

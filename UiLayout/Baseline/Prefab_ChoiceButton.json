@@ -214,11 +214,11 @@
                     "y": 0.5
                 },
                 "anchoredPosition": {
-                    "x": -12.0,
+                    "x": -4.0,
                     "y": 0.0
                 },
                 "sizeDelta": {
-                    "x": -72.0,
+                    "x": -88.0,
                     "y": -16.0
                 },
                 "scale": {
@@ -252,10 +252,10 @@
                     "b": 0.8117647171020508,
                     "a": 1.0
                 },
-                "alignment": 513,
+                "alignment": 4097,
                 "fontStyle": 0,
                 "characterSpacing": 0.0,
-                "lineSpacing": 8.0,
+                "lineSpacing": 0.0,
                 "hasLayoutGroup": false,
                 "padding": {
                     "x": 0.0,

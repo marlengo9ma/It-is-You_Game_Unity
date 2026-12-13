@@ -259,7 +259,8 @@ namespace ItIsYou.EditorTools
             var endD2 = Ending("End_D2", "자존감 하락 — 추론", "GAME OVER  D-2", EndingKind.GameOver, null, TutorialScript.EndingD2Message, TutorialScript.EndingD2, "1130");
             var endD3 = Ending("End_D3", "엉뚱한 근거", "GAME OVER  D-3", EndingKind.GameOver, null, TutorialScript.EndingD3Message, TutorialScript.EndingD3);
             var endD4 = Ending("End_D4", "자존감 하락 — 심문", "GAME OVER  D-4", EndingKind.GameOver, null, TutorialScript.EndingD4Message, TutorialScript.EndingD4, "1130");
-            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro);
+            // 판 이름을 올리면 메뉴 1 · 2 에서 대본(TutorialScript.ChapterOneIntro)으로 한 번 다시 채운다 — 2026-12-13 제작자 대본 전체.
+            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro, "ch1-2026-12-13b");
             ch1Intro.Set("showTitleCard", false);
             var endingsByName = new Dictionary<string, EndingDefinition>
             {

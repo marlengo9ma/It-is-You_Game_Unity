@@ -40,6 +40,7 @@ namespace ItIsYou.Core
         private const string KeyTextSpeed = "settings.textSpeed";
         private const string KeyAutoAdvance = "settings.autoAdvance";
         private const string KeyFastForward = "settings.interrogationFastForward";
+        private const string KeyFastForwardDefaultVersion = "settings.fastForwardDefaultVersion";
         private const string KeyGuideMode = "settings.guideMode";
 
         /// <summary>16:9 후보. 실제 모니터보다 큰 것은 목록에서 빠진다.</summary>
@@ -81,7 +82,7 @@ namespace ItIsYou.Core
 
         public const float FastForwardMin = 1.5f;
         public const float FastForwardMax = 4f;
-        public const float FastForwardDefault = 2f;
+        public const float FastForwardDefault = 3f;   // 2026-12-13 QA: 2배속 → 3배속
         private static float _fastForward = FastForwardDefault;
 
         /// <summary>
@@ -130,6 +131,13 @@ namespace ItIsYou.Core
             TextSpeed = PlayerPrefs.GetFloat(KeyTextSpeed, 1f);
             AutoAdvanceSeconds = PlayerPrefs.GetFloat(KeyAutoAdvance, 2f);
             InterrogationFastForward = PlayerPrefs.GetFloat(KeyFastForward, FastForwardDefault);
+            // 기본 배속이 2 → 3 으로 바뀌었다. 예전 기본값(2)을 그대로 두고 있던 사람만 한 번 3 으로 옮긴다.
+            if (PlayerPrefs.GetInt(KeyFastForwardDefaultVersion, 0) < 1)
+            {
+                if (Mathf.Approximately(InterrogationFastForward, 2f)) InterrogationFastForward = FastForwardDefault;
+                PlayerPrefs.SetInt(KeyFastForwardDefaultVersion, 1);
+                PlayerPrefs.SetFloat(KeyFastForward, InterrogationFastForward);
+            }
             GuideMode = PlayerPrefs.GetInt(KeyGuideMode, 0) == 1;
             Loaded = true;
         }

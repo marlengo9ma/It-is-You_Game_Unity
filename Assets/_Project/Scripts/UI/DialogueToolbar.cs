@@ -33,7 +33,7 @@ namespace ItIsYou.UI
         [SerializeField] private Button logButton;
         [SerializeField] private Button hideButton;
 
-        [Tooltip("SKIP. HoldButton 이 붙어 있어야 한다.")]
+        [Tooltip("SKIP. HoldButton 이 붙어 있어야 한다. 누를 때마다 켜고 끈다(2026-12-13 — 예전엔 누르고 있는 동안만).")]
         [SerializeField] private HoldButton skipButton;
         [SerializeField] private Graphic skipGraphic;
         [SerializeField] private TMP_Text skipLabel;
@@ -59,6 +59,23 @@ namespace ItIsYou.UI
         [SerializeField] private Color activeColor = new Color(0.78f, 0.62f, 0.32f, 1f);
         [SerializeField] private Color idleLabelColor = new Color(0.93f, 0.90f, 0.84f, 1f);
         [SerializeField] private Color activeLabelColor = new Color(0.12f, 0.10f, 0.08f, 1f);
+
+        [Header("대화창 아래 가운데 — Q.SAVE · Q.LOAD · SAVE · LOAD · CONFIG (2026-12-13 QA)")]
+        [SerializeField] private Button quickSaveButton;
+        [SerializeField] private Button quickLoadButton;
+        [SerializeField] private Button saveButton;
+        [SerializeField] private Button loadButton;
+        [SerializeField] private Button configButton;
+        [Tooltip("SAVE · LOAD 가 여는 세이브 칸 창.")]
+        [SerializeField] private SaveSlotView saveSlots;
+        [Tooltip("CONFIG 가 여는 설정 창 — 게임 탭으로 바로 열린다.")]
+        [SerializeField] private SettingsMenu settings;
+        [Tooltip("Q.SAVE · Q.LOAD 결과를 잠깐 보여 주는 글자.")]
+        [SerializeField] private TMP_Text quickToast;
+        [SerializeField] private float quickToastSeconds = 1.6f;
+        [SerializeField] private string quickSavedText = "퀵 저장했습니다.";
+        [SerializeField] private string quickEmptyText = "퀵 저장한 내용이 없습니다.";
+        [SerializeField] private string quickCantSaveText = "지금은 저장할 수 없습니다.";
 
         [Tooltip("우측 패널의 기록 버튼. 항상 보이되, 로그를 볼 수 있는 페이즈에서만 눌린다.")]
         [SerializeField] private Button sideLogButton;
@@ -87,6 +104,13 @@ namespace ItIsYou.UI
             if (restoreButton != null) restoreButton.onClick.AddListener(OnRestore);
             if (autoButton != null) autoButton.onClick.AddListener(OnAuto);
             if (skipButton != null) skipButton.HeldChanged += OnSkipHeld;
+            if (quickSaveButton != null) quickSaveButton.onClick.AddListener(OnQuickSave);
+            if (quickLoadButton != null) quickLoadButton.onClick.AddListener(OnQuickLoad);
+            if (saveButton != null) saveButton.onClick.AddListener(OnSave);
+            if (loadButton != null) loadButton.onClick.AddListener(OnLoad);
+            if (configButton != null) configButton.onClick.AddListener(OnConfig);
+            SaveSystem.Changed += RefreshQuick;
+            if (quickToast != null) quickToast.alpha = 0f;
 
             if (dialogue != null)
             {
@@ -119,6 +143,7 @@ namespace ItIsYou.UI
             if (restoreButton != null) restoreButton.onClick.RemoveListener(OnRestore);
             if (autoButton != null) autoButton.onClick.RemoveListener(OnAuto);
             if (skipButton != null) skipButton.HeldChanged -= OnSkipHeld;
+            SaveSystem.Changed -= RefreshQuick;
             if (dialogue != null)
             {
                 dialogue.AutoChanged -= PaintAuto;
@@ -140,6 +165,7 @@ namespace ItIsYou.UI
                 {
                     dialogue.SetAuto(false);
                     dialogue.SetSkipHeld(false);
+                    dialogue.SetSkipToggled(false);
                 }
             }
 
@@ -150,13 +176,80 @@ namespace ItIsYou.UI
                 OnRestore();
                 log?.Close();
             }
+            RefreshQuick();
         }
 
         private void OnLog() => log?.Toggle();
 
         private void OnAuto() => dialogue?.ToggleAuto();
 
-        private void OnSkipHeld(bool held) => dialogue?.SetSkipHeld(held);
+        // 누르는 순간 켜고 끈다. 손을 떼는 것은 무시한다.
+        private void OnSkipHeld(bool held)
+        {
+            if (held) dialogue?.ToggleSkip();
+        }
+
+        // ---- Q.SAVE · Q.LOAD · SAVE · LOAD · CONFIG ----
+
+        private void OnEnable() => RefreshQuick();
+
+        private void RefreshQuick()
+        {
+            if (quickLoadButton != null) quickLoadButton.interactable = SaveSystem.Has(SaveSystem.QuickSlot);
+            if (loadButton != null) loadButton.interactable = SaveSystem.AnyExists;
+        }
+
+        private void OnQuickSave()
+        {
+            Toast(SaveSystem.CanSaveNow && SaveSystem.QuickSave() ? quickSavedText : quickCantSaveText);
+            RefreshQuick();
+        }
+
+        private void OnQuickLoad()
+        {
+            if (!SaveSystem.QuickLoad()) Toast(quickEmptyText);
+        }
+
+        private void OnSave()
+        {
+            if (saveSlots == null) saveSlots = FindFirstObjectByType<SaveSlotView>(FindObjectsInactive.Include);
+            saveSlots?.Open(SaveSlotView.Mode.Save);
+        }
+
+        private void OnLoad()
+        {
+            if (saveSlots == null) saveSlots = FindFirstObjectByType<SaveSlotView>(FindObjectsInactive.Include);
+            saveSlots?.Open(SaveSlotView.Mode.Load);
+        }
+
+        private void OnConfig()
+        {
+            if (settings == null) settings = FindFirstObjectByType<SettingsMenu>(FindObjectsInactive.Include);
+            settings?.OpenGameTab();
+        }
+
+        private Coroutine _toast;
+
+        private void Toast(string text)
+        {
+            if (quickToast == null || !isActiveAndEnabled) return;
+            if (_toast != null) StopCoroutine(_toast);
+            _toast = StartCoroutine(ToastRoutine(text));
+        }
+
+        private System.Collections.IEnumerator ToastRoutine(string text)
+        {
+            quickToast.text = text;
+            quickToast.alpha = 1f;
+            yield return new WaitForSecondsRealtime(quickToastSeconds);
+            for (var t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
+            {
+                quickToast.alpha = 1f - t / 0.3f;
+                yield return null;
+            }
+            quickToast.alpha = 0f;
+            _toast = null;
+        }
 
         private void PaintAuto(bool on)
         {

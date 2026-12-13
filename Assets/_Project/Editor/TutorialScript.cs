@@ -1446,10 +1446,10 @@ namespace ItIsYou.EditorTools
                     N("작은 상자를 든 소녀가 복도를 달려온다. 그 뒤를 검은 고양이가 졸졸 따른다."),
                     A("매점에 만년필이 딱 하나 남아 있더라고요. 원래 것만큼은 아니겠지만… 제 사비예요!", ExpressionId.Smile),
                     P("…어느 쪽이 상사인지 모르겠군요."),
-                    A("헤헤. 그럼 이걸로 작은 사건은 해결이죠?", ExpressionId.Smile),
-                    I("조용히 가긴 글렀군."))),
-                Step("[시안] 공통 마무리 A — 비명 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 A 비명",
-                    N("— 그때, 객차 저편에서 날카로운 비명이 울려 퍼진다."),
+                    A("헤헤. 그럼 이걸로 작은 사건은 해결이죠?", ExpressionId.Smile))),
+                // 2026-12-13 제작자: 비명 → 소란스러운 소리. '조용히 가긴 글렀군.' 은 1챕터 인트로 끝으로 옮겼다.
+                Step("[시안] 공통 마무리 A — 소란 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 A 소란",
+                    N("— 그때, 객차 저편에서 소란스러운 소리가 들려온다."),
                     N("당신과 세피가 동시에 고개를 돌린다."))),
             };
         }
@@ -1467,10 +1467,9 @@ namespace ItIsYou.EditorTools
                 Step("[시안] 공통 마무리 B — 컷 Scene#6_2", EndingScreen.Cut, art("Cutscenes/Scene#6_2.png"), EndingEffect.None, Seq("[시안] 공통 마무리 B Scene#6_2",
                     N("작은 상자를 든 소녀가 복도를 달려온다."),
                     A("매점에 들렀다 왔어요. 만년필이 딱 하나 남아 있더라고요. 제 사비예요!", ExpressionId.Smile),
-                    P("…어느 쪽이 상사인지 모르겠군요."),
-                    I("조용히 가긴 글렀군."))),
-                Step("[시안] 공통 마무리 B — 비명 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 B 비명",
-                    N("— 그때, 객차 저편에서 날카로운 비명이 울려 퍼진다."))),
+                    P("…어느 쪽이 상사인지 모르겠군요."))),
+                Step("[시안] 공통 마무리 B — 소란 → [1챕터]", EndingScreen.Keep, null, EndingEffect.Shake, Seq("[시안] 공통 마무리 B 소란",
+                    N("— 그때, 객차 저편에서 소란스러운 소리가 들려온다."))),
             };
         }
 
@@ -1738,11 +1737,25 @@ namespace ItIsYou.EditorTools
         {
             return new List<EndingStep>
             {
-                Step("[임시] 1챕터 인트로 — 대화 장면 (약 30줄 들어갈 자리)", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("[임시] 1챕터 인트로 대화",
-                    N("[임시] 1챕터 인트로 대화가 들어갈 자리입니다."),
-                    N("[임시] 챕터 에셋 › 1챕터 인트로(End_Ch1Intro) › 단계 1 › 대사에 넣어 주세요.")), DialogueStand.SepiAndCat)),
-                // 2026-12-04 제작자: 마지막 컷 = C1#1 러프 (감사 문구 · 타이틀이 이 위에 뜬다).
-                Step("[임시] 1챕터 인트로 — 컷씬", EndingScreen.Cut, art("Cutscenes/C1#1.png"), EndingEffect.None, new DialogueSequence()),
+                // 2026-12-13 제작자 대본 — 엔딩의 소란에서 이어진다. '조용히 가긴 글렀군.' 은 엔딩에서 옮겨 온 속마음 —
+                // 세피가 소곤거린 뒤, 당신이 옆 칸에 물어보러 가기로 하기 바로 앞에 둔다.
+                Step("1챕터 인트로 — 옆 칸의 소란 (대화 장면)", EndingScreen.Room, null, EndingEffect.None, Standing(Seq("1챕터 인트로 대화",
+                    N("당신과 세피는 소란스러운 소리를 못 이기고는 옆 칸과 이어지는 문 앞에 서서 귀를 기울였다."),
+                    WhoDir("???", "그러니까, 자네는 지금 상황이 전부, 나, 본인의 잘못이다 이건가?", "벽넘어소리"),
+                    WhoDir("???", "나는 분명 자네랑 대면하고 있었는데?", "벽넘어소리"),
+                    Who("직원으로 보이는 목소리", SpeakerId.Narration, "아니요, 그게 아니라요... 잠시만 기다려주시면 저희가 상황과 조사를 조금 더..."),
+                    Who("???", SpeakerId.Narration, "그러니까!! 그 말은 즉슨 내 말을 못 믿고 있다는거 아니냔 말이야!"),
+                    N("...아무래도 상황이 빠르게 정리될 것 같아 보이지는 않아보인다."),
+                    A("무슨 일이라도 있는 걸까요...?"),
+                    N("당신의 뒤에서 조용히 옆 칸에서 나는 소란스런 소리를 듣던 소녀는 당신의 눈치를 보며 소곤소곤 말을 전한다."),
+                    I("조용히 가긴 글렀군."),
+                    P("음... 일단 무슨 상황인지 좀 물어봐 보죠."),
+                    N("분명, 이 앞 칸은 간단한 요깃거리와 음료를 마실 수 있는 식당과 바가 있는 칸이였을 터이다.")), DialogueStand.SepiAndCat)),
+                // 2026-12-13 제작자: '옆칸으로 걸어들어 갔다.' 와 함께 컷씬(C1#1)으로 바뀐다.
+                // 이 묶음이 끝나면 화면이 어두워지며 그 위에 감사 문구 · 타이틀이 뜬다(데모 종료 화면, '컷씬 위' 모드).
+                Step("1챕터 인트로 — 컷씬 C1#1 (옆 칸으로)", EndingScreen.Cut, art("Cutscenes/C1#1.png"), EndingEffect.None, Seq("1챕터 인트로 컷씬",
+                    N("당신과 세피는 서로를 바라보고 고개를 끄덕이고는 칸 사이의 문을 열고 조심스럽게 옆칸으로 걸어들어 갔다."),
+                    N("..."))),
             };
         }
 
@@ -1772,6 +1785,14 @@ namespace ItIsYou.EditorTools
                .Set("expression", line.Expression)
                .Set("blurredFromRecallDepth", 2);
             line.Set("reaction", cue);
+            return line;
+        }
+
+        /// <summary>화자 이름 + 괄호 지시문(예: 벽넘어소리)이 붙은 줄 — 지문 화자로.</summary>
+        private static DialogueLine WhoDir(string name, string text, string direction)
+        {
+            var line = Line(SpeakerId.Narration, text, ExpressionId.Neutral, direction);
+            line.Set("speakerName", name);
             return line;
         }
 

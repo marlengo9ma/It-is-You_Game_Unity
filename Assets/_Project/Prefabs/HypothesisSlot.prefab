@@ -643,6 +643,7 @@ MonoBehaviour:
   promotedFrame: {fileID: 3143468166888580074}
   selectedMark: {fileID: 4770708050750765960}
   alwaysShowLabel: 1
+  hoverSortingOffset: 5
 --- !u!1 &5093239465262170994
 GameObject:
   m_ObjectHideFlags: 0

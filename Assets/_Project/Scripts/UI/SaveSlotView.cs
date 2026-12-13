@@ -36,6 +36,7 @@ namespace ItIsYou.UI
         [SerializeField] private string confirmLoad = "한 번 더 누르면 불러옵니다. 지금 진행 중인 내용은 저장되지 않습니다.";
         [SerializeField] private string savedFormat = "{0} 칸에 저장했습니다.";
         [SerializeField] private string autoNotWritable = "자동 저장 칸은 페이즈가 시작될 때와 대사마다 저절로 적힙니다.";
+        [SerializeField] private string quickNotWritable = "퀵 저장 칸은 대화창 아래의 Q.SAVE 로만 저장됩니다.";
 
         private Mode _mode;
         private int _armed = -1;
@@ -102,7 +103,7 @@ namespace ItIsYou.UI
                 if (i < slotDetails.Count && slotDetails[i] != null)
                     slotDetails[i].text = data == null ? emptyText : $"{data.label}\n<size=80%>{data.savedAt}</size>";
                 if (slotButtons[i] == null) continue;
-                slotButtons[i].interactable = _mode == Mode.Save ? i != SaveSystem.AutoSlot : data != null;
+                slotButtons[i].interactable = _mode == Mode.Save ? i != SaveSystem.AutoSlot && i != SaveSystem.QuickSlot : data != null;
             }
         }
 
@@ -111,6 +112,7 @@ namespace ItIsYou.UI
             if (_mode == Mode.Save)
             {
                 if (index == SaveSystem.AutoSlot) { SetMessage(autoNotWritable); return; }
+                if (index == SaveSystem.QuickSlot) { SetMessage(quickNotWritable); return; }
                 if (SaveSystem.Has(index) && _armed != index)
                 {
                     _armed = index;

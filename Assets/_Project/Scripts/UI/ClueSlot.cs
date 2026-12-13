@@ -44,6 +44,9 @@ namespace ItIsYou.UI
         [Tooltip("켜면 이름표를 항상 보인다. 정황/실마리 목록의 줄 형태에서 쓴다.")]
         [SerializeField] private bool alwaysShowLabel = false;
 
+        [Tooltip("마우스를 올렸을 때 뜨는 이름표를 다른 칸 · 목록 가림막보다 이만큼 위에 그린다 (캔버스 정렬 순서). 2026-12-13 QA.")]
+        [SerializeField] private int hoverSortingOffset = 5;
+
         private ClueDefinition _clue;
         private bool _read;
         private Action<ClueDefinition> _onClick;
@@ -108,7 +111,33 @@ namespace ItIsYou.UI
         private void SetHoverVisible(bool visible)
         {
             var target = HoverTarget;
-            if (target != null) target.SetActive(visible || alwaysShowLabel);
+            if (target == null) return;
+            var show = visible || alwaysShowLabel;
+            var raise = show && !alwaysShowLabel;
+            if (raise) Raise(target);
+            target.SetActive(show);
+            if (raise) Raise(target);
+        }
+
+        /// <summary>
+        /// 이름표를 맨 위로 — 옆 · 아래 칸(나중에 그려지는 형제)과 목록 가림막에 가려지지 않게 한다.
+        /// 프리팹을 만들 때는 캔버스가 바깥 캔버스 안에 있지 않아 '정렬 덮어쓰기'가 저장되지 않으므로, 띄울 때마다 켠다.
+        /// </summary>
+        private void Raise(GameObject target)
+        {
+            var c = target.GetComponent<Canvas>();
+            if (c == null) c = target.AddComponent<Canvas>();
+            var root = transform.GetComponentInParent<Canvas>(true);
+            root = root != null ? root.rootCanvas : null;
+            c.overrideSorting = true;
+            c.sortingOrder = (root != null ? root.sortingOrder : 0) + hoverSortingOffset;
+            if (root != null) c.sortingLayerID = root.sortingLayerID;
+            if (!target.activeInHierarchy) return;
+            foreach (var g in target.GetComponentsInChildren<MaskableGraphic>(true))
+            {
+                g.RecalculateClipping();
+                g.RecalculateMasking();
+            }
         }
 
         private void HandleClick()

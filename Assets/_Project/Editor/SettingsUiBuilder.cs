@@ -221,8 +221,7 @@ namespace ItIsYou.EditorTools
             var open = MenuButton(listRt, "Settings", "설정");
             var toTitle = MenuButton(listRt, "Title", "타이틀로");
 
-            var hint = K.Text("Hint", panelRt, "ESC 로 닫기", T.Caption, P.InkSoft, TextAlignmentOptions.Center);
-            K.Anchor(hint.rectTransform, K.V(0, 0), K.V(1, 0), K.V(0, L.Unit), K.V(0, L.Unit * 4));
+            // 2026-12-13 제작자: 'ESC 로 닫기' 문구 없앰.
 
             var pause = host.AddComponent<PauseMenu>();
             pause.Set("root", root)

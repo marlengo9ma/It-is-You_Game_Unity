@@ -85,10 +85,19 @@ namespace ItIsYou.UI
         [SerializeField] private float fastForwardMultiplier = 2f;
 
         /// <summary>심문 빨리 감기 배속. 설정 창에서 1.5 ~ 4배, 0.5 단위 (2026-11-27).</summary>
+        /// <summary>일시 정지 · 설정 · 세이브 창이 떠 있으면 대사가 멈춘다.</summary>
+        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen;
+
         private static float FastForwardRate => Mathf.Max(1f, GameSettings.InterrogationFastForward);
 
         [Tooltip("심문처럼 넘길 수 없는 구간에서, 대사가 전부 출력된 뒤 다음 줄로 넘어가기까지 두는 시간(초).")]
         [SerializeField] private float interrogationHoldSeconds = 2f;
+
+        [Tooltip("빨리 감기 중에 열린 정황 수집 창의 길이 배수. 1 이상 — 배속 중에도 포착할 시간이 줄지 않고 조금 늘어난다.")]
+        [SerializeField] private float reactionWindowFastForwardScale = 1.3f;
+
+        [Tooltip("정황 수집 창이 끝나기를 기다리는 최대 시간(초). 데이터 실수로 창이 안 닫혀도 대사가 멈추지 않게 하는 안전장치.")]
+        [SerializeField] private float reactionWaitLimit = 10f;
 
         [Header("화자 표기")]
         [Tooltip("주인공 이름표. 2026-10-11 제작자 지시로 「나」 → 「당신」.")]
@@ -179,6 +188,17 @@ namespace ItIsYou.UI
         private float _holdSeconds;
         private bool _fastForward;
 
+        // 2026-12-13 QA — 심문 클릭 규칙: 출력 중 첫 클릭은 문장 전체 표시, 그다음 클릭은 그 줄의 남은 연출을 배속으로.
+        private bool _revealRequested;
+        private bool _lineRush;
+        // 배속 아이콘(켜고 끄기)과 키보드(X·왼쪽 Ctrl) 누르고 있기.
+        private bool _fastForwardToggled;
+        private bool _fastForwardKeyHeld;
+        // SKIP 은 버튼으로 켜고 끈다. 키보드(X·왼쪽 Ctrl)는 누르고 있는 동안.
+        private bool _skipToggled;
+        private bool _skipKeyHeld;
+        private bool _reactionRunning;
+
         public bool IsPlaying => _playing != null;
 
         /// <summary>
@@ -224,9 +244,46 @@ namespace ItIsYou.UI
             UpdateSkipping();
         }
 
+        /// <summary>SKIP 버튼 — 누를 때마다 켜고 끈다.</summary>
+        public void ToggleSkip() => SetSkipToggled(!_skipToggled);
+
+        public bool IsSkipToggled => _skipToggled;
+
+        public void SetSkipToggled(bool on)
+        {
+            _skipToggled = on;
+            if (!on) { _skipButtonHeld = false; _skipKeyHeld = false; }
+            UpdateSkipping();
+        }
+
+        /// <summary>키보드 X·왼쪽 Ctrl 을 누르고 있는 동안 — 평범한 대화에서는 SKIP, 심문에서는 빨리 감기.</summary>
+        public void SetSpeedKeyHeld(bool held)
+        {
+            _skipKeyHeld = held && _allowSkip;
+            _fastForwardKeyHeld = held && !_allowSkip;
+            UpdateSkipping();
+        }
+
+        /// <summary>지금 대사를 넘길 수 있는 구간인가(평범한 대화). 심문이면 false.</summary>
+        public bool AllowsSkip => _allowSkip;
+
+        /// <summary>심문의 배속 아이콘 — 누르고 있지 않아도 배속이 유지된다.</summary>
+        public void ToggleFastForward() => SetFastForwardToggled(!_fastForwardToggled);
+
+        public bool IsFastForwardToggled => _fastForwardToggled;
+
+        public event Action<bool> FastForwardToggled;
+
+        public void SetFastForwardToggled(bool on)
+        {
+            if (_fastForwardToggled == on) return;
+            _fastForwardToggled = on;
+            FastForwardToggled?.Invoke(on);
+        }
+
         private void UpdateSkipping()
         {
-            var on = _allowSkip && (_skipButtonHeld || _screenHoldSeconds >= holdToSkipSeconds);
+            var on = _allowSkip && (_skipToggled || _skipButtonHeld || _skipKeyHeld || _screenHoldSeconds >= holdToSkipSeconds);
             if (on == _skipping) return;
             _skipping = on;
             if (on) SetAuto(false);
@@ -339,7 +396,7 @@ namespace ItIsYou.UI
         /// </summary>
         private void Update()
         {
-            if (PauseMenu.IsPaused) return;
+            if (Halted) return;
 
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var pressed = mouse != null && mouse.leftButton.isPressed;
@@ -352,15 +409,10 @@ namespace ItIsYou.UI
                 return;
             }
 
-            if (!pressed)
-            {
-                _holdSeconds = 0f;
-                SetFastForward(false);
-                return;
-            }
-
-            _holdSeconds += Time.unscaledDeltaTime;
-            if (_holdSeconds >= holdToFastForwardSeconds) SetFastForward(true);
+            // 심문: 꾹 누르기 / 배속 아이콘 / X·Ctrl / 한 줄 안에서의 두 번째 클릭 — 하나라도 걸리면 배속.
+            _holdSeconds = pressed ? _holdSeconds + Time.unscaledDeltaTime : 0f;
+            var held = _holdSeconds >= holdToFastForwardSeconds;
+            SetFastForward(_fastForwardToggled || _fastForwardKeyHeld || _lineRush || held);
         }
 
         private void Awake()
@@ -383,10 +435,15 @@ namespace ItIsYou.UI
         {
             if (string.IsNullOrEmpty(clueId)) return;
             _collectedIds.Add(clueId);
+            // 열린 정황 창의 단서를 집었다면 창도 닫는다(어둡게 한 화면이 바로 돌아온다).
+            if (_openReactionClueId == clueId) CloseReactionWindow();
 
-            // 이미 출력된 본문을 다시 그려 밑줄을 없앤다.
-            if (_currentLine != null && _lineFullyShown && ActiveBody != null)
-                ActiveBody.text = OrEllipsis(DialogueMarkup.ToRichText(DialogueMarkup.ForDisplay(_currentLine.Text, _currentLine.Speaker), _collectedIds, true, Available), _currentLine);
+            // 화면에 남아 있는 글(지금 줄 · 방금 말풍선에 남은 줄)에서 그 구간만 '모은 모양'으로 바꾼다.
+            // 출력 중이어도 글자 수는 같으므로 그대로 이어서 찍힌다.
+            var marker = "<link=\"" + clueId + "\">";
+            foreach (var label in new[] { bodyLabel, bubbleBodyLabel, cinematicBodyLabel })
+                if (label != null && label.text != null && label.text.Contains(marker))
+                    label.text = DialogueMarkup.MarkCollected(label.text, clueId);
         }
 
         /// <summary>
@@ -427,6 +484,8 @@ namespace ItIsYou.UI
         {
             if (_playing != null) StopCoroutine(_playing);
             _playing = null;
+            _reactionRunning = false;
+            _lineRush = false;
             CloseReactionWindow();
         }
 
@@ -459,6 +518,12 @@ namespace ItIsYou.UI
             _currentLine = line;
             _lineFullyShown = false;
             _advanceRequested = false;
+            _revealRequested = false;
+            _lineRush = false;
+            _reactionRunning = false;
+
+            // SKIP 은 본 줄만 넘긴다. 켜 둔 채 처음 보는 줄에 오면 꺼진다 — 버튼 표시와 실제 동작이 어긋나지 않게.
+            if (_skipToggled && !HasSeen(line)) SetSkipToggled(false);
 
             _useBubble = _splitBySpeaker && IsOtherParty(line.Speaker);
             if (_useBubble) _bubbleHasText = true; else _bottomHasText = true;
@@ -526,7 +591,7 @@ namespace ItIsYou.UI
                 var autoClock = 0f;
                 while (!_advanceRequested)
                 {
-                    if (PauseMenu.IsPaused) { yield return null; continue; }
+                    if (Halted) { yield return null; continue; }
                     // SKIP: 본 줄은 바로 넘어간다. 안 본 줄은 손을 떼거나 누를 때까지 기다린다.
                     if (_skipping && wasSeen) break;
                     // AUTO: 설정의 시간만큼 두고 넘어간다.
@@ -537,7 +602,7 @@ namespace ItIsYou.UI
                     }
                     yield return null;
                 }
-                while (PauseMenu.IsPaused) yield return null;
+                while (Halted) yield return null;
             }
             else
             {
@@ -547,13 +612,25 @@ namespace ItIsYou.UI
                 var t = 0f;
                 while (t < hold)
                 {
-                    if (PauseMenu.IsPaused) { yield return null; continue; }
+                    if (Halted) { yield return null; continue; }
                     t += Time.unscaledDeltaTime * (_fastForward ? FastForwardRate : 1f);
+                    yield return null;
+                }
+
+                // 배속으로 줄이 빨리 끝나도 정황을 집을 시간은 줄지 않는다 — 수집 창이 끝날 때까지 이 줄에 머문다.
+                var waited = 0f;
+                var reactionId = line.HasReaction ? line.Reaction.ClueId : null;
+                while (reactionRoutine != null && _reactionRunning && waited < reactionWaitLimit)
+                {
+                    if (!string.IsNullOrEmpty(reactionId) && _collectedIds.Contains(reactionId)) break;
+                    if (!Halted) waited += Time.unscaledDeltaTime;
                     yield return null;
                 }
             }
 
+            _lineRush = false;
             if (reactionRoutine != null) StopCoroutine(reactionRoutine);
+            _reactionRunning = false;
             CloseReactionWindow();
 
             if (ActiveIndicator != null) ActiveIndicator.SetActive(false);
@@ -627,11 +704,12 @@ namespace ItIsYou.UI
 
             while (shown < total)
             {
-                if (PauseMenu.IsPaused) { yield return null; continue; }
-                if (_allowSkip && _advanceRequested)
+                if (Halted) { yield return null; continue; }
+                if (_revealRequested || (_allowSkip && _advanceRequested))
                 {
-                    // 출력 중 클릭하면 즉시 전부 보여주고, 그 클릭은 넘기기로 치지 않는다.
+                    // 출력 중 클릭하면 즉시 전부 보여주고, 그 클릭은 넘기기로 치지 않는다. 심문도 같다.
                     _advanceRequested = false;
+                    _revealRequested = false;
                     break;
                 }
 
@@ -659,11 +737,20 @@ namespace ItIsYou.UI
 
         private IEnumerator ReactionRoutine(ReactionCue cue)
         {
+            _reactionRunning = true;
             if (cue.OpenDelay > 0f) yield return new WaitForSecondsRealtime(cue.OpenDelay);
 
             OpenReactionWindow(cue.ClueId);
-            yield return new WaitForSecondsRealtime(cue.Window);
+            // 배속 중에 열린 창은 조금 더 길게 — 화면이 빨리 흘러도 포착할 여유가 있도록.
+            var window = cue.Window * (_fastForward ? Mathf.Max(1f, reactionWindowFastForwardScale) : 1f);
+            var t = 0f;
+            while (t < window && _openReactionClueId == cue.ClueId)
+            {
+                if (!Halted) t += Time.unscaledDeltaTime;
+                yield return null;
+            }
             CloseReactionWindow();
+            _reactionRunning = false;
         }
 
         private void OpenReactionWindow(string clueId)
@@ -685,16 +772,32 @@ namespace ItIsYou.UI
         public void OnPointerClick(PointerEventData eventData)
         {
             // 밑줄 구간을 눌렀는지 먼저 본다. 눌렀다면 대사를 넘기지 않는다.
+            // 지금 줄뿐 아니라, 다음 사람이 말하는 동안 흐리게 남아 있는 다른 창(말풍선 ↔ 수첩)의 구간도 집을 수 있다.
+            // (2026-12-13 QA: 배속이 빨라지며 용의자 말이 끝나자마자 주인공 줄로 넘어가, 말풍선의 구간을 눌러도 집히지 않았다.)
             if (TryClickLink(ActiveBody, eventData)) return;
+            if (_splitBySpeaker && TryClickLink(_useBubble ? BottomBody : bubbleBodyLabel, eventData)) return;
 
-            // 심문에서는 눌러도 넘어가지 않는다. 밑줄 구간을 집는 것만 의미가 있다.
-            if (!_allowSkip) return;
-            RequestAdvance();
+            Click();
+        }
+
+        /// <summary>
+        /// 대사창을 한 번 누른 것과 같다. 키보드(엔터·스페이스·Z)도 이것을 부른다.
+        /// 평범한 대화: 출력 중이면 전부 보이기, 다 나왔으면 다음 줄.
+        /// 심문: 출력 중이면 전부 보이기, 다 나왔으면 그 줄의 남은 연출을 배속으로(넘기지는 않는다).
+        /// </summary>
+        public void Click()
+        {
+            if (!IsPlaying) return;
+            if (_allowSkip) { RequestAdvance(); return; }
+            if (!_lineFullyShown) _revealRequested = true;
+            else _lineRush = true;
         }
 
         private bool TryClickLink(TMP_Text label, PointerEventData eventData)
         {
             if (label == null || !label.isActiveAndEnabled) return false;
+            var surface = label.GetComponentInParent<CanvasGroup>();
+            if (surface != null && surface.alpha < 0.05f) return false;   // 꺼진 창의 글은 누를 수 없다
             var linkIndex = TMP_TextUtilities.FindIntersectingLink(label, eventData.position, ResolveCamera());
             if (linkIndex < 0) return false;
             var id = label.textInfo.linkInfo[linkIndex].GetLinkID();

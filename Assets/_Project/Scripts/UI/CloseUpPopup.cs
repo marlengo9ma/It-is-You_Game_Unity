@@ -79,7 +79,8 @@ namespace ItIsYou.UI
                 var keyboard = Keyboard.current;
                 if (mouse != null && mouse.leftButton.wasPressedThisFrame) break;
                 if (keyboard != null &&
-                    (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)) break;
+                    (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame
+                     || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.zKey.wasPressedThisFrame)) break;
                 yield return null;
             }
 

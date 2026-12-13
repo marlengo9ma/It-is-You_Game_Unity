@@ -99,6 +99,11 @@ namespace ItIsYou.UI
 
         public bool IsOpen => _open;
 
+        /// <summary>어느 씬이든 설정 창이 떠 있는가. 떠 있는 동안 대사는 멈춘다.</summary>
+        public static bool AnyOpen { get; private set; }
+
+        private void OnDestroy() => AnyOpen = false;
+
         /// <summary>'타이틀로 돌아가기' 확인 팝업이 떠 있다.</summary>
         public bool IsTitleConfirmOpen => titleConfirm != null && titleConfirm.IsOpen;
 
@@ -161,16 +166,23 @@ namespace ItIsYou.UI
 
         // ---------------------------------------------------------------- 열고 닫기
 
-        public void Open()
+        public void Open() => OpenAt(0);
+
+        /// <summary>게임 탭(글자 속도 · 자동 넘김 등)으로 바로 연다 — 대화창 아래 CONFIG.</summary>
+        public void OpenGameTab() => OpenAt(2);
+
+        /// <summary>탭 번호(0 그래픽 · 1 사운드 · 2 게임)를 골라 연다.</summary>
+        public void OpenAt(int tab)
         {
             Wire();
             if (!GameSettings.Loaded) GameSettings.Load();
 
             _open = true;
+            AnyOpen = true;
             if (root != null) root.SetActive(true);
             if (titleButton != null) titleButton.gameObject.SetActive(!InTitleScene());
             Populate();
-            ShowTab(0);
+            ShowTab(Mathf.Clamp(tab, 0, 2));
             OpenChanged?.Invoke(true);
         }
 
@@ -178,6 +190,7 @@ namespace ItIsYou.UI
         {
             if (!_open || _leaving) return;
             _open = false;
+            AnyOpen = false;
             GameSettings.Save();
             if (root != null) root.SetActive(false);
             OpenChanged?.Invoke(false);

@@ -321,6 +321,34 @@ namespace ItIsYou.EditorTools
             ArtIcon(sideLogBtn, _art.iconRecord);
             ArtIcon(sideSettingsBtn, _art.iconSettings);
 
+            // 배속 아이콘 (2026-12-13 QA) — 심문에서만, 톱니 왼쪽. 누르면 배속이 켜진 채로 유지된다.
+            var ffBtn = PlainButton("FastForwardButton", clueRt, "▶▶", T.Caption);
+            Anchor(ffBtn.Item1, V(1, 0), V(1, 0), V(-L.Pad * 2 - 88f - 16f - 88f, L.Gutter), V(-L.Pad * 2 - 88f - 16f, L.Gutter + 88f));
+            ffBtn.Item1.gameObject.AddComponent<CanvasGroup>();
+            {
+                var notInterrogation = new List<GamePhase>();
+                foreach (GamePhase p in System.Enum.GetValues(typeof(GamePhase)))
+                    if (p != GamePhase.Interrogation1 && p != GamePhase.Interrogation2) notInterrogation.Add(p);
+                ffBtn.Item1.gameObject.AddComponent<ScreenFrameView>().Set("hiddenIn", notInterrogation).Set("clickable", true);
+            }
+            Image ffIcon = null;
+            TMP_Text ffRate = null;
+            {
+                var ffImg = ffBtn.Item1.GetComponent<Image>();
+                if (_art.skipIconOff != null)
+                {
+                    // 그림 아이콘(▶▶)은 단추 안쪽 위에, 배속 글자(×3)는 아래에.
+                    ffImg.sprite = null; ffImg.color = new Color(0f, 0f, 0f, 0f);
+                    ffBtn.Item1.Find("Label").gameObject.SetActive(false);
+                    ffIcon = Img("Icon", ffBtn.Item1, Color.white);
+                    ffIcon.sprite = _art.skipIconOff; ffIcon.preserveAspect = true; ffIcon.raycastTarget = false;
+                    Anchor(ffIcon.rectTransform, V(0, 0), V(1, 1), V(10f, 30f), V(-10f, -8f));
+                }
+                ffRate = Text("Rate", ffBtn.Item1, "×3", 17f, new Color32(0xB9, 0x9A, 0x5A, 0xFF), TextAlignmentOptions.Center);
+                ffRate.raycastTarget = false;
+                Anchor(ffRate.rectTransform, V(0, 0), V(1, 0), V(0f, 2f), V(0f, 28f));
+            }
+
             var clueTrayView = cluePanel.gameObject.AddComponent<ClueTrayView>();
             clueTrayView.Set("container", gridRt)
                         .Set("slotPrefab", cluePrefab)
@@ -365,6 +393,7 @@ namespace ItIsYou.EditorTools
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 16f;
             body.raycastTarget = true;
+            AutoShrink(body);   // 2026-12-13 QA: 긴 대사가 칸을 넘치지 않게 글자를 조금 줄인다
             Anchor(body.rectTransform, V(0, 0), V(1, 1), V(L.Unit * 6, L.Unit * 5), V(-L.Unit * 4, -L.Unit * 12));
 
             var advance = Text("AdvanceIndicator", dlgRt, "▼", T.Caption, notebookPaper ? (Color)new Color32(0x6B, 0x2A, 0x22, 0xFF) : P.Brass, TextAlignmentOptions.Right);
@@ -406,6 +435,7 @@ namespace ItIsYou.EditorTools
             bubbleBody.textWrappingMode = TextWrappingModes.Normal;
             bubbleBody.lineSpacing = 14f;
             bubbleBody.raycastTarget = true;
+            AutoShrink(bubbleBody);
             Anchor(bubbleBody.rectTransform, V(0, 0), V(1, 1), V(L.Pad, L.Unit * 6), V(-L.Pad, -L.Unit * 7));
 
             var bubbleDirection = Text("StageDirection", bubbleRt, "", T.Caption, new Color32(0x6B, 0x66, 0x5C, 0xFF), TextAlignmentOptions.Left);
@@ -480,6 +510,7 @@ namespace ItIsYou.EditorTools
             cineBody.textWrappingMode = TextWrappingModes.Normal;
             cineBody.lineSpacing = 18f;
             cineBody.raycastTarget = true;
+            AutoShrink(cineBody);
             Anchor(cineBody.rectTransform, V(0, 0), V(1, 0), V(CineTextLeft, 70f), V(-CineTextRight, 200f));
 
             var cineAdvance = Text("AdvanceIndicator", cineRt, "▼", T.Caption, new Color(1f, 1f, 1f, 0.8f), TextAlignmentOptions.Right);
@@ -514,6 +545,12 @@ namespace ItIsYou.EditorTools
                      .Set("cinematicAdvanceIndicator", cineAdvance.gameObject);
             bubbleRoot.GetComponent<DialogueClickRelay>().Set("target", presenter);
             cineCatcher.GetComponent<DialogueClickRelay>().Set("target", presenter);
+            // 2026-12-13 제작자: 본문 글 칸(밑줄 구간을 누르려고 클릭을 받는다)이 화면 클릭을 삼켜, 대사창 아래쪽을 눌러도 넘어가지 않았다.
+            // 본문을 누른 것도 대사창으로 넘긴다 — 밑줄 구간이면 수집, 아니면 넘기기.
+            cineBody.gameObject.AddComponent<DialogueClickRelay>().Set("target", presenter);
+            // 수집할 수 있는 구간의 글자가 물결치듯 통통 튄다 (2026-12-13 QA).
+            dialoguePanel.gameObject.AddComponent<LinkBounce>()
+                .Set("labels", new List<TMP_Text> { body, bubbleBody, cineBody });
 
             // ---- 하단 상태 줄 ----
             var status = Text("StatusLabel", root, "", T.Caption, P.InkSoft, TextAlignmentOptions.BottomLeft);
@@ -814,7 +851,7 @@ namespace ItIsYou.EditorTools
                 // 테이블 그림(1672×941) 위의 비율 자리 — 그림과 함께 움직인다 (2026-12-03).
                 ? new (string id, float x0, float y0, float x1, float y1)[]
                 {
-                    ("OBJ_INT_CAT",     0.455f, 0.12f, 0.600f, 0.31f),   // 고양이 엉덩이
+                    ("OBJ_INT_CAT",     0.452f, 0.10f, 0.620f, 0.50f),   // 고양이 전체 (2026-12-13 QA: 안 눌리는 자리가 있어 넓힘)
                     ("OBJ_INT_PROFILE", 0.310f, 0.06f, 0.450f, 0.19f),   // 책상 위 보조 수사관 프로필 서류
                 }
                 : new (string id, float x0, float y0, float x1, float y1)[]
@@ -1741,6 +1778,48 @@ namespace ItIsYou.EditorTools
             ArtIcon(logBtn, _art.iconLog);
             ArtIcon(gearBtn, _art.iconSettings);
 
+            // ---- 대화창 아래 가운데 — Q.SAVE · Q.LOAD · SAVE · LOAD · CONFIG (2026-12-13 QA) ----
+            var quickBar = UI("QuickBar", toolbarRt);
+            var quickRt = quickBar.GetComponent<RectTransform>();
+            Anchor(quickRt, V(0.5f, 0), V(0.5f, 0), V(-330f, 34f), V(330f, 62f));   // 아래 테두리 선(바닥에서 ~20) 바로 위 — 선 · 장식과 겹치지 않게
+            var quickRow = quickBar.AddComponent<HorizontalLayoutGroup>();
+            quickRow.spacing = 30f;
+            quickRow.childAlignment = TextAnchor.MiddleCenter;
+            quickRow.childControlWidth = true; quickRow.childControlHeight = true;
+            quickRow.childForceExpandWidth = false; quickRow.childForceExpandHeight = true;
+            var quickShadow = EnsureShadowTextMaterial();   // 2026-12-13 제작자: 테두리 그림과 겹쳐 안 보임 — 글자 뒤 그림자
+            Button QuickButton(string name, string label)
+            {
+                var b = PlainButton(name, quickRt, label, 19f);
+                var img = b.Item1.GetComponent<Image>();
+                img.sprite = null; img.color = new Color(0f, 0f, 0f, 0f);   // 글자만 — 투명한 칸이 클릭을 받는다
+                var lbl = b.Item1.Find("Label").GetComponent<TMP_Text>();
+                lbl.color = Color.white; lbl.characterSpacing = 3f;
+                if (quickShadow != null) lbl.fontSharedMaterial = quickShadow;
+                lbl.textWrappingMode = TextWrappingModes.NoWrap;
+                b.Item2.targetGraphic = lbl;
+                var c = b.Item2.colors;
+                c.normalColor = new Color(0.90f, 0.87f, 0.80f, 0.92f);
+                c.highlightedColor = new Color(1f, 0.90f, 0.66f, 1f);
+                c.selectedColor = c.normalColor;
+                c.pressedColor = Color.white;
+                c.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.3f);
+                b.Item2.colors = c;
+                var le = b.Item1.gameObject.AddComponent<LayoutElement>();
+                le.preferredWidth = label.Length * 13f + 12f;
+                return b.Item2;
+            }
+            var qSaveBtn = QuickButton("QSave", "Q.SAVE");
+            var qLoadBtn = QuickButton("QLoad", "Q.LOAD");
+            var saveBtnQ = QuickButton("Save", "SAVE");
+            var loadBtnQ = QuickButton("Load", "LOAD");
+            var configBtnQ = QuickButton("Config", "CONFIG");
+            var quickToast = Text("QuickToast", toolbarRt, "", 18f, new Color32(0xF4, 0xEC, 0xDC, 0xFF), TextAlignmentOptions.Center);
+            quickToast.raycastTarget = false;
+            if (quickShadow != null) quickToast.fontSharedMaterial = quickShadow;
+            Anchor(quickToast.rectTransform, V(0.5f, 0), V(0.5f, 0), V(-300f, 56f), V(300f, 82f));
+            quickToast.alpha = 0f;
+
             // ---- 오른쪽 위 테두리 모서리 + 큰 톱니 (2026-12-03 제작자: 늘 맨 위) ----
             // 모서리 그림(UI_Frame_Up)의 둥근 어두운 자리에 톱니를 얹는다. 이 톱니가 모든 화면의 설정 버튼이 된다.
             // 테두리를 숨기는 화면(컷씬 · 엔딩 · 게임오버)에서는 대화 도구의 작은 톱니가 대신 나온다.
@@ -1853,26 +1932,36 @@ namespace ItIsYou.EditorTools
             readingPlaceholder.textWrappingMode = TextWrappingModes.Normal;
             Stretch(readingPlaceholder.rectTransform);
 
-            var readingTitle = Text("Title", readingRt, "", T.Display, P.Ink, TextAlignmentOptions.TopLeft);
-            Anchor(readingTitle.rectTransform, V(0.5f, 1), V(1, 1), V(L.Unit, -L.Unit * 10), V(-L.Pad * 2, -L.Pad * 2));
+            // 오른쪽 면 여백 (2026-12-13 제작자: 제목 · 본문이 테두리에 붙어 답답하다) — 가운데 접힘에서 40, 오른쪽 · 위 48.
+            const float readL = 40f, readR = 48f, readTop = 48f;
+            var readingTitle = Text("Title", readingRt, "", T.Display, P.Ink, TextAlignmentOptions.BottomLeft);
+            readingTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            readingTitle.overflowMode = TextOverflowModes.Ellipsis;
+            readingTitle.characterSpacing = 2f;
+            Anchor(readingTitle.rectTransform, V(0.5f, 1), V(1, 1), V(readL, -readTop - 52f), V(-readR, -readTop));
 
             var readingRule = Img("Rule", readingRt, P.Rule);
-            Anchor(readingRule.rectTransform, V(0.5f, 1), V(1, 1), V(L.Unit, -L.Unit * 11), V(-L.Pad * 2, -L.Unit * 11 + 2f));
+            Anchor(readingRule.rectTransform, V(0.5f, 1), V(1, 1), V(readL, -readTop - 66f), V(-readR, -readTop - 64f));
             readingRule.raycastTarget = false;
             UiSkin.Divider(readingRule);
 
-            var readingScroll = BuildScroll("Scroll", readingRt, V(-1f, L.Unit * 12), V(-L.Pad * 2, -L.Unit * 13));
+            // 본문은 제목 줄 아래 24 띄우고, 닫기 버튼 위 16 까지. 글과 스크롤바 사이 16.
+            var readingScroll = BuildScroll("Scroll", readingRt, V(-1f, L.Unit * 13), V(-readR + 12f, -readTop - 90f));
             readingScroll.scroll.GetComponent<RectTransform>().anchorMin = V(0.5f, 0);
-            readingScroll.scroll.GetComponent<RectTransform>().offsetMin = V(L.Unit, L.Unit * 12);
+            readingScroll.scroll.GetComponent<RectTransform>().offsetMin = V(readL, L.Unit * 13);
 
-            var readingBody = Text("Body", readingScroll.content, "", T.Body, P.Ink, TextAlignmentOptions.TopLeft);
+            // 가독성: 글자 약간 작게 · 자간 조금 · 행간 넉넉히 · 문단(줄바꿈) 사이 한 줄 반쯤. 글 내용은 건드리지 않는다.
+            var readingBody = Text("Body", readingScroll.content, "", T.Body - 2f, P.Ink, TextAlignmentOptions.TopLeft);
             readingBody.textWrappingMode = TextWrappingModes.Normal;
-            readingBody.lineSpacing = 14f;
+            readingBody.lineSpacing = 26f;
+            readingBody.characterSpacing = 1f;
+            readingBody.paragraphSpacing = 26f;
+            readingBody.margin = new Vector4(0f, 4f, 16f, 12f);
             readingBody.raycastTarget = true;   // 강조 구간을 눌러야 한다
             readingBody.gameObject.AddComponent<TmpLinkClickRelay>();
 
             var promoteHint = Text("PromoteHint", readingRt, "", T.Caption, P.Brass, TextAlignmentOptions.BottomLeft);
-            Anchor(promoteHint.rectTransform, V(0.5f, 0), V(1, 0), V(L.Unit, L.Unit * 5), V(-L.Pad * 2 - 160f, L.Unit * 10));
+            Anchor(promoteHint.rectTransform, V(0.5f, 0), V(1, 0), V(readL, L.Unit * 5), V(-readR - 160f, L.Unit * 10));
 
             var readingClose = PlainButton("Close", readingRt, "닫기", T.Choice);
             Anchor(readingClose.Item1, V(1, 0), V(1, 0), V(-L.Pad * 2 - 144f, L.Unit * 4), V(-L.Pad * 2, L.Unit * 4 + 56f));
@@ -2061,9 +2150,11 @@ namespace ItIsYou.EditorTools
                        .Set("titleButton", demoTitleBtn.Item2)
                        .Set("loadButton", demoLoadBtn.Item2)
                        .Set("slots", saveSlots);
+            // 2026-12-13 제작자: 톱니는 설정 창이 아니라 ESC 와 같은 일시 정지 창을 연다.
             var settingsOpeners = new List<Button> { sideSettingsBtn.Item2, gearBtn.Item2 };
             if (cornerGear != null) settingsOpeners.Add(cornerGear);
-            settingsMenu.Set("openButtons", settingsOpeners);
+            settingsMenu.Set("openButtons", new List<Button>());
+            pauseMenu.Set("openButtons", settingsOpeners);
 
             // ---- 화면 전환 막 ----
             var faderImg = Img("ScreenFader", root, Color.black);
@@ -2227,6 +2318,14 @@ namespace ItIsYou.EditorTools
                        .Set("autoLabel", autoBtn.Item1.Find("Label").GetComponent<TMP_Text>())
                        .Set("restoreCatcher", catcher.Item1.gameObject)
                        .Set("restoreButton", catcher.Item2)
+                       .Set("quickSaveButton", qSaveBtn)
+                       .Set("quickLoadButton", qLoadBtn)
+                       .Set("saveButton", saveBtnQ)
+                       .Set("loadButton", loadBtnQ)
+                       .Set("configButton", configBtnQ)
+                       .Set("saveSlots", saveSlots)
+                       .Set("settings", settingsMenu)
+                       .Set("quickToast", quickToast)
                        .Set("visiblePhases", new List<GamePhase>
                        {
                            GamePhase.Prelude,
@@ -2235,6 +2334,44 @@ namespace ItIsYou.EditorTools
                            GamePhase.Intro,
                            GamePhase.Ending
                        });
+
+            // 키보드 넘기기 (2026-12-13 QA) — 엔터 · 스페이스 · Z = 클릭, X · 왼쪽 Ctrl 누르고 있기 = SKIP / 빨리 감기.
+            systems.AddComponent<KeyboardAdvance>()
+                   .Set("dialogue", presenter)
+                   .Set("tutorialPopup", popupView)
+                   .Set("coachMark", coachView)
+                   .Set("clueTray", clueTrayView)
+                   .Set("log", logView)
+                   .Set("settings", settingsMenu);
+
+            // 정황 스포트라이트 (2026-12-13 QA) — 수집 창이 열리면 용의자 · 말풍선만 남기고 주변이 어두워진다.
+            var spotDim = Img("ReactionSpotlight", root, new Color(0f, 0f, 0f, 1f));
+            Stretch(spotDim.rectTransform);
+            spotDim.raycastTarget = false;
+            var spotGroup = spotDim.gameObject.AddComponent<CanvasGroup>();
+            spotGroup.alpha = 0f; spotGroup.blocksRaycasts = false; spotGroup.interactable = false;
+            spotDim.gameObject.SetActive(false);
+            // 세피만 밝게 — 테이블 윗면(테이블 그림 높이의 21%) 아래는 잘라 테이블 앞으로 나오지 않게 한다.
+            // 고양이는 테이블 그림 안에 있어 따로 밝힐 수 없으므로 지금은 넣지 않는다(고양이 심문에서는 어두워지지 않는다).
+            var spotTargets = new List<ReactionSpotlight.Target>
+            {
+                new ReactionSpotlight.Target { suspectId = "SEPI", keepLit = charRt,
+                    clipBelow = interTable != null ? interTable.rectTransform : null, clipBelowY = 0.21f },
+            };
+            systems.AddComponent<ReactionSpotlight>()
+                   .Set("dialogue", presenter)
+                   .Set("interrogation", interrogation)
+                   .Set("dim", spotGroup)
+                   .Set("bubble", bubbleRt)
+                   .Set("targets", spotTargets);
+
+            ffBtn.Item1.gameObject.AddComponent<FastForwardButton>()
+                 .Set("dialogue", presenter)
+                 .Set("button", ffBtn.Item2)
+                 .Set("icon", ffIcon)
+                 .Set("iconOn", _art.skipIconOn)
+                 .Set("iconOff", _art.skipIconOff)
+                 .Set("rateLabel", ffRate);
 
             var hud = systems.AddComponent<ChapterHud>();
             hud.Set("flow", flow)
@@ -2597,10 +2734,12 @@ namespace ItIsYou.EditorTools
             Anchor(strip.rectTransform, V(0, 0), V(0, 1), Vector2.zero, V(L.Unit * 0.5f, 0));
             strip.raycastTarget = false;
 
-            var label = Text("Label", rt, "선택지", T.Choice, P.Ink, TextAlignmentOptions.Left);
+            // 2026-12-13 QA: 20자가 넘으면 ChoiceButton 이 '...' 으로 줄인다 — 두 줄 안에, 위아래 가운데, 좌우 여백을 고르게.
+            var label = Text("Label", rt, "선택지", T.Choice, P.Ink, TextAlignmentOptions.MidlineLeft);
             label.textWrappingMode = TextWrappingModes.Normal;
-            label.lineSpacing = 8f;
-            Anchor(label.rectTransform, V(0, 0), V(1, 1), V(L.Unit * 3, L.Unit), V(-L.Unit * 6, -L.Unit));
+            label.lineSpacing = 0f;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Anchor(label.rectTransform, V(0, 0), V(1, 1), V(L.Unit * 5, L.Unit), V(-L.Unit * 6, -L.Unit));
 
             var icon = Text("UnseenIcon", rt, "＋", T.Choice, P.Brass, TextAlignmentOptions.Center);
             Anchor(icon.rectTransform, V(1, 0.5f), V(1, 0.5f), V(-L.Unit * 5, -L.Unit * 2), V(-L.Unit, L.Unit * 2));
@@ -2651,6 +2790,10 @@ namespace ItIsYou.EditorTools
             Anchor(hoverBg.rectTransform, V(0, 0), V(1, 0), V(-L.Unit * 3, -L.Unit * 4), V(L.Unit * 3, 0));
             hoverBg.raycastTarget = false;
             hoverBg.sprite = _uiSprite; hoverBg.type = Image.Type.Sliced;
+            // 2026-12-13 QA: 이름표가 옆 · 아래 칸이나 목록의 가림막에 가려지지 않게 한 단 위에 그린다.
+            var hoverCanvas = hoverBg.gameObject.AddComponent<Canvas>();
+            hoverCanvas.overrideSorting = true;
+            hoverCanvas.sortingOrder = 5;
             if (_art.namePlate != null) { hoverBg.sprite = _art.namePlate; hoverBg.color = Color.white; }
 
             var hoverText = Text("Text", hoverBg.rectTransform, "???", T.Caption, P.Ink, TextAlignmentOptions.Center);
@@ -2929,6 +3072,16 @@ namespace ItIsYou.EditorTools
         }
 
         /// <summary>글자 버튼을 아이콘 버튼으로. 아이콘이 없으면 글자 그대로.</summary>
+        /// <summary>글이 칸보다 길면 글자 크기를 최대 75% 까지 줄여 칸 안에 넣는다. 넘치면 마지막에 '…'.</summary>
+        private static void AutoShrink(TMP_Text t)
+        {
+            t.enableAutoSizing = true;
+            t.fontSizeMax = t.fontSize;
+            t.fontSizeMin = Mathf.Round(t.fontSize * 0.75f);
+            t.lineSpacingAdjustment = 0f;
+            t.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
         private static void ArtIcon((RectTransform, Button) btn, Sprite icon)
         {
             if (icon == null) return;

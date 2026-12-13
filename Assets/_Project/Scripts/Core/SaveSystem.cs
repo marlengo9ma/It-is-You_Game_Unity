@@ -114,7 +114,22 @@ namespace ItIsYou.Core
         /// <summary>다음 챕터 씬이 시작될 때 불러올 세이브.</summary>
         private static SaveData _pending;
 
-        public static string SlotName(int slot) => slot == AutoSlot ? "자동 저장" : $"저장 {slot}";
+        /// <summary>맨 아래 칸 — 대화창의 Q.SAVE / Q.LOAD 전용 (2026-12-13 QA).</summary>
+        public const int QuickSlot = SlotCount - 1;
+
+        public static string SlotName(int slot) => slot == AutoSlot ? "자동 저장" : slot == QuickSlot ? "퀵 저장" : $"저장 {slot}";
+
+        /// <summary>Q.SAVE — 확인 없이 퀵 저장 칸에 바로 적는다.</summary>
+        public static bool QuickSave() => SaveCurrent(QuickSlot);
+
+        /// <summary>Q.LOAD — 퀵 저장 칸을 바로 불러온다. 칸이 비었으면 false.</summary>
+        public static bool QuickLoad()
+        {
+            var data = Read(QuickSlot);
+            if (data == null) return false;
+            LoadAndPlay(data);
+            return true;
+        }
 
         private static string Key(int slot) => KeyPrefix + (slot == AutoSlot ? "auto" : "slot" + slot);
 

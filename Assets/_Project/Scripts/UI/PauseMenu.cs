@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ItIsYou.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,6 +30,12 @@ namespace ItIsYou.UI
         [SerializeField] private Button loadButton;
         [SerializeField] private SaveSlotView slots;
 
+        [Header("톱니 버튼 (2026-12-13 QA)")]
+        [Tooltip("누르면 ESC 와 같은 일시 정지 창이 열리는 버튼들 — 오른쪽 위 톱니, 심문 오른쪽 아래 톱니.")]
+        [SerializeField] private List<Button> openButtons = new List<Button>();
+        [Tooltip("창 아래의 'ESC 로 닫기' 문구를 보일까. 2026-12-13 제작자: 보이지 않게.")]
+        [SerializeField] private bool showEscHint = false;
+
         private bool _open;
         private bool _wired;
 
@@ -45,6 +52,8 @@ namespace ItIsYou.UI
             Wire();
             IsPaused = false;
             if (!_open && root != null && root != gameObject) root.SetActive(false);
+            var hint = root != null ? root.transform.Find("Panel/Hint") : null;
+            if (hint != null) hint.gameObject.SetActive(showEscHint);
         }
 
         private void OnDestroy()
@@ -61,6 +70,7 @@ namespace ItIsYou.UI
             if (titleButton != null) titleButton.onClick.AddListener(ToTitle);
             if (saveButton != null) saveButton.onClick.AddListener(() => slots?.Open(SaveSlotView.Mode.Save));
             if (loadButton != null) loadButton.onClick.AddListener(() => slots?.Open(SaveSlotView.Mode.Load));
+            for (int i = 0; i < openButtons.Count; i++) if (openButtons[i] != null) openButtons[i].onClick.AddListener(Open);
         }
 
         /// <summary>씬을 넘길 때 정지 상태를 푼다 (세이브 불러오기 등).</summary>

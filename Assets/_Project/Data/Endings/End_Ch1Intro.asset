@@ -18,19 +18,95 @@ MonoBehaviour:
   kind: 2
   suspectId: 
   steps:
-  - note: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \u2014 \uB300\uD654 \uC7A5\uBA74
-      (\uC57D 30\uC904 \uB4E4\uC5B4\uAC08 \uC790\uB9AC)"
+  - note: "1\uCC55\uD130 \uC778\uD2B8\uB85C \u2014 \uC606 \uCE78\uC758 \uC18C\uB780
+      (\uB300\uD654 \uC7A5\uBA74)"
     screen: 2
     cut: {fileID: 0}
     effect: 0
     walk: 
     talk:
-      note: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \uB300\uD654"
+      note: "1\uCC55\uD130 \uC778\uD2B8\uB85C \uB300\uD654"
       lines:
       - speaker: 0
         speakerName: 
-        text: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \uB300\uD654\uAC00
-          \uB4E4\uC5B4\uAC08 \uC790\uB9AC\uC785\uB2C8\uB2E4."
+        text: "\uB2F9\uC2E0\uACFC \uC138\uD53C\uB294 \uC18C\uB780\uC2A4\uB7EC\uC6B4
+          \uC18C\uB9AC\uB97C \uBABB \uC774\uAE30\uACE0\uB294 \uC606 \uCE78\uACFC
+          \uC774\uC5B4\uC9C0\uB294 \uBB38 \uC55E\uC5D0 \uC11C\uC11C \uADC0\uB97C
+          \uAE30\uC6B8\uC600\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: ???
+        text: "\uADF8\uB7EC\uB2C8\uAE4C, \uC790\uB124\uB294 \uC9C0\uAE08 \uC0C1\uD669\uC774
+          \uC804\uBD80, \uB098, \uBCF8\uC778\uC758 \uC798\uBABB\uC774\uB2E4 \uC774\uAC74\uAC00?"
+        expression: 0
+        stageDirection: "\uBCBD\uB118\uC5B4\uC18C\uB9AC"
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: ???
+        text: "\uB098\uB294 \uBD84\uBA85 \uC790\uB124\uB791 \uB300\uBA74\uD558\uACE0
+          \uC788\uC5C8\uB294\uB370?"
+        expression: 0
+        stageDirection: "\uBCBD\uB118\uC5B4\uC18C\uB9AC"
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: "\uC9C1\uC6D0\uC73C\uB85C \uBCF4\uC774\uB294 \uBAA9\uC18C\uB9AC"
+        text: "\uC544\uB2C8\uC694, \uADF8\uAC8C \uC544\uB2C8\uB77C\uC694... \uC7A0\uC2DC\uB9CC
+          \uAE30\uB2E4\uB824\uC8FC\uC2DC\uBA74 \uC800\uD76C\uAC00 \uC0C1\uD669\uACFC
+          \uC870\uC0AC\uB97C \uC870\uAE08 \uB354..."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: ???
+        text: "\uADF8\uB7EC\uB2C8\uAE4C!! \uADF8 \uB9D0\uC740 \uC989\uC2A8 \uB0B4
+          \uB9D0\uC744 \uBABB \uBBFF\uACE0 \uC788\uB2E4\uB294\uAC70 \uC544\uB2C8\uB0D4
+          \uB9D0\uC774\uC57C!"
         expression: 0
         stageDirection: 
         animationId: 
@@ -47,8 +123,99 @@ MonoBehaviour:
         autoGrantClueId: 
       - speaker: 0
         speakerName: 
-        text: "[\uC784\uC2DC] \uCC55\uD130 \uC5D0\uC14B \u203A 1\uCC55\uD130 \uC778\uD2B8\uB85C(End_Ch1Intro)
-          \u203A \uB2E8\uACC4 1 \u203A \uB300\uC0AC\uC5D0 \uB123\uC5B4 \uC8FC\uC138\uC694."
+        text: "...\uC544\uBB34\uB798\uB3C4 \uC0C1\uD669\uC774 \uBE60\uB974\uAC8C
+          \uC815\uB9AC\uB420 \uAC83 \uAC19\uC544 \uBCF4\uC774\uC9C0\uB294 \uC54A\uC544\uBCF4\uC778\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 3
+        speakerName: 
+        text: "\uBB34\uC2A8 \uC77C\uC774\uB77C\uB3C4 \uC788\uB294 \uAC78\uAE4C\uC694...?"
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: 
+        text: "\uB2F9\uC2E0\uC758 \uB4A4\uC5D0\uC11C \uC870\uC6A9\uD788 \uC606 \uCE78\uC5D0\uC11C
+          \uB098\uB294 \uC18C\uB780\uC2A4\uB7F0 \uC18C\uB9AC\uB97C \uB4E3\uB358 \uC18C\uB140\uB294
+          \uB2F9\uC2E0\uC758 \uB208\uCE58\uB97C \uBCF4\uBA70 \uC18C\uACE4\uC18C\uACE4
+          \uB9D0\uC744 \uC804\uD55C\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 2
+        speakerName: 
+        text: "\uC870\uC6A9\uD788 \uAC00\uAE34 \uAE00\uB800\uAD70."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 1
+        speakerName: 
+        text: "\uC74C... \uC77C\uB2E8 \uBB34\uC2A8 \uC0C1\uD669\uC778\uC9C0 \uC880
+          \uBB3C\uC5B4\uBD10 \uBCF4\uC8E0."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: 
+        text: "\uBD84\uBA85, \uC774 \uC55E \uCE78\uC740 \uAC04\uB2E8\uD55C \uC694\uAE43\uAC70\uB9AC\uC640
+          \uC74C\uB8CC\uB97C \uB9C8\uC2E4 \uC218 \uC788\uB294 \uC2DD\uB2F9\uACFC
+          \uBC14\uAC00 \uC788\uB294 \uCE78\uC774\uC600\uC744 \uD130\uC774\uB2E4."
         expression: 0
         stageDirection: 
         animationId: 
@@ -67,18 +234,55 @@ MonoBehaviour:
       stand: 4
       trustDelta: 0
       endsInterrogation: 0
-  - note: "[\uC784\uC2DC] 1\uCC55\uD130 \uC778\uD2B8\uB85C \u2014 \uCEF7\uC52C"
+  - note: "1\uCC55\uD130 \uC778\uD2B8\uB85C \u2014 \uCEF7\uC52C C1#1 (\uC606 \uCE78\uC73C\uB85C)"
     screen: 1
     cut: {fileID: 21300000, guid: f7ffe017f68c633488b4fd59297aa967, type: 3}
     effect: 0
     walk: 
     talk:
-      note: 
-      lines: []
+      note: "1\uCC55\uD130 \uC778\uD2B8\uB85C \uCEF7\uC52C"
+      lines:
+      - speaker: 0
+        speakerName: 
+        text: "\uB2F9\uC2E0\uACFC \uC138\uD53C\uB294 \uC11C\uB85C\uB97C \uBC14\uB77C\uBCF4\uACE0
+          \uACE0\uAC1C\uB97C \uB044\uB355\uC774\uACE0\uB294 \uCE78 \uC0AC\uC774\uC758
+          \uBB38\uC744 \uC5F4\uACE0 \uC870\uC2EC\uC2A4\uB7FD\uAC8C \uC606\uCE78\uC73C\uB85C
+          \uAC78\uC5B4\uB4E4\uC5B4 \uAC14\uB2E4."
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
+      - speaker: 0
+        speakerName: 
+        text: ...
+        expression: 0
+        stageDirection: 
+        animationId: 
+        hop: 0
+        reaction:
+          clueId: 
+          openDelay: 0
+          window: 2.5
+          expression: 3
+          blurredFromRecallDepth: 2
+        illustration: {fileID: 0}
+        bubble: 0
+        stand: 0
+        autoGrantClueId: 
       animationId: 
       stand: 0
       trustDelta: 0
       endsInterrogation: 0
   showTitleCard: 0
   gameOverMessage: 
-  scriptVersion: 
+  scriptVersion: ch1-2026-12-13b

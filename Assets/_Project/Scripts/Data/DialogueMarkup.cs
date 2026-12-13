@@ -27,6 +27,24 @@ namespace ItIsYou.Data
         /// <summary>기본 강조 색. 단서로 쓸 수 있는 구간에 쓴다.</summary>
         public const string HighlightColor = "#C9A227";
 
+        /// <summary>아직 모으지 않은(누를 수 있는) 구간의 색 — 진한 금색 + 굵게 + 밑줄 (2026-12-13 제작자). 밝은 말풍선 위에서도 읽히는 진하기.</summary>
+        public const string CollectableColor = "#B07C0C";
+
+        /// <summary>누를 수 있는 구간의 모양.</summary>
+        public static string CollectableSpan(string id, string body)
+            => $"<link=\"{id}\"><b><color={CollectableColor}><u>{body}</u></color></b></link>";
+
+        /// <summary>
+        /// 이미 화면에 찍힌 글에서 그 구간만 '모은 모양'(강조색, 밑줄 없음)으로 바꾼다.
+        /// 글자 수가 그대로라 타자기 진행 · 기억 왜곡 글자도 그대로 남는다.
+        /// </summary>
+        public static string MarkCollected(string rich, string id)
+        {
+            if (string.IsNullOrEmpty(rich) || string.IsNullOrEmpty(id)) return rich;
+            var pattern = "<link=\"" + Regex.Escape(id) + "\"><b><color=[^>]*><u>(?<body>.*?)</u></color></b></link>";
+            return Regex.Replace(rich, pattern, m => $"<color={HighlightColor}>{m.Groups["body"].Value}</color>", RegexOptions.Singleline);
+        }
+
         /// <summary>열람창에서 강조 구간에 붙는 TMP 링크 id.</summary>
         public const string PromoteLinkId = "promote";
 
@@ -118,7 +136,7 @@ namespace ItIsYou.Data
                 if (isAvailable != null && !isAvailable(id))
                     return body;
 
-                return $"<link=\"{id}\"><u>{body}</u></link>";
+                return CollectableSpan(id, body);
             });
 
             result = HighlightTag.Replace(result, m => $"<color={HighlightColor}>{m.Groups["body"].Value}</color>");

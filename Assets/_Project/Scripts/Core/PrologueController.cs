@@ -98,7 +98,7 @@ namespace ItIsYou.Core
             if (Paused) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
-            if (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)
+            if (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame)
             {
                 if (popupRoot != null && popupRoot.activeSelf) _popupClosed = true;
                 else _clicks++;

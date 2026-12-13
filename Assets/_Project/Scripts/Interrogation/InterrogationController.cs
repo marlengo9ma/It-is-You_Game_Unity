@@ -63,6 +63,14 @@ namespace ItIsYou.Interrogation
         /// <summary>지금 심문 중인 용의자 id. 심문 밖이면 null. (2026-11-30 — 듣는 반응 · 주인공 손)</summary>
         public string CurrentSuspectId => IsRunning ? _suspectId : null;
 
+        /// <summary>
+        /// 화면에 올라와 있는 심문 상대. 세션이 끝나도 마무리 대사가 다 나올 때까지(Finished 직전까지) 유지된다.
+        /// 카메라 · 스포트라이트가 이걸 본다 — 마무리 대사 도중 시점이 다른 인물로 튀지 않게 (2026-12-13 QA).
+        /// </summary>
+        public string StagedSuspectId => _staged ? _suspectId : null;
+
+        private bool _staged;
+
         /// <summary>선택지를 고르기를 기다리는 중인가(대사 · 연출이 돌지 않는다). 주인공 손이 책상을 두드리는 때.</summary>
         public bool AwaitingChoice => IsRunning && !_busy;
 
@@ -81,6 +89,7 @@ namespace ItIsYou.Interrogation
             _characterView = characterView;
             _skipOpening = skipOpening;
             _suspectId = suspect != null ? suspect.Id : null;
+            _staged = true;
 
             _session = new InterrogationSession(chapter, suspect, inventory, round, sharedTokens, untimed, activeHypothesisId);
             _session.Idle.Elapsed += OnIdleElapsed;
@@ -134,8 +143,9 @@ namespace ItIsYou.Interrogation
             _session.Idle.Release();
             _session.Idle.Restart();
 
-            RebuildChoices();
+            // 첫 선택지는 왼쪽에서 들어오며 반짝인다 (2026-12-13 제작자).
             if (choiceList != null) choiceList.SetInteractable(true);
+            yield return RebuildChoicesAnimated();
             RefreshHotspots();
         }
 
@@ -280,6 +290,7 @@ namespace ItIsYou.Interrogation
         {
             if (_busy || !IsRunning) return;
             ChoicePicked?.Invoke(choice.Tone);
+            _lastPickedId = choice.Id;   // 반응이 끝난 뒤 이 칸만 빠졌다 다시 들어온다
             StartCoroutine(RunStep(_session.SelectChoice(choice), choice.Tone));
         }
 
@@ -425,6 +436,11 @@ namespace ItIsYou.Interrogation
 
             _busy = false;
 
+            // 안전장치: 스텝이 끝을 알리지 않았어도 세션이 이미 끝났다면(토큰 소진 등) 여기서 마무리한다.
+            // 그러지 않으면 선택지도 타이머도 없는 채로 화면이 멈춘다.
+            var ends = step.Ends || (_session != null && _session.IsOver);
+            if (ends && !step.Ends) step = new InterrogationStep(null, null, PressureVerdict.None, true, _session.EndReason, false);
+
             if (step.Ends)
             {
                 RefreshHotspots();   // 끝났으므로 전부 꺼진다
@@ -432,12 +448,14 @@ namespace ItIsYou.Interrogation
                 cursor?.ResetState();
                 tension?.Clear();
                 dialogue?.SetPacing(slowSpeech: false, allowSkip: true);
+                _staged = false;
                 Finished?.Invoke(step.EndReason);
                 yield break;
             }
 
-            RebuildChoices();
+            // 반응이 끝나면 지금 선택지가 왼쪽으로 빠지고, 다음 선택지가 왼쪽에서 들어오며 반짝인다 (2026-12-13 제작자).
             if (choiceList != null) choiceList.SetInteractable(true);
+            yield return RebuildChoicesAnimated();
             RefreshHotspots();
 
             // 스크립트가 전부 끝나고 유예 시간이 지난 뒤에야 타이머가 다시 돈다.
@@ -469,6 +487,17 @@ namespace ItIsYou.Interrogation
         {
             if (choiceList == null || _session == null) return;
             choiceList.Rebuild(_session.BuildChoiceList());
+        }
+
+        private string _lastPickedId;
+
+        private IEnumerator RebuildChoicesAnimated()
+        {
+            if (choiceList == null || _session == null) yield break;
+            var picked = _lastPickedId;
+            _lastPickedId = null;
+            var running = choiceList.RebuildAnimated(_session.BuildChoiceList(), picked);
+            if (running != null) yield return running;
         }
 
         // --------------------------------------------------------- 기억 짐작
