@@ -252,7 +252,8 @@ namespace ItIsYou.UI
         public void SetSkipToggled(bool on)
         {
             _skipToggled = on;
-            if (!on) { _skipButtonHeld = false; _skipKeyHeld = false; }
+            // 키(X · Ctrl)를 누르고 있는 상태는 건드리지 않는다 — 손을 뗄 때까지 SKIP 표시가 켜져 있어야 한다 (2026-12-14).
+            if (!on) _skipButtonHeld = false;
             UpdateSkipping();
         }
 
@@ -266,6 +267,9 @@ namespace ItIsYou.UI
 
         /// <summary>지금 대사를 넘길 수 있는 구간인가(평범한 대화). 심문이면 false.</summary>
         public bool AllowsSkip => _allowSkip;
+
+        /// <summary>X · 왼쪽 Ctrl 을 누르고 있는가 (배속 아이콘 표시용).</summary>
+        public bool IsSpeedKeyHeld => _skipKeyHeld || _fastForwardKeyHeld;
 
         /// <summary>심문의 배속 아이콘 — 누르고 있지 않아도 배속이 유지된다.</summary>
         public void ToggleFastForward() => SetFastForwardToggled(!_fastForwardToggled);
@@ -788,6 +792,9 @@ namespace ItIsYou.UI
         public void Click()
         {
             if (!IsPlaying) return;
+            // 2026-12-14 제작자: SKIP(배속)을 켜 둔 채 대사창을 누르면 버튼을 다시 누르지 않아도 꺼진다. 그 클릭은 넘기기로 치지 않는다.
+            if (_allowSkip && _skipToggled) { SetSkipToggled(false); return; }
+            if (!_allowSkip && _fastForwardToggled) { SetFastForwardToggled(false); return; }
             if (_allowSkip) { RequestAdvance(); return; }
             if (!_lineFullyShown) _revealRequested = true;
             else _lineRush = true;

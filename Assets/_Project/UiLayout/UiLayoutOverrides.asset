@@ -964,3 +964,38 @@ MonoBehaviour:
       - Body
       - StageDirection
       - AdvanceIndicator
+  - key: Assets/_Project/Scenes/Title.unity
+    entries:
+    - path: Canvas/Splash/Video/Frame
+      props: 8
+      values:
+        anchorMin: {x: 0.5, y: 0.5}
+        anchorMax: {x: 0.5, y: 0.5}
+        pivot: {x: 0.5, y: 0.5}
+        anchoredPosition: {x: 0, y: 0}
+        sizeDelta: {x: 784.2103, y: 441.1183}
+        scale: {x: 1, y: 1, z: 1}
+        rotationZ: 0
+        hasImage: 0
+        sprite: {fileID: 0}
+        imageColor: {r: 1, g: 1, b: 1, a: 1}
+        preserveAspect: 0
+        imageType: 0
+        hasText: 0
+        font: {fileID: 0}
+        fontSize: 0
+        textColor: {r: 1, g: 1, b: 1, a: 1}
+        alignment: 0
+        fontStyle: 0
+        characterSpacing: 0
+        lineSpacing: 0
+        hasLayoutGroup: 0
+        padding: {x: 0, y: 0, z: 0, w: 0}
+        spacing: {x: 0, y: 0}
+        cellSize: {x: 0, y: 0}
+        childAlignment: 0
+        hasLayoutElement: 0
+        minSize: {x: 0, y: 0}
+        preferredSize: {x: 0, y: 0}
+        flexibleSize: {x: 0, y: 0}
+    orders: []

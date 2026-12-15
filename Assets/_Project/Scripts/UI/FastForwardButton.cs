@@ -41,8 +41,20 @@ namespace ItIsYou.UI
 
         private void OnClick() => dialogue?.ToggleFastForward();
 
+        private bool _painted;
+
+        // X · Ctrl 을 누르고 있는 동안에도 켜진 것처럼 보인다 (2026-12-14 제작자).
+        private void Update()
+        {
+            if (dialogue == null) return;
+            var on = dialogue.IsFastForwardToggled || dialogue.IsSpeedKeyHeld;
+            if (on != _painted) Paint(on);
+        }
+
         private void Paint(bool on)
         {
+            if (dialogue != null) on = on || dialogue.IsFastForwardToggled || dialogue.IsSpeedKeyHeld;
+            _painted = on;
             if (icon != null)
             {
                 var s = on ? iconOn : iconOff;

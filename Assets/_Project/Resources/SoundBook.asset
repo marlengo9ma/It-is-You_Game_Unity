@@ -173,7 +173,7 @@ MonoBehaviour:
     phase: 1
     text: 
     bgm: 1
-    bgmClip: {fileID: 8300000, guid: df575bae0b446d8469b240826c95ef42, type: 3}
+    bgmClip: {fileID: 8300000, guid: 2224efbdfc2c4fd46b156b26af28f0ec, type: 3}
     bgmVolume: 0.87
     ambience: 0
     ambienceClip: {fileID: 0}
@@ -188,7 +188,7 @@ MonoBehaviour:
     phase: 2
     text: 
     bgm: 1
-    bgmClip: {fileID: 8300000, guid: a3fcc0c4eb143fb419c1ee023f525769, type: 3}
+    bgmClip: {fileID: 8300000, guid: b363fc7dcb1b23047ace616f1a2761b4, type: 3}
     bgmVolume: 0.69
     ambience: 0
     ambienceClip: {fileID: 0}

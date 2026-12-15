@@ -309,6 +309,25 @@ namespace ItIsYou.EditorTools
             K.Stretch(black.rectTransform);
             black.raycastTarget = true;   // 로고가 보이는 동안 메뉴가 눌리지 않게
 
+            // 팀 로고 영상 (2026-12-14 제작자) — 영상 배경색(#EEE6DA) 바탕 + 영상. 검은 화면에서 서서히 나타난다.
+            // 영상 파일: Assets/StreamingAssets/Video/ (웹빌드에서도 재생되도록 StreamingAssets 에 둔다).
+            var videoRoot = K.UI("Video", rt);
+            var vrt = (RectTransform)videoRoot.transform;
+            K.Stretch(vrt);
+            var videoGroup = videoRoot.AddComponent<CanvasGroup>();
+            videoGroup.alpha = 0f;
+            videoGroup.blocksRaycasts = false;
+            var videoBack = K.Img("Back", vrt, new Color32(0xF0, 0xE8, 0xD8, 0xFF));   // 화면에 찍힌 영상 바탕색과 맞춤
+            K.Stretch(videoBack.rectTransform);
+            videoBack.raycastTarget = false;
+            var videoImgGo = K.UI("Frame", vrt);
+            // 2026-12-14 제작자: 화면 가득이 아니라 3/5 크기(1152×648)로 가운데 — 둘레는 같은 색 바탕이라 이어져 보인다.
+            // 2026-12-14 제작자: 여백을 넣어 다시 만든 영상(TeamLogo_intro.mp4, 6초)이라 다시 화면 가득.
+            K.Stretch((RectTransform)videoImgGo.transform);
+            var videoImg = videoImgGo.AddComponent<RawImage>();
+            videoImg.raycastTarget = false;
+            videoImg.color = new Color(1f, 1f, 1f, 0f);   // 영상이 붙기 전에는 투명
+
             var logo = K.Img("Logo", rt, Color.white);
             var lrt = logo.rectTransform;
             lrt.anchorMin = lrt.anchorMax = lrt.pivot = new Vector2(0.5f, 0.5f);
@@ -326,7 +345,15 @@ namespace ItIsYou.EditorTools
 
             go.AddComponent<TitleSplash>()
               .Set("logo", logo)
-              .Set("placeholder", hint.gameObject);
+              .Set("placeholder", hint.gameObject)
+              .Set("videoImage", videoImg)
+              .Set("videoBackground", videoBack)
+              .Set("videoGroup", videoGroup)
+              .Set("videoVolume", 0.5f)
+              .Set("videoFile", "Video/TeamLogo_intro.mp4")
+              .Set("videoHoldLastFrameSeconds", 0f)
+              .Set("videoSkipToSeconds", 4f)
+              .Set("videoEdgeFeather", 0f);
         }
 
         /// <summary>아트 세트의 자리 값(offset · scale · 좌우 반전)을 적용한다.</summary>

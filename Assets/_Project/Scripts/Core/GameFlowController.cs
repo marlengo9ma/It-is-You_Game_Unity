@@ -425,7 +425,6 @@ namespace ItIsYou.Core
                             suspectSelect.DeductionRequested += OnWantDeduction;
 
                             Checkpoint(SavePoint.Interrogation1, fill: FillRound);
-                            yield return Transition(GamePhase.SuspectSelect);
 
                             // 추론에서 돌아왔는데 더 심문할 사람이 없다 — 한마디 하고 「추론 진행하기」만 남긴다.
                             var noneLeft = deductionEntered && FirstLeftToInterrogate(interrogated) == null;
@@ -433,9 +432,13 @@ namespace ItIsYou.Core
                             // 처음 인물 선택에 들어온 자리 — 심증 0개 게임오버의 '심문부터 다시'가 돌아올 곳.
                             if (!talkDone && interrogated.Count == 0) RememberRetry(ref _retryInterrogationJson, FlagRetryInterrogation, null);
                             suspectSelect.Retry = Session.HasFlag(FlagRetryInterrogation);
-                            suspectSelect.BeginRound(chapter, chapter.FirstRoundSuspects, interrogated, noneLeft ? string.Empty : chapter.SuspectSelectPrompt,
-                                skipTalk: talkDone, allowDeduction: deductionEntered || interrogated.Count > 0,
-                                opening: noneLeft ? chapter.NoSuspectsLeft : null);
+                            var skipTalk1 = talkDone;
+                            var allowDed1 = deductionEntered || interrogated.Count > 0;
+                            // 2026-12-14 QA: 화면이 까만 동안 인물 칸을 채운다 — 밝아질 때 빈 상자가 비치지 않게.
+                            yield return TransitionThen(GamePhase.SuspectSelect, () =>
+                                suspectSelect.BeginRound(chapter, chapter.FirstRoundSuspects, interrogated, noneLeft ? string.Empty : chapter.SuspectSelectPrompt,
+                                    skipTalk: skipTalk1, allowDeduction: allowDed1,
+                                    opening: noneLeft ? chapter.NoSuspectsLeft : null));
                             talkDone = true;
 
                             while (picked == null && !wantDeduction) yield return null;
@@ -610,8 +613,9 @@ namespace ItIsYou.Core
                     void OnHyp(ClueDefinition c) => hypothesis = c;
                     suspectSelect.Picked += OnPicked2;
                     suspectSelect.HypothesisPicked += OnHyp;
-                    yield return Transition(GamePhase.SuspectSelect);
-                    suspectSelect.BeginRound(chapter, secondRound, visited, chapter.SecondRoundSelectPrompt, skipTalk: true);
+                    // 2026-12-14 QA: 화면이 까만 동안 인물 칸을 채운다.
+                    yield return TransitionThen(GamePhase.SuspectSelect, () =>
+                        suspectSelect.BeginRound(chapter, secondRound, visited, chapter.SecondRoundSelectPrompt, skipTalk: true));
                     while (target == null) yield return null;
 
                     // 노션 2026-11-30: 가설마다의 선택지가 심문 안에 함께 뜬다 — 들어가기 전에 고르지 않는다.
@@ -1116,6 +1120,18 @@ namespace ItIsYou.Core
                 yield break;
             }
             yield return fader.Transition(() => { before?.Invoke(); SetPhase(next); });
+        }
+
+        /// <summary>화면을 덮은 채로 페이즈를 바꾼 '뒤에' 화면을 채운다 — 켜진 화면에서 코루틴을 시작해야 할 때.</summary>
+        private IEnumerator TransitionThen(GamePhase next, Action after)
+        {
+            if (fader == null)
+            {
+                SetPhase(next);
+                after?.Invoke();
+                yield break;
+            }
+            yield return fader.Transition(() => { SetPhase(next); after?.Invoke(); });
         }
 
         /// <summary>

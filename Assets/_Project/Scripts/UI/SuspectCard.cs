@@ -73,6 +73,22 @@ namespace ItIsYou.UI
             _basePosition = _rect.anchoredPosition;
             if (button != null) button.onClick.AddListener(HandleClick);
             if (highlight != null) highlight.enabled = false;
+            if (portrait != null) _portraitBase = portrait.color;
+            // 2026-12-14 QA: 아직 인물이 앉지 않은 칸은 아무것도 보이지 않게 — 예전엔 회색 빈 판과 임시 이름이
+            // 화면 전환 · 선택 전 대화 동안 '그림이 안 불러진 상자'처럼 보였다.
+            if (_suspect == null) HideUnbound();
+        }
+
+        private Color _portraitBase = Color.white;
+
+        private void HideUnbound()
+        {
+            if (portrait != null) { portrait.sprite = null; portrait.color = new Color(1f, 1f, 1f, 0f); }
+            foreach (var s in stands) if (s != null && s.root != null) s.root.SetActive(false);
+            if (nameLabel != null) nameLabel.text = string.Empty;
+            if (stateLabel != null) stateLabel.text = string.Empty;
+            var art = transform.Find("ArtPlaceholder");
+            if (art != null) art.gameObject.SetActive(false);   // Bind 가 다시 정한다
         }
 
         private void OnDestroy()
@@ -90,6 +106,7 @@ namespace ItIsYou.UI
 
             if (nameLabel != null) nameLabel.text = suspect != null ? suspect.DisplayName : string.Empty;
 
+            if (portrait != null) portrait.color = _portraitBase;   // 숨겨 둔 판을 되돌린다 — 아래에서 그림 · 스탠드에 맞춰 다시 정한다
             if (portrait != null && suspect != null && suspect.Portrait != null)
             {
                 portrait.sprite = suspect.Portrait;
