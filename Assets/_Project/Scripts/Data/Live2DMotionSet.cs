@@ -409,6 +409,35 @@ namespace ItIsYou.Data
         [Tooltip("미세 표정이 스치는 시간(초).")]
         public float flashSeconds = 0.32f;
 
+        // ================================================================ 2026-12-16 — 덧붙임 층 (예: 고양이 꼬리)
+
+        [Serializable]
+        public class OverlayOnce
+        {
+            [Tooltip("이 표정의 대사 줄에서.")]
+            public ExpressionId expression;
+            [Tooltip("덧붙임 층에서 한 번 재생할 모션. 끝나면 반복 모션으로 돌아온다.")]
+            public AnimationClip clip;
+            public float speed = 1f;
+            public string note;
+        }
+
+        [Header("덧붙임 층 (2026-12-16) — 몸 모션과 따로 겹쳐 도는 모션 (예: 고양이 꼬리)")]
+        [Tooltip("늘 반복하는 모션. 몸 모션 위에 겹쳐진다(같은 파라미터는 이쪽이 이긴다). 비우면 덧붙임 층을 쓰지 않는다.")]
+        public AnimationClip overlayLoop;
+        public float overlayLoopSpeed = 1f;
+        [Tooltip("표정마다 덧붙임 층에 한 번 재생할 모션 — 예: 화남 → 꼬리2. 끝나면 반복 모션으로 돌아온다.")]
+        public List<OverlayOnce> overlayOnExpression = new List<OverlayOnce>();
+
+        public bool HasOverlay => overlayLoop != null || (overlayOnExpression != null && overlayOnExpression.Count > 0);
+
+        public OverlayOnce FindOverlay(ExpressionId expression)
+        {
+            if (overlayOnExpression == null) return null;
+            foreach (var o in overlayOnExpression) if (o != null && o.clip != null && o.expression == expression) return o;
+            return null;
+        }
+
         [Header("입 · 눈 · 고개 (파라미터 이름)")]
         public string mouthParam = "ParamMouthOpenY";
         public string eyeLParam = "ParamEyeLOpen";

@@ -47,7 +47,17 @@ namespace ItIsYou.UI
         [Tooltip("마우스를 올렸을 때 뜨는 이름표를 다른 칸 · 목록 가림막보다 이만큼 위에 그린다 (캔버스 정렬 순서). 2026-12-13 QA.")]
         [SerializeField] private int hoverSortingOffset = 5;
 
+        [Header("새로 얻었을 때 (2026-12-16)")]
+        [Tooltip("새로 얻었거나 글이 덧붙은 칸이 반짝일 때의 빛 색.")]
+        [SerializeField] private Color popGlowColor = new Color(1f, 0.82f, 0.42f, 1f);
+        [Tooltip("살짝 커지는 정도 (1 = 그대로).")]
+        [SerializeField] private float popScale = 1.12f;
+        [Tooltip("반짝임 전체 길이(초).")]
+        [SerializeField] private float popSeconds = 0.9f;
+
         private ClueDefinition _clue;
+        private Image _popGlow;
+        private Coroutine _pop;
         private bool _read;
         private Action<ClueDefinition> _onClick;
 
@@ -69,6 +79,7 @@ namespace ItIsYou.UI
 
         public void Bind(ClueDefinition clue, bool hasBeenRead, bool promoted, Action<ClueDefinition> onClick)
         {
+            if (_clue != clue) StopPop();
             _clue = clue;
             _read = hasBeenRead;
             _onClick = onClick;
@@ -92,6 +103,90 @@ namespace ItIsYou.UI
             // 다시 바인딩되면 이름표는 접어 둔다.
             SetHoverVisible(false);
             SetSelected(false);
+        }
+
+        /// <summary>새로 얻었거나 글이 덧붙었다 — 칸이 반짝이며 살짝 커졌다 돌아온다 (2026-12-16 제작자).</summary>
+        public void PlayPop()
+        {
+            if (!isActiveAndEnabled) return;
+            StopPop();
+            _pop = StartCoroutine(PopRoutine());
+        }
+
+        private void StopPop()
+        {
+            if (_pop != null) { StopCoroutine(_pop); _pop = null; }
+            transform.localScale = Vector3.one;
+            if (_popGlow != null) _popGlow.gameObject.SetActive(false);
+        }
+
+        private Image EnsureGlow()
+        {
+            if (_popGlow != null) return _popGlow;
+            var go = new GameObject("PopGlow", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-14f, -14f); rt.offsetMax = new Vector2(14f, 14f);
+            _popGlow = go.AddComponent<Image>();
+            _popGlow.raycastTarget = false;
+            _popGlow.sprite = GlowSprite();
+            _popGlow.type = Image.Type.Sliced;
+            return _popGlow;
+        }
+
+        private static Sprite _glowSprite;
+
+        /// <summary>가장자리가 부드럽게 번지는 흰 판(9-slice) — 칸 둘레로 빛이 새어 나오게 한다.</summary>
+        private static Sprite GlowSprite()
+        {
+            if (_glowSprite != null) return _glowSprite;
+            const int size = 64, edge = 14;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var dx = Mathf.Max(edge - x, x - (size - 1 - edge), 0);
+                var dy = Mathf.Max(edge - y, y - (size - 1 - edge), 0);
+                var d = Mathf.Sqrt(dx * dx + dy * dy) / edge;          // 0 = 안쪽, 1 = 바깥 끝
+                var a = d <= 0f ? 0.55f : Mathf.Pow(Mathf.Clamp01(1f - d), 2f) * 0.9f;
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255));
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _glowSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(edge + 4, edge + 4, edge + 4, edge + 4));
+            return _glowSprite;
+        }
+
+        private System.Collections.IEnumerator PopRoutine()
+        {
+            var glow = EnsureGlow();
+            glow.gameObject.SetActive(true);
+            glow.transform.SetAsLastSibling();
+            var total = Mathf.Max(0.2f, popSeconds);
+            var t = 0f;
+            while (t < total)
+            {
+                t += Time.unscaledDeltaTime;
+                var k = Mathf.Clamp01(t / total);
+                // 크기 — 앞 25% 동안 빠르게 커졌다가 천천히 돌아온다.
+                var s = k < 0.25f ? Mathf.Sin(k / 0.25f * Mathf.PI * 0.5f) : 1f - Mathf.SmoothStep(0f, 1f, (k - 0.25f) / 0.75f);
+                transform.localScale = Vector3.one * Mathf.Lerp(1f, popScale, s);
+                // 빛 — 두 번 반짝인다(두 번째는 약하게).
+                var a = k < 0.5f ? Mathf.Sin(k / 0.5f * Mathf.PI) * 0.6f : Mathf.Sin((k - 0.5f) / 0.5f * Mathf.PI) * 0.35f;
+                var c = popGlowColor; c.a *= a;
+                glow.color = c;
+                yield return null;
+            }
+            transform.localScale = Vector3.one;
+            glow.gameObject.SetActive(false);
+            _pop = null;
+        }
+
+        private void OnDisable()
+        {
+            if (_pop != null) { _pop = null; transform.localScale = Vector3.one; if (_popGlow != null) _popGlow.gameObject.SetActive(false); }
         }
 
         public void SetSelected(bool on)

@@ -50,6 +50,25 @@ namespace ItIsYou.UI
             public TMP_Text pill;
         }
 
+        [System.Serializable]
+        public class PaperSlot
+        {
+            [Tooltip("그림 칸 — 서류 그림 픽셀(왼쪽 위 기준 x, y, 폭, 높이). 정황은 비워 둔다(0).")]
+            public Rect image;
+            [Tooltip("이름이 들어가는 검은 띠.")]
+            public Rect title;
+            [Tooltip("내용이 들어가는 자리.")]
+            public Rect text;
+        }
+
+        [System.Serializable]
+        public class SuspectPage
+        {
+            public string suspectId;
+            [Tooltip("이 사람의 정황 장에 쓸 서류 그림(인적 사항이 그려진 장).")]
+            public Sprite sprite;
+        }
+
         [Header("틀")]
         [SerializeField] private CanvasGroup group;
         [Tooltip("잇는 선과 도장이 올라가는 층. 화면 전체를 덮는다.")]
@@ -103,6 +122,62 @@ namespace ItIsYou.UI
         [SerializeField] private Button endButton;
 
         [Header("연출")]
+        [Header("종이 서류철 (2026-12-16 제작자 — Art/UI/Paper)")]
+        [Tooltip("켜면 아래 서류 그림 위에 칸을 맞춰 채운다(정황 왼쪽 · 물품 오른쪽).")]
+        [SerializeField] private bool paperLayout;
+        [SerializeField] private Image leadsFront;
+        [SerializeField] private Image evidenceFront;
+        [Tooltip("정황 장 — 첫 장 · 두 번째 장 그림(사람별 그림이 없으면 번갈아).")]
+        [SerializeField] private Sprite leadsF1;
+        [SerializeField] private Sprite leadsF2;
+        [SerializeField] private List<SuspectPage> leadsPageSprites = new List<SuspectPage>();
+        [Tooltip("물품 장 — 홀수 장 · 짝수 장 그림(칸 배치가 서로 반대).")]
+        [SerializeField] private Sprite evidenceF1;
+        [SerializeField] private Sprite evidenceF2;
+        [Tooltip("서류 그림 한 장의 픽셀 크기.")]
+        [SerializeField] private Vector2 pageSize = new Vector2(913f, 1080f);
+        [SerializeField] private List<PaperSlot> evidenceSlotsF1 = new List<PaperSlot>();
+        [SerializeField] private List<PaperSlot> evidenceSlotsF2 = new List<PaperSlot>();
+        [SerializeField] private List<PaperSlot> leadSlots = new List<PaperSlot>();
+        [Tooltip("고른 칸 둘레 테두리(흰 9-slice — 색이 입혀진다).")]
+        [SerializeField] private Sprite frameSprite;
+        [SerializeField] private Color paperTitleColor = new Color32(0xEE, 0xE6, 0xD6, 0xFF);
+        [SerializeField] private Color paperTitleHover = new Color32(0xF2, 0xC0, 0x5A, 0xFF);
+        [SerializeField] private float paperTitleSize = 20f;
+        [SerializeField] private float paperExcerptSize = 18f;
+        [Tooltip("두 서류 사이 — 잇는 선이 이 세로줄을 따라 내려간다. 비우면 두 장 사이 가운데.")]
+        [SerializeField] private RectTransform gutter;
+        [Tooltip("정황이 왼쪽 · 물품이 오른쪽.")]
+        [SerializeField] private bool leadsOnLeft = true;
+        [Tooltip("시각 표기 앞에 오전 · 오후를 붙인다 (예: A.M.10:51).")]
+        [SerializeField] private bool clockAmPm = true;
+        [SerializeField] private TMP_Text dateLabel;
+        [Tooltip("칸(이름 · 내용)을 올리는 층 — 종이 질감보다 위에 둔다. 앞장을 따라 움직인다. 비우면 앞장 안에.")]
+        [SerializeField] private RectTransform leadsRowLayer;
+        [SerializeField] private RectTransform evidenceRowLayer;
+        [Tooltip("내용 글자의 재질 — 옅은 글로우(밑깔림). 비우면 글꼴 기본.")]
+        [SerializeField] private Material excerptMaterial;
+        [Tooltip("이름 글자의 재질 — 살짝 그림자.")]
+        [SerializeField] private Material titleMaterial;
+        [Tooltip("종이 서류철에서 고른 칸의 바탕(조금 어둡게).")]
+        [SerializeField] private Color paperSelectedRow = new Color(0.16f, 0.07f, 0.04f, 0.24f);
+        [Tooltip("고른 칸 둘레에서 천천히 점멸하는 빛.")]
+        [SerializeField] private Color pickGlowColor = new Color(0.95f, 0.42f, 0.18f, 1f);
+        [SerializeField] private float pickGlowPeriod = 1.6f;
+        [Tooltip("정황 장 — 아직 이 사람의 정황이 없을 때 노트 칸에 보일 글.")]
+        [SerializeField] private string emptySuspectLeads = "아직 얻은 정황이 없다";
+        [Tooltip("내용 글 뒤의 옅은 종이빛(글로우).")]
+        [SerializeField] private Color excerptHalo = new Color(0.97f, 0.94f, 0.87f, 0f);   // 2026-12-16 제작자: 도드라져 보여 끔(알파 0)
+        [Header("단서 그림 (2026-12-16)")]
+        [Tooltip("가장자리를 날리는 재질(셰이더 ItIsYou/UI/SoftEdge). 비우면 그대로.")]
+        [SerializeField] private Material iconSoftEdge;
+        [Tooltip("그림 칸보다 얼마나 키울까 (1 = 칸에 꼭 맞게 덮기).")]
+        [SerializeField] private float iconScale = 1.06f;
+        [Tooltip("가장자리를 날리는 폭(그림 크기의 비율).")]
+        [Range(0f, 0.5f)] [SerializeField] private float iconFeather = 0.26f;   // 2026-12-16 제작자: 더 날림 (예전 0.14)
+        [Tooltip("가설 칸이 비었을 때 옅게 보일 글.")]
+        [SerializeField] private string emptyTabText = "— 비어 있음 —";
+
         [SerializeField] private CanvasGroup scrim;
         [Tooltip("가설 교체 · 지우기 경고 때의 막 짙기(0~1).")]
         [SerializeField, Range(0f, 1f)] private float blockedScrimAlpha = 0.86f;
@@ -163,6 +238,7 @@ namespace ItIsYou.UI
             public TMP_Text excerpt;
             public string excerptSource;
             public bool isLead;
+            public Image glow;
         }
 
         private readonly List<Row> _rows = new List<Row>();
@@ -231,7 +307,7 @@ namespace ItIsYou.UI
             _pickedLead = null;
             _replacing = false;
 
-            if (clockLabel != null) clockLabel.text = clock ?? string.Empty;
+            if (clockLabel != null) clockLabel.text = clockAmPm ? WithAmPm(clock) : clock ?? string.Empty;
             if (locationLabel != null) locationLabel.text = location ?? string.Empty;
 
             // 칸은 언제나 전부 보인다 — 이 챕터에서 못 쓰는 칸은 빗금(튜토리얼은 2칸 + 빗금 1칸).
@@ -291,11 +367,25 @@ namespace ItIsYou.UI
             }
             order.Sort((a, b) => string.IsNullOrEmpty(a) ? 1 : string.IsNullOrEmpty(b) ? -1 : SuspectOrder(a).CompareTo(SuspectOrder(b)));
 
+            // 종이 서류철 — 아직 정황이 없는 사람의 장도 넘겨 볼 수 있게 (2026-12-16 제작자).
+            if (paperLayout && _suspects != null)
+            {
+                for (int i = 0; i < _suspects.Count; i++)
+                {
+                    var sid = _suspects[i] != null ? _suspects[i].Id : null;
+                    if (string.IsNullOrEmpty(sid) || bySuspect.ContainsKey(sid)) continue;
+                    bySuspect[sid] = new List<ClueDefinition>();
+                    order.Add(sid);
+                }
+                order.Sort((a, b) => string.IsNullOrEmpty(a) ? 1 : string.IsNullOrEmpty(b) ? -1 : SuspectOrder(a).CompareTo(SuspectOrder(b)));
+            }
+
             var per = Mathf.Max(1, leadsPerPage);
             foreach (var key in order)
             {
                 var list = bySuspect[key];
                 var suspect = FindSuspect(key);
+                if (list.Count == 0) { _leadPages.Add((suspect, list)); continue; }
                 for (int i = 0; i < list.Count; i += per)
                     _leadPages.Add((suspect, list.GetRange(i, Mathf.Min(per, list.Count - i))));
             }
@@ -324,6 +414,25 @@ namespace ItIsYou.UI
             return null;
         }
 
+        /// <summary>"10:51" → "A.M.10:51" (2026-12-16 시안).</summary>
+        private static string WithAmPm(string clock)
+        {
+            if (string.IsNullOrEmpty(clock)) return string.Empty;
+            var parts = clock.Split(':');
+            if (parts.Length < 2 || !int.TryParse(parts[0], out var h)) return clock;
+            var h12 = h % 12 == 0 ? 12 : h % 12;
+            return (h < 12 ? "A.M." : "P.M.") + h12.ToString("00") + ":" + parts[1];
+        }
+
+        /// <summary>날짜 줄 (예: "· 19--. 3. 19. Tue").</summary>
+        public void SetDate(string date)
+        {
+            if (dateLabel == null) return;
+            // 시각 판에 이미 오전 · 오후가 있으니 날짜 앞의 'AM ·' 같은 머리는 뗀다.
+            var d = System.Text.RegularExpressions.Regex.Replace(date ?? string.Empty, @"^\s*(A\.?M\.?|P\.?M\.?)\s*[·.]?\s*", string.Empty);
+            dateLabel.text = string.IsNullOrEmpty(d) ? string.Empty : "· " + d;
+        }
+
         // ================================================================ 장 그리기
 
         private void TurnEvidence(int delta)
@@ -342,10 +451,13 @@ namespace ItIsYou.UI
             RenderPages();
         }
 
+        private int _shownEvidencePage = -1, _shownLeadsPage = -1;
+
         private void RenderPages()
         {
             for (int i = 0; i < _rows.Count; i++) if (_rows[i]?.rt != null) Destroy(_rows[i].rt.gameObject);
             _rows.Clear();
+            if (paperLayout) { RenderPaperPages(); return; }
 
             // ---- Evidence ----
             var per = Mathf.Max(1, evidencePerPage);
@@ -392,6 +504,294 @@ namespace ItIsYou.UI
                 profilePortrait.color = sprite != null ? Color.white : thumbFill;
                 profilePortrait.preserveAspect = true;
             }
+        }
+
+        // ---------------------------------------------------------------- 종이 서류철 (2026-12-16)
+
+        private void RenderPaperPages()
+        {
+            // ---- 물품 (홀수 장 F1 · 짝수 장 F2 — 칸 배치가 서로 반대) ----
+            var per = Mathf.Max(1, evidencePerPage);
+            var odd = _evidencePageIndex % 2 == 0;
+            if (evidenceFront != null)
+            {
+                var s = odd ? evidenceF1 : (evidenceF2 != null ? evidenceF2 : evidenceF1);
+                if (s != null) evidenceFront.sprite = s;
+                if (_shownEvidencePage >= 0 && _shownEvidencePage != _evidencePageIndex) StartPageIn(evidenceFront.rectTransform, leadsOnLeft ? 1f : -1f, evidenceRowLayer);
+                _shownEvidencePage = _evidencePageIndex;
+            }
+            var evSlots = odd || evidenceSlotsF2 == null || evidenceSlotsF2.Count == 0 ? evidenceSlotsF1 : evidenceSlotsF2;
+            var start = _evidencePageIndex * per;
+            var count = Mathf.Min(per, _evidence.Count - start);
+            var evParent = evidenceRowLayer != null ? evidenceRowLayer : (evidenceFront != null ? evidenceFront.rectTransform : evidenceBody);
+            for (int i = 0; i < count && evSlots != null && i < evSlots.Count; i++)
+                _rows.Add(BuildPaperRow(_evidence[start + i], evSlots[i], evParent, false));
+            if (evidenceEmpty != null) evidenceEmpty.gameObject.SetActive(_evidence.Count == 0);
+            SetPager(evidencePager, evidencePrev, evidenceNext, _evidencePageIndex, EvidencePageCount);
+
+            // ---- 정황 (사람마다 그 사람의 인적 사항 장) ----
+            var hasLeads = _leadPages.Count > 0;
+            var pageEmpty = !hasLeads || _leadPages[_leadsPageIndex].leads.Count == 0;
+            if (leadsEmpty != null)
+            {
+                leadsEmpty.gameObject.SetActive(pageEmpty);
+                if (pageEmpty) leadsEmpty.text = hasLeads ? emptySuspectLeads : "심문에서 얻은 정황이 없다";
+            }
+            if (leadsFront != null)
+            {
+                Sprite s = null;
+                if (hasLeads)
+                {
+                    var sus = _leadPages[_leadsPageIndex].suspect;
+                    if (sus != null && leadsPageSprites != null)
+                        foreach (var p in leadsPageSprites) if (p != null && p.suspectId == sus.Id && p.sprite != null) { s = p.sprite; break; }
+                }
+                if (s == null) s = _leadsPageIndex % 2 == 0 ? leadsF1 : (leadsF2 != null ? leadsF2 : leadsF1);
+                if (s != null) leadsFront.sprite = s;
+                if (_shownLeadsPage >= 0 && _shownLeadsPage != _leadsPageIndex) StartPageIn(leadsFront.rectTransform, leadsOnLeft ? -1f : 1f, leadsRowLayer);
+                _shownLeadsPage = _leadsPageIndex;
+            }
+            if (hasLeads)
+            {
+                var page = _leadPages[_leadsPageIndex];
+                var ldParent = leadsRowLayer != null ? leadsRowLayer : (leadsFront != null ? leadsFront.rectTransform : leadsBody);
+                for (int i = 0; i < page.leads.Count && leadSlots != null && i < leadSlots.Count; i++)
+                    _rows.Add(BuildPaperRow(page.leads[i], leadSlots[i], ldParent, true));
+            }
+            SetPager(leadsPager, leadsPrev, leadsNext, _leadsPageIndex, Mathf.Max(1, _leadPages.Count));
+
+            ApplySelectionVisuals();
+            Canvas.ForceUpdateCanvases();
+            UpdateConnector();
+        }
+
+        /// <summary>장을 넘기면 새 장이 살짝 밀려 들어오며 나타난다.</summary>
+        private void StartPageIn(RectTransform page, float dir, RectTransform layer = null)
+        {
+            if (page == null || !isActiveAndEnabled) return;
+            StartCoroutine(PageInRoutine(page, dir, layer));
+        }
+
+        private readonly Dictionary<RectTransform, Vector2> _pageHome = new Dictionary<RectTransform, Vector2>();
+
+        private IEnumerator PageInRoutine(RectTransform page, float dir, RectTransform layer)
+        {
+            if (!_pageHome.TryGetValue(page, out var home)) { home = page.anchoredPosition; _pageHome[page] = home; }
+            var g = page.GetComponent<CanvasGroup>();
+            if (g == null) g = page.gameObject.AddComponent<CanvasGroup>();
+            CanvasGroup lg = null;
+            if (layer != null) { lg = layer.GetComponent<CanvasGroup>(); if (lg == null) lg = layer.gameObject.AddComponent<CanvasGroup>(); }
+            const float dur = 0.22f;
+            var t = 0f;
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                var k = Mathf.Clamp01(t / dur);
+                var e = 1f - (1f - k) * (1f - k);
+                page.anchoredPosition = home + new Vector2(dir * 26f * (1f - e), 6f * (1f - e));
+                g.alpha = Mathf.Lerp(0.35f, 1f, e);
+                if (lg != null) lg.alpha = g.alpha;
+                yield return null;
+            }
+            page.anchoredPosition = home;
+            g.alpha = 1f;
+            if (lg != null) lg.alpha = 1f;
+        }
+
+        private static Sprite _softGlow, _softFill;
+
+        /// <summary>가운데가 차 있고 가장자리가 부드럽게 사라지는 판(9-slice).</summary>
+        private static Sprite SoftFillSprite()
+        {
+            if (_softFill != null) return _softFill;
+            const int size = 64, edge = 16;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var dx = Mathf.Max(edge - x, x - (size - 1 - edge), 0);
+                var dy = Mathf.Max(edge - y, y - (size - 1 - edge), 0);
+                var d = Mathf.Sqrt(dx * dx + dy * dy) / edge;
+                var a = Mathf.SmoothStep(1f, 0f, Mathf.Clamp01(d));
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+            tex.SetPixels32(px); tex.Apply();
+            _softFill = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(edge + 1, edge + 1, edge + 1, edge + 1));
+            return _softFill;
+        }
+
+        /// <summary>가장자리가 부드럽게 번지는 판(9-slice) — 고른 칸의 빛.</summary>
+        private static Sprite SoftGlowSprite()
+        {
+            if (_softGlow != null) return _softGlow;
+            const int size = 64, edge = 22;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var dx = Mathf.Max(edge - x, x - (size - 1 - edge), 0);
+                var dy = Mathf.Max(edge - y, y - (size - 1 - edge), 0);
+                var d = Mathf.Sqrt(dx * dx + dy * dy) / edge;
+                var a = d <= 0f ? 0f : Mathf.Pow(Mathf.Clamp01(1f - d), 1.6f) * Mathf.Clamp01(d * 4f);
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+            tex.SetPixels32(px); tex.Apply();
+            _softGlow = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(edge + 2, edge + 2, edge + 2, edge + 2));
+            return _softGlow;
+        }
+
+        /// <summary>서류 그림 픽셀 → 이 칸의 로컬 크기 배율.</summary>
+        private static float PixelToLocal(RectTransform slotRt, Rect pixelRect)
+        {
+            Canvas.ForceUpdateCanvases();
+            var w = slotRt.rect.width;
+            return pixelRect.width > 0f && w > 0f ? w / pixelRect.width : 1f;
+        }
+
+        /// <summary>서류 그림 픽셀(왼쪽 위 기준) → 앵커 비율.</summary>
+        private void PlaceInPixels(RectTransform rt, Rect r, Rect parent)
+        {
+            var w = Mathf.Max(1f, parent.width); var h = Mathf.Max(1f, parent.height);
+            rt.anchorMin = new Vector2((r.xMin - parent.xMin) / w, 1f - (r.yMax - parent.yMin) / h);
+            rt.anchorMax = new Vector2((r.xMax - parent.xMin) / w, 1f - (r.yMin - parent.yMin) / h);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        private static Rect Union(Rect a, Rect b)
+        {
+            if (a.width <= 0f || a.height <= 0f) return b;
+            if (b.width <= 0f || b.height <= 0f) return a;
+            return Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+        }
+
+        /// <summary>
+        /// 서류 그림의 칸 하나 — 검은 띠에 이름, 그 옆 · 아래에 내용, (물품이면) 그림 칸에 물품 그림.
+        /// 이름을 누르면 세부 정보 창이 뜨고, 칸의 나머지를 누르면 고른다.
+        /// </summary>
+        private Row BuildPaperRow(ClueDefinition clue, PaperSlot slot, RectTransform page, bool isLead)
+        {
+            var row = new Row { clue = clue, isLead = isLead };
+            var hasImage = slot.image.width > 0f && slot.image.height > 0f;
+            var u = Union(Union(hasImage ? slot.image : default, slot.title), slot.text);
+            var pageRect = new Rect(0f, 0f, pageSize.x, pageSize.y);
+
+            var rt = NewRect((isLead ? "Lead_" : "Evidence_") + clue.Id, page);
+            PlaceInPixels(rt, u, pageRect);
+            row.rt = rt;
+            row.bg = rt.gameObject.AddComponent<Image>();
+            row.bg.sprite = panelSprite; row.bg.type = Image.Type.Sliced;
+            row.bg.color = new Color(0f, 0f, 0f, 0f);
+
+            // 고른 표시 — 물품은 그림 칸 둘레, 정황은 이름 띠 둘레.
+            var frameTarget = hasImage ? slot.image : slot.title;
+            var frame = NewImage("Frame", rt, new Color(0f, 0f, 0f, 0f));
+            PlaceInPixels(frame.rectTransform, frameTarget, u);
+            frame.rectTransform.offsetMin = new Vector2(-6f, -6f); frame.rectTransform.offsetMax = new Vector2(6f, 6f);
+            if (frameSprite != null) { frame.sprite = frameSprite; frame.type = Image.Type.Sliced; }
+            frame.raycastTarget = false;
+            row.frame = frame;
+
+            // 고른 칸 둘레에서 천천히 점멸하는 빛 (테두리 뒤).
+            var glow = NewImage("PickGlow", rt, pickGlowColor);
+            PlaceInPixels(glow.rectTransform, frameTarget, u);
+            glow.rectTransform.offsetMin = new Vector2(-22f, -22f); glow.rectTransform.offsetMax = new Vector2(22f, 22f);
+            glow.sprite = SoftGlowSprite(); glow.type = Image.Type.Sliced;
+            glow.raycastTarget = false;
+            glow.transform.SetSiblingIndex(frame.transform.GetSiblingIndex());
+            glow.gameObject.SetActive(false);
+            row.glow = glow;
+
+            if (hasImage && clue.Icon != null)
+            {
+                // 2026-12-16 제작자: 그림이 떠 보이지 않게 — 칸보다 살짝 크게, 가장자리는 부드럽게 날린다.
+                var slotRt = NewRect("IconSlot", rt);
+                PlaceInPixels(slotRt, slot.image, u);
+                var sp = clue.Icon;
+                var tex = sp.texture;
+                var raw = NewRect("Icon", slotRt).gameObject.AddComponent<RawImage>();
+                raw.texture = tex;
+                var tr = sp.textureRect;
+                var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+                raw.uvRect = uv;
+                raw.raycastTarget = false;
+                if (iconSoftEdge != null)
+                {
+                    var mat = new Material(iconSoftEdge);
+                    mat.SetVector("_UvRect", new Vector4(uv.x, uv.y, uv.width, uv.height));
+                    mat.SetFloat("_Feather", iconFeather);
+                    raw.material = mat;
+                }
+                // 칸에 비율을 지켜 꽉 맞춘 뒤 iconScale 만큼 키운다.
+                var ir = raw.rectTransform;
+                ir.anchorMin = ir.anchorMax = new Vector2(0.5f, 0.5f);
+                var sw = slot.image.width; var sh = slot.image.height;
+                var aspect = tr.width / Mathf.Max(1f, tr.height);
+                var w = sw; var h = sw / aspect;
+                if (h < sh) { h = sh; w = sh * aspect; }   // 덮기 — 빈 띠가 생기지 않게
+                ir.sizeDelta = new Vector2(w, h) * iconScale * PixelToLocal(slotRt, slot.image);
+                ir.anchoredPosition = Vector2.zero;
+            }
+
+            // 이름 — 검은 띠 안. 누르면 세부 정보.
+            var name = NewText("Name", rt, NameOf(clue), paperTitleSize, paperTitleColor, TextAlignmentOptions.MidlineLeft);
+            PlaceInPixels(name.rectTransform, slot.title, u);
+            name.rectTransform.offsetMin = new Vector2(14f, 0f); name.rectTransform.offsetMax = new Vector2(-10f, 0f);
+            name.fontStyle = FontStyles.Bold;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.enableAutoSizing = true; name.fontSizeMin = paperTitleSize * 0.7f; name.fontSizeMax = paperTitleSize;
+            name.raycastTarget = true;
+            if (titleMaterial != null) name.fontSharedMaterial = titleMaterial;
+            var nameRelay = name.gameObject.AddComponent<ClickRelay>();
+            nameRelay.Clicked += e =>
+            {
+                if (_replacing || ConfirmOpen || (group != null && !group.interactable)) return;
+                ReadRequested?.Invoke(row.clue);
+            };
+            nameRelay.HoverChanged += on =>
+            {
+                var ok = on && (group == null || group.interactable) && !_replacing;
+                name.color = ok ? paperTitleHover : paperTitleColor;
+                name.fontStyle = ok ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
+            };
+
+            // 내용 뒤에 옅은 종이빛 — 질감 · 얼룩 위에서도 글이 읽히게 (2026-12-16 제작자: 살짝 글로우).
+            if (excerptHalo.a > 0.01f)
+            {
+                var halo = NewImage("TextHalo", rt, excerptHalo);
+                PlaceInPixels(halo.rectTransform, slot.text, u);
+                halo.rectTransform.offsetMin = new Vector2(-10f, -10f); halo.rectTransform.offsetMax = new Vector2(10f, 6f);
+                halo.sprite = SoftFillSprite(); halo.type = Image.Type.Sliced;
+                halo.raycastTarget = false;
+            }
+
+            // 내용 — 강조 구간은 밑줄.
+            row.excerptSource = _inventory != null ? _inventory.TooltipOf(clue) : clue.Tooltip;
+            var ex = NewText("Excerpt", rt, string.Empty, paperExcerptSize, inkColor, TextAlignmentOptions.TopLeft);
+            PlaceInPixels(ex.rectTransform, slot.text, u);
+            ex.rectTransform.offsetMin = new Vector2(10f, 0f); ex.rectTransform.offsetMax = new Vector2(-10f, 0f);
+            ex.textWrappingMode = TextWrappingModes.Normal;
+            ex.overflowMode = TextOverflowModes.Ellipsis;
+            ex.lineSpacing = 10f;
+            ex.characterSpacing = -0.5f;
+            // 칸이 좁아 한 문장이 넘치면 글자를 조금 줄여 끝까지 보이게.
+            ex.enableAutoSizing = true; ex.fontSizeMin = paperExcerptSize * 0.8f; ex.fontSizeMax = paperExcerptSize;
+            ex.wordSpacing = 2f;
+            if (excerptMaterial != null) ex.fontSharedMaterial = excerptMaterial;
+            row.excerpt = ex;
+
+            // 선이 붙는 곳 — 두 서류 사이(골) 쪽 끝, 이름 띠 높이.
+            var towardGutterRight = isLead == leadsOnLeft;
+            var anchor = NewRect("LinkAnchor", rt);
+            var ty = 1f - ((slot.title.center.y - u.yMin) / Mathf.Max(1f, u.height));
+            anchor.anchorMin = anchor.anchorMax = new Vector2(towardGutterRight ? 1f : 0f, ty);
+            anchor.sizeDelta = Vector2.zero;
+            row.anchor = anchor;
+
+            Hook(rt.gameObject, row);
+            return row;
         }
 
         // ---------------------------------------------------------------- Evidence 행
@@ -577,9 +977,10 @@ namespace ItIsYou.UI
             {
                 var r = _rows[i];
                 var on = IsPicked(r);
-                if (r.bg != null) r.bg.color = on ? selectedRow : new Color(0f, 0f, 0f, 0f);
-                if (r.frame != null) r.frame.color = on ? selected : available;
-                if (r.excerpt != null) r.excerpt.text = Excerpt(r.excerptSource, on ? selected : available);
+                if (r.bg != null) r.bg.color = on ? (paperLayout ? paperSelectedRow : selectedRow) : new Color(0f, 0f, 0f, 0f);
+                if (r.glow != null) r.glow.gameObject.SetActive(on);
+                if (r.frame != null) r.frame.color = on ? selected : (paperLayout ? new Color(0f, 0f, 0f, 0f) : available);
+                if (r.excerpt != null) r.excerpt.text = paperLayout ? FirstSentence(r.excerptSource, on ? selected : available) : Excerpt(r.excerptSource, on ? selected : available);
             }
         }
 
@@ -587,6 +988,14 @@ namespace ItIsYou.UI
         /// 툴팁의 강조 구간(&lt;hl&gt;)을 밑줄로 보여 준다 — 이 단서의 '쓸 만한 곳'이다.
         /// 강조 구간이 없는 물품은 첫 줄만. 서류철은 훑어보는 곳이고, 전문은 우클릭으로 연다.
         /// </summary>
+        /// <summary>종이 서류철 — 내용 전부(넘치면 말줄임), 강조 구간은 밑줄 (2026-12-16).</summary>
+        private static string FullExcerpt(string tooltip, Color hl)
+        {
+            if (string.IsNullOrEmpty(tooltip)) return string.Empty;
+            var hex = ColorUtility.ToHtmlStringRGB(hl);
+            return tooltip.Replace("<hl>", $"<color=#{hex}><u>").Replace("</hl>", "</u></color>");
+        }
+
         private static string Excerpt(string tooltip, Color hl)
         {
             if (string.IsNullOrEmpty(tooltip)) return string.Empty;
@@ -603,10 +1012,63 @@ namespace ItIsYou.UI
             return first.Replace("<hl>", string.Empty).Replace("</hl>", string.Empty);
         }
 
+        /// <summary>
+        /// 종이 서류철 — 첫 문장만, 나머지가 있으면 다음 줄에 '…' (2026-12-16 제작자). 강조 구간은 밑줄.
+        /// </summary>
+        private static string FirstSentence(string tooltip, Color hl)
+        {
+            if (string.IsNullOrEmpty(tooltip)) return string.Empty;
+            var paras = tooltip.Replace("\r", string.Empty).Split('\n');
+            int idx = -1;
+            for (int i = 0; i < paras.Length; i++) if (!string.IsNullOrWhiteSpace(paras[i])) { idx = i; break; }
+            if (idx < 0) return string.Empty;
+            var first = paras[idx].Trim();
+
+            var cut = -1;
+            for (int i = 0; i < first.Length; i++)
+            {
+                var c = first[i];
+                if (c != '.' && c != '?' && c != '!' && c != '…') continue;
+                var j = i;
+                while (j + 1 < first.Length && (first[j + 1] == '.' || first[j + 1] == '…' || first[j + 1] == '?' || first[j + 1] == '!')) j++;
+                if (j + 1 >= first.Length || first[j + 1] == ' ' || first[j + 1] == '<') { cut = j + 1; break; }
+                i = j;
+            }
+            var sentence = cut > 0 ? first.Substring(0, cut) : first;
+            var rest = cut > 0 ? first.Substring(cut).Replace("</hl>", string.Empty).Trim() : string.Empty;
+            var more = rest.Length > 0;
+            for (int i = idx + 1; i < paras.Length && !more; i++) if (!string.IsNullOrWhiteSpace(paras[i])) more = true;
+
+            // 강조 구간이 문장 가운데서 잘렸으면 닫아 준다.
+            var open = CountOf(sentence, "<hl>") - CountOf(sentence, "</hl>");
+            if (open > 0) sentence += "</hl>";
+
+            var hex = ColorUtility.ToHtmlStringRGB(hl);
+            sentence = sentence.Replace("<hl>", $"<color=#{hex}><u>").Replace("</hl>", "</u></color>");
+            return more ? sentence + "\n…" : sentence;
+        }
+
+        private static int CountOf(string s, string sub)
+        {
+            int n = 0, at = 0;
+            while ((at = s.IndexOf(sub, at, StringComparison.Ordinal)) >= 0) { n++; at += sub.Length; }
+            return n;
+        }
+
         private void LateUpdate()
         {
             // 레이아웃이 한 박자 늦게 잡히는 경우가 있어, 선이 떠 있는 동안은 매 프레임 맞춘다.
             if (_pickedEvidence != null && _pickedLead != null) UpdateConnector();
+
+            // 고른 칸 둘레의 빛이 천천히 점멸한다.
+            var k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / Mathf.Max(0.2f, pickGlowPeriod));
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                var g = _rows[i].glow;
+                if (g == null || !g.gameObject.activeSelf) continue;
+                var c = pickGlowColor; c.a *= Mathf.Lerp(0.25f, 0.85f, k);
+                g.color = c;
+            }
         }
 
         /// <summary>
@@ -645,6 +1107,7 @@ namespace ItIsYou.UI
 
         private float GutterX()
         {
+            if (gutter != null) return overlay.InverseTransformPoint(gutter.position).x;
             if (evidencePage == null || leadsPage == null) return 0f;
             var a = new Vector3[4]; var b = new Vector3[4];
             evidencePage.GetWorldCorners(a);
@@ -713,7 +1176,12 @@ namespace ItIsYou.UI
                 if (t?.root == null) continue;
                 var locked = i >= _slots.Length;
                 var filled = !locked && _slots[i] != null;
-                if (t.title != null) t.title.text = filled ? "〈" + NameOfId(_slots[i]) + "〉" : string.Empty;
+                // 2026-12-16 빈 칸에도 '비어 있음'을 옅게 적어 칸이 보이게.
+                if (t.title != null)
+                {
+                    t.title.text = filled ? "〈" + NameOfId(_slots[i]) + "〉" : (locked ? string.Empty : emptyTabText);
+                    var c = t.title.color; c.a = filled ? 1f : 0.45f; t.title.color = c;
+                }
                 if (t.lens != null) t.lens.enabled = filled;
                 if (t.button != null) t.button.interactable = filled;
                 if (t.barFrame != null) t.barFrame.color = _replacing && filled ? selected : new Color(0f, 0f, 0f, 0f);

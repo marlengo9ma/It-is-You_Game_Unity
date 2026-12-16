@@ -50,14 +50,14 @@ namespace ItIsYou.UI
 
         public void SetInteractable(bool value)
         {
+            // 2026-12-14 제작자: 잠가도 모양은 그대로 둔다(흐려지지 않게) — 누르는 것만 막는다.
             _interactable = value;
             if (root != null)
             {
-                root.interactable = value;
-                root.blocksRaycasts = value && !_animating;   // 바뀌는 동안은 누를 수 없다
-                root.alpha = value ? 1f : 0.45f;
+                root.interactable = true;
+                root.blocksRaycasts = value && !_animating;   // 바뀌는 동안 · 대사 중에는 누를 수 없다
+                root.alpha = 1f;
             }
-            for (int i = 0; i < _pool.Count; i++) _pool[i].SetLocked(!value);
         }
 
         /// <summary>
@@ -69,17 +69,8 @@ namespace ItIsYou.UI
         /// </summary>
         public void SetInteractableExcept(ChoiceTone keepEnabled)
         {
-            if (root != null)
-            {
-                root.interactable = true;
-                root.blocksRaycasts = true;
-                root.alpha = 1f;
-            }
-            for (int i = 0; i < _pool.Count; i++)
-            {
-                if (!_pool[i].gameObject.activeSelf) continue;
-                _pool[i].SetLocked(_pool[i].Tone != keepEnabled);
-            }
+            // 2026-12-14 제작자: 대사 중에 강압 선택지만 열어 두던 규칙을 없앴다 — 대사 중에는 모두 잠긴다.
+            SetInteractable(false);
         }
 
         public void Rebuild(IReadOnlyList<ChoiceView> choices)

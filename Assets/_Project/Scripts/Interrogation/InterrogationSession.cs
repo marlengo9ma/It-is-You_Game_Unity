@@ -355,8 +355,10 @@ namespace ItIsYou.Interrogation
         /// <summary>대사 중 밑줄 구간을 클릭해 증언을 수집한다.</summary>
         public bool CollectTestimony(ClueDefinition clue, string key = null)
         {
-            if (IsOver || clue == null) return false;
-            Idle.Restart();
+            // 2026-12-16 제작자: 마지막 토큰으로 고른 선택지의 대사(예: 세피 강압 3회 '…튕겨나간 거 아닐까…')는
+            // 토큰이 다 떨어져 심문이 끝난 것으로 표시된 뒤에도 화면에 나온다 — 그 대사의 밑줄도 집을 수 있어야 한다.
+            if (clue == null) return false;
+            if (!IsOver) Idle.Restart();
             // 2026-11-30 — 같은 심증을 다른 자리에서 다시 집으면 부수 문단이 하나 덧붙는다.
             return _inventory.Collect(clue, key);
         }
@@ -367,7 +369,7 @@ namespace ItIsYou.Interrogation
         /// </summary>
         public bool CollectReaction(InterrogationLogEntry entry, ClueDefinition clue, string key = null)
         {
-            if (IsOver || entry == null || clue == null) return false;
+            if (entry == null || clue == null) return false;   // 2026-12-16 끝난 뒤 나오는 마지막 대사의 반응도 집을 수 있다
             if (entry.ReactionCollected) return false;
 
             var cue = entry.Line?.Reaction;
@@ -378,7 +380,7 @@ namespace ItIsYou.Interrogation
 
             entry.ReactionCollected = true;
             entry.ReactionMissed = false;
-            Idle.Restart();
+            if (!IsOver) Idle.Restart();
             return true;
         }
 

@@ -30,7 +30,7 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 0
-  collectionStage: {fileID: 21300000, guid: 410b0c554dfd5a44ab872c913e7e12c0, type: 3}
+  collectionStage: {fileID: 21300000, guid: 11706b68986161045a3a8a3aaeba7418, type: 3}
   collectionStagePlace:
     offset: {x: 0, y: 0}
     scale: 1
@@ -42,13 +42,21 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 1
-  deductionDesk: {fileID: 0}
+  deductionDesk: {fileID: 21300000, guid: ae7e729f8f640b845a579003f995dc5b, type: 3}
   deductionDeskPlace:
     offset: {x: 0, y: 0}
     scale: 1
     flipX: 0
     preserveAspect: 0
   dossierPaper: {fileID: 0}
+  dossierLeadsBack: {fileID: 21300000, guid: 7a713f24329beb3448e8bda20f89e225, type: 3}
+  dossierLeadsF1: {fileID: 21300000, guid: 43b88f9b48b504147b586683e1a657ab, type: 3}
+  dossierLeadsF2: {fileID: 21300000, guid: 5d5648d6233bb47449cae2c494f858b7, type: 3}
+  dossierEvidenceBack: {fileID: 21300000, guid: 05457838313bf4d478c8ea14e905bd3b, type: 3}
+  dossierEvidenceF1: {fileID: 21300000, guid: fd690e8b75099084db55099766f34c13, type: 3}
+  dossierEvidenceF2: {fileID: 21300000, guid: 9175cd4be10c34647944d816cf4714ad, type: 3}
+  deductionTexMultiply: {fileID: 21300000, guid: a12166b940575e54e9d1f59a1d3158fc, type: 3}
+  deductionTexOverlay: {fileID: 21300000, guid: b85c9c89f8034a14091d85040c4d3bd2, type: 3}
   sepiTalk: {fileID: 21300000, guid: 08b21a8f29ff1e048a776bba4d3014f8, type: 3}
   sepiTalkPlace:
     offset: {x: 0, y: 0}
@@ -65,6 +73,9 @@ MonoBehaviour:
   sepiLive2D: {fileID: 6974404175715112813, guid: fd9b7930309a3d14eb63260843aba66c, type: 3}
   sepiLive2DMotions: {fileID: 11400000, guid: 9bfe55308cee1a14eb5d68205d65103a, type: 2}
   useSepiLive2D: 1
+  catLive2D: {fileID: 7075235727076059312, guid: a887e3229272e534e9e0ef843131645f, type: 3}
+  catLive2DMotions: {fileID: 11400000, guid: 4cd38381a085b9541b5a54391e3834b1, type: 2}
+  useCatLive2D: 1
   catTalk: {fileID: 21300000, guid: 5fc39e4f374dada4dba68b26bf52f4e1, type: 3}
   catTalkPlace:
     offset: {x: 0, y: 0}
@@ -90,9 +101,9 @@ MonoBehaviour:
     scale: 1.6
     flipX: 0
     preserveAspect: 1
-  speechBoxTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
-  speechBoxAlpha: 0.85
-  speechBoxInnerAlpha: 0.6
+  speechBoxTint: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+  speechBoxAlpha: 0.94
+  speechBoxInnerAlpha: 0.86
   notebookInner: {fileID: 0}
   notebook: {fileID: 21300000, guid: 78ff80d3aba42b04382ae8b236345a53, type: 3}
   speechBubble: {fileID: 21300000, guid: d80f5e79c2b17cf4a9113d01e976db7d, type: 3}
@@ -130,8 +141,9 @@ MonoBehaviour:
   chapterPlate: {fileID: 21300000, guid: 59bd0c41879d17f4688bf00d21a96f08, type: 3}
   recallOverlay: {fileID: 21300000, guid: 1b05f5c60b56f254fa9c3c9efc14dd76, type: 3}
   interrogationOutside: {fileID: 21300000, guid: e1eef2211a0aa1a4d872df838f7e013a, type: 3}
+  collectionOutside: {fileID: 0}
   interrogationRoom: {fileID: 21300000, guid: 277e4621da90e3845b46f2fc0efff73c, type: 3}
-  interrogationTableFront: {fileID: 21300000, guid: 4e69b1d884e3f044bae786962022e7dc, type: 3}
+  interrogationTableFront: {fileID: 21300000, guid: 22e9798bc9229e0448bcd252468b7cdf, type: 3}
   frameCornerTopRight: {fileID: 21300000, guid: e446351b670fb774c90520b506d2c37d, type: 3}
   frameBottom: {fileID: 21300000, guid: 2da7e11eb720ebd47ac2a2d0406feb6e, type: 3}
   autoTrackOff: {fileID: 21300000, guid: 7c0c5f61148427040aa44cae798b0ac0, type: 3}
@@ -140,6 +152,8 @@ MonoBehaviour:
   autoKnobOn: {fileID: 21300000, guid: 5358f1b89c9e68840953687d7e7ea858, type: 3}
   skipIconOn: {fileID: 21300000, guid: 7a66785a257827a419a662f98d72dcb7, type: 3}
   skipIconOff: {fileID: 21300000, guid: 1eaf26a00e647e84293066a6feef97b0, type: 3}
+  clueCutInCharacter: {fileID: 0}
+  clueCutInStripe: {fileID: 0}
   hotspotFrame: {fileID: 21300000, guid: 1a8f9d6d6c3cc94488ed703eebc06c1c, type: 3}
   namePlate: {fileID: 21300000, guid: 63cbd7a9b040e33488474271daf00cad, type: 3}
   progressPlate: {fileID: 21300000, guid: 615e827808444684b9bd408224d72868, type: 3}
@@ -195,9 +209,14 @@ MonoBehaviour:
     flipX: 0
     preserveAspect: 1
   penCursor: {fileID: 2800000, guid: 4eb2c5a6cbd1b6445a1c2f0d2542f439, type: 3}
-  eyeCursor: {fileID: 2800000, guid: d0857631339cecf4fb45d1eead8d209e, type: 3}
+  eyeCursor: {fileID: 2800000, guid: 2425a0d89e890b2489743292dcae17c5, type: 3}
   eyeCursorBlink: {fileID: 0}
+  eyeCursorFrames:
+  - {fileID: 2800000, guid: 2425a0d89e890b2489743292dcae17c5, type: 3}
+  - {fileID: 2800000, guid: 64c175d130ad92940a56a2cf7f4f8439, type: 3}
+  - {fileID: 2800000, guid: b9c1fc0a09a1a1243b8b91dc8bc6c88c, type: 3}
+  - {fileID: 2800000, guid: 239addf54e5a82f4497855ee7d97c32e, type: 3}
   reactionCursor: {fileID: 0}
   penHotspot: {x: 1, y: 1}
-  eyeHotspot: {x: 1, y: 1}
+  eyeHotspot: {x: 32, y: 32}
   reactionHotspot: {x: 1, y: 1}

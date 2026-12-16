@@ -317,8 +317,28 @@ namespace ItIsYou.Interrogation
                 return;
             }
 
+            var isNew = _inventory != null && !_inventory.Has(clue.Id);
             if (_session.CollectTestimony(clue, clueId))
+            {
                 dialogue.NotifyCollected(clueId);
+                if (isNew) PlayCutIn();
+            }
+        }
+
+        /// <summary>새 정황 · 실마리를 얻었다 — 컷인 연출. 그동안 무반응 타이머도 멈춘다 (2026-12-16 제작자).</summary>
+        private void PlayCutIn()
+        {
+            if (ClueCutIn.Instance == null || ClueCutIn.Playing) return;
+            StartCoroutine(CutInRoutine());
+        }
+
+        private IEnumerator CutInRoutine()
+        {
+            var session = _session;
+            session?.Idle.Hold();
+            var running = ClueCutIn.Instance.Play();
+            if (running != null) yield return running;
+            session?.Idle.Release();
         }
 
         /// <summary>
@@ -371,7 +391,8 @@ namespace ItIsYou.Interrogation
         /// </summary>
         public void TryCollectReaction()
         {
-            if (!IsRunning || !dialogue.ReactionWindowOpen) return;
+            // 2026-12-16: 토큰이 다 떨어져 끝난 것으로 표시된 뒤에도 마지막 대사의 반응은 집을 수 있다.
+            if (_session == null || !dialogue.ReactionWindowOpen) return;
 
             var line = dialogue.CurrentLine;
             if (line == null || !line.HasReaction) return;
@@ -380,10 +401,12 @@ namespace ItIsYou.Interrogation
             if (clue == null) return;
 
             var entry = _session.Log.Append(line, _session.Suspect.Id, null);
+            var isNew = _inventory != null && !_inventory.Has(clue.Id);
             if (_session.CollectReaction(entry, clue, line.Reaction.ClueId))
             {
                 dialogue.NotifyCollected(line.Reaction.ClueId);
                 _characterView?.SetReactionCollectable(false);
+                if (isNew) PlayCutIn();
             }
         }
 
@@ -398,8 +421,8 @@ namespace ItIsYou.Interrogation
         private IEnumerator RunStep(InterrogationStep step, ChoiceTone? tone)
         {
             _busy = true;
-            // 말하는 도중에 끼어드는 행동은 강압에 해당한다. 그래서 강압 선택지만 살려 둔다.
-            if (choiceList != null) choiceList.SetInteractableExcept(ChoiceTone.Aggressive);
+            // 대사가 나오는 동안에는 선택지를 모두 잠근다 (2026-12-14 제작자: 강압 선택지만 열어 두던 규칙 제거). 모양은 그대로.
+            if (choiceList != null) choiceList.SetInteractable(false);
 
             // 대사가 나오는 동안에는 무반응 타이머를 멈춘다. 읽는 시간은 플레이어의 침묵이 아니다.
             _session.Idle.Hold();

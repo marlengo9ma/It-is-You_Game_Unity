@@ -245,6 +245,9 @@ MonoBehaviour:
   selectedMark: {fileID: 3399749747638275039}
   alwaysShowLabel: 1
   hoverSortingOffset: 5
+  popGlowColor: {r: 1, g: 0.82, b: 0.42, a: 1}
+  popScale: 1.12
+  popSeconds: 0.9
 --- !u!1 &3166036518233925154
 GameObject:
   m_ObjectHideFlags: 0

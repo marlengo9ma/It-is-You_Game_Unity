@@ -52,45 +52,73 @@ namespace ItIsYou.UI
         [SerializeField] private float fadeOutSeconds = 0.3f;
 
         private bool _on;
+        private bool _reactionOn, _textOn;   // 인물 반응 창 · 밑줄 글 (2026-12-16)
         private float _alpha;
         private RectTransform _lit;
         private Target _target;
         private readonly List<Canvas> _raised = new List<Canvas>();
         private readonly Dictionary<Graphic, Color> _tinted = new Dictionary<Graphic, Color>();
 
-        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen;
+        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen || ClueCutIn.Playing;
 
         private void Awake()
         {
-            if (dialogue != null) dialogue.ReactionWindowChanged += OnWindow;
+            if (dialogue != null)
+            {
+                dialogue.ReactionWindowChanged += OnWindow;
+                dialogue.TextCollectChanged += OnText;
+            }
             SetDim(0f);
         }
 
         private void OnDestroy()
         {
-            if (dialogue != null) dialogue.ReactionWindowChanged -= OnWindow;
+            if (dialogue != null)
+            {
+                dialogue.ReactionWindowChanged -= OnWindow;
+                dialogue.TextCollectChanged -= OnText;
+            }
         }
 
         private void OnWindow(bool open, string clueId)
         {
-            if (!open) { _on = false; return; }
+            if (!open) { _reactionOn = false; Refresh(true); return; }
             var id = interrogation != null ? interrogation.StagedSuspectId : null;
             if (string.IsNullOrEmpty(id)) return;
             _lit = null; _target = null;
             foreach (var t in targets) if (t != null && t.suspectId == id) { _lit = t.keepLit; _target = t; break; }
-            _on = true;
-            Raise();
+            _reactionOn = true;
+            Refresh(true);
+        }
+
+        /// <summary>밑줄 글(정황)을 집을 수 있는 동안 — 화면을 어둡게 하고 글 상자만 밝게 남긴다 (2026-12-16 제작자).</summary>
+        private void OnText(bool open)
+        {
+            _textOn = open;
+            Refresh(true);
+        }
+
+        /// <summary>켜야 하는지 다시 본다. 밝게 남길 것이 바뀌었으면 다시 올린다.</summary>
+        private void Refresh(bool relift)
+        {
+            var want = (_reactionOn || _textOn) && !Halted;
+            if (want && (!_on || relift)) Raise();
+            _on = want;
         }
 
         private void Update()
         {
-            if (_on)
+            // 인물 반응만 떠 있을 때는 아무 곳이나 누르면 걷힌다(예전과 같다). 밑줄 글은 그 순간이 끝날 때까지 남는다.
+            // 단, 집을 수 있는 동안(최소 3초)은 누름에 걷히지 않는다 — 선택지를 누른 그 순간에 창이 열리면 바로 걷혀 버리던 문제 (2026-12-16 고양이).
+            if (_reactionOn && !_textOn && (dialogue == null || !dialogue.CollectLocked))
             {
                 var mouse = Mouse.current;
-                if (Halted || (mouse != null && mouse.leftButton.wasPressedThisFrame)) _on = false;
+                if (mouse != null && mouse.leftButton.wasPressedThisFrame && !Halted) _reactionOn = false;
             }
+            Refresh(false);
 
             UpdateClip();
+            KeepRaised();
 
             var target = _on ? dimAlpha : 0f;
             var seconds = _on ? fadeInSeconds : (Halted ? 0.05f : fadeOutSeconds);
@@ -121,12 +149,15 @@ namespace ItIsYou.UI
         {
             Lower();
             if (dim == null) return;
-            var root = dim.GetComponentInParent<Canvas>(true);
+            // 꺼진 상태에서 정렬 덮어쓰기를 켜면 켜질 때 풀려 버린다 — 판을 먼저 켜 둔다(투명한 채로) (2026-12-16 고양이).
+            if (!dim.gameObject.activeSelf) { dim.alpha = 0f; dim.gameObject.SetActive(true); }
+            var parent = dim.transform.parent;
+            var root = parent != null ? parent.GetComponentInParent<Canvas>(true) : null;
             root = root != null ? root.rootCanvas : null;
             var baseOrder = root != null ? root.sortingOrder : 0;
             var layer = root != null ? root.sortingLayerID : 0;
             Lift(dim.transform, baseOrder + 10, layer);
-            if (_lit != null)
+            if (_reactionOn && _lit != null)
             {
                 Lift(_lit, baseOrder + 11, layer);
                 if (_target != null && _target.clipBelow != null)
@@ -137,14 +168,19 @@ namespace ItIsYou.UI
                     UpdateClip();
                 }
             }
-            if (_target != null)
+            if (_reactionOn && _target != null)
                 foreach (var g in _target.inFront)
                 {
                     if (g == null || !g.isActiveAndEnabled) continue;
                     Lift(g.transform, baseOrder + 12, layer);
                     if (!_tinted.ContainsKey(g)) _tinted[g] = g.color;
                 }
-            if (bubble != null) Lift(bubble, baseOrder + 13, layer);
+            if (_reactionOn && bubble != null) Lift(bubble, baseOrder + 13, layer);
+            if (_textOn && dialogue != null)
+            {
+                var panel = dialogue.ActiveTextPanel;
+                if (panel != null && !(_reactionOn && panel == bubble)) Lift(panel, baseOrder + 13, layer);
+            }
         }
 
         private void Lift(Transform t, int order, int layer)
@@ -156,6 +192,21 @@ namespace ItIsYou.UI
             c.sortingLayerID = layer;
             c.sortingOrder = order;
             _raised.Add(c);
+            _orders[c] = order;
+        }
+
+        private readonly Dictionary<Canvas, int> _orders = new Dictionary<Canvas, int>();
+
+        /// <summary>올린 것이 도중에 꺼졌다 켜지면 정렬 덮어쓰기가 풀린다 — 켜져 있는 동안 매번 다시 건다.</summary>
+        private void KeepRaised()
+        {
+            if (!_on) return;
+            foreach (var c in _raised)
+            {
+                if (c == null || !c.isActiveAndEnabled) continue;
+                if (!c.overrideSorting) c.overrideSorting = true;
+                if (_orders.TryGetValue(c, out var o) && c.sortingOrder != o) c.sortingOrder = o;
+            }
         }
 
         private RectMask2D _clip;
@@ -163,7 +214,7 @@ namespace ItIsYou.UI
         // 밝게 올린 인물은 테이블보다 위에 그려지므로, 테이블 윗면 아래는 잘라 낸다(그 아래는 어두운 원래 그림이 보인다).
         private void UpdateClip()
         {
-            if (_clip == null || !_clip.enabled || _target == null || _target.clipBelow == null || _lit == null) return;
+            if (_clip == null || !_clip.enabled || !_reactionOn || _target == null || _target.clipBelow == null || _lit == null) return;
             var cb = _target.clipBelow;
             var world = cb.TransformPoint(new Vector3(cb.rect.center.x, cb.rect.yMin + cb.rect.height * _target.clipBelowY, 0f));
             var local = _lit.InverseTransformPoint(world);
@@ -177,6 +228,7 @@ namespace ItIsYou.UI
             if (_clip != null) _clip.enabled = false;
             foreach (var c in _raised) if (c != null) c.overrideSorting = false;
             _raised.Clear();
+            _orders.Clear();
             foreach (var kv in _tinted) if (kv.Key != null) kv.Key.color = kv.Value;
             _tinted.Clear();
         }

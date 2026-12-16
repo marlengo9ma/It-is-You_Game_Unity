@@ -134,6 +134,7 @@ namespace ItIsYou.Deduction
             if (dossier != null)
             {
                 dossier.Open(inventory, chapter.FirstRoundSuspects, _session.MaxHypotheses, ItIsYou.Core.ChapterHud.ClockText ?? chapter.SceneClock, chapter.SceneLocation);
+                dossier.SetDate(chapter.SceneDate);   // 2026-12-16 시간 판의 날짜 줄
                 dossier.SetInk(_session.InkCapacity, _session.Ink);
             }
 

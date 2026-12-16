@@ -21,6 +21,8 @@ namespace ItIsYou.Core
         [SerializeField] private InterrogationController interrogation;
         [SerializeField] private DialoguePresenter dialogue;
         [SerializeField] private CharacterClickTarget characterClickTarget;
+        [Tooltip("고양이(Live2D)를 눌러 정황을 집는 자리 (2026-12-16). 없어도 된다.")]
+        [SerializeField] private CharacterClickTarget catClickTarget;
         [SerializeField] private ClueTrayView clueTray;
 
         [Header("표시")]
@@ -73,6 +75,8 @@ namespace ItIsYou.Core
 
             if (characterClickTarget != null && interrogation != null)
                 characterClickTarget.ReactionClicked += interrogation.TryCollectReaction;
+            if (catClickTarget != null && interrogation != null)
+                catClickTarget.ReactionClicked += interrogation.TryCollectReaction;
 
             if (dialogue != null)
             {
@@ -257,6 +261,8 @@ namespace ItIsYou.Core
                 endInterrogationButton.onClick.RemoveListener(OnEndInterrogation);
             if (characterClickTarget != null && interrogation != null)
                 characterClickTarget.ReactionClicked -= interrogation.TryCollectReaction;
+            if (catClickTarget != null && interrogation != null)
+                catClickTarget.ReactionClicked -= interrogation.TryCollectReaction;
             if (dialogue != null)
             {
                 dialogue.ReactionWindowChanged -= OnReactionWindowChanged;
@@ -388,6 +394,7 @@ namespace ItIsYou.Core
         private void OnReactionWindowChanged(bool open, string clueId)
         {
             characterClickTarget?.SetArmed(open);
+            catClickTarget?.SetArmed(open);
             if (open) SetStatus("지금 — 상대를 클릭하세요");
         }
 

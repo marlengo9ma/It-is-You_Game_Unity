@@ -94,6 +94,20 @@ namespace ItIsYou.Data
         [Tooltip("추론 화면의 서류 한 장(종이 질감). 9-slice 로 늘어난다. 비우면 회갈색 판.")]
         public Sprite dossierPaper;
 
+        [Header("추론 서류철 — 종이 (2026-12-16, Art/UI/Paper)")]
+        [Tooltip("정황 서류철 — 밑에 깔린 장 · 첫 장(세피 인적 사항) · 두 번째 장(고양이 인적 사항). 913×1080.")]
+        public Sprite dossierLeadsBack;
+        public Sprite dossierLeadsF1;
+        public Sprite dossierLeadsF2;
+        [Tooltip("물품(단서) 서류철 — 밑에 깔린 장 · 홀수 장 · 짝수 장(칸 배치가 반대). 913×1080.")]
+        public Sprite dossierEvidenceBack;
+        public Sprite dossierEvidenceF1;
+        public Sprite dossierEvidenceF2;
+        [Tooltip("추론 화면 위에 곱하기로 겹치는 종이 질감 · 그림자 (Phase3_Tex).")]
+        public Sprite deductionTexMultiply;
+        [Tooltip("추론 화면 위에 오버레이로 겹치는 질감 (Phase3_Over).")]
+        public Sprite deductionTexOverlay;
+
         [Header("인물 — 세피")]
         [Tooltip("사건 이전 대화 · 인트로 화면의 세피 (서 있는 전신). 약 576×994, 아래 정렬.")]
         public Sprite sepiTalk;
@@ -116,6 +130,15 @@ namespace ItIsYou.Data
         public bool useSepiLive2D = true;
 
         [Header("인물 — 검은 고양이")]
+        [Tooltip("고양이 Live2D 모델 프리팹(Cat_model.prefab). 넣으면 대화 화면 · 용의자 고르기의 고양이가 그림 대신 Live2D 로 나온다. 메뉴 It is You › 10-e 가 채운다 (2026-12-16).")]
+        public GameObject catLive2D;
+
+        [Tooltip("고양이 Live2D 의 모션 표. 메뉴 It is You › 10-e 가 만든다.")]
+        public Live2DMotionSet catLive2DMotions;
+
+        [Tooltip("끄면 고양이 Live2D 모델이 있어도 그림(catTalk)을 쓴다.")]
+        public bool useCatLive2D = true;
+
         [Tooltip("사건 이전 대화 화면의 고양이. 약 307×281.")]
         public Sprite catTalk;
         public Placement catTalkPlace = Placement.Fit;
@@ -143,11 +166,11 @@ namespace ItIsYou.Data
 
         [Header("대사창 색 (수첩 판 뒤로 손이 비쳐 보이게)")]
         [Tooltip("주인공 대사창 판에 곱하는 색. 1,1,1 이면 원래 색 — 낮출수록 어두워진다.")]
-        public Color speechBoxTint = new Color(0.78f, 0.78f, 0.78f, 1f);
+        public Color speechBoxTint = new Color(0.92f, 0.92f, 0.92f, 1f);   // 2026-12-16 제작자: 더 선명하게 (예전 0.78)
         [Tooltip("주인공 대사창의 불투명도 배율 (1 = 원래대로).")]
-        [Range(0.2f, 1f)] public float speechBoxAlpha = 0.85f;
+        [Range(0.2f, 1f)] public float speechBoxAlpha = 0.94f;   // 예전 0.85
         [Tooltip("속마음 줄일 때의 불투명도 배율 — 더 옅게.")]
-        [Range(0.1f, 1f)] public float speechBoxInnerAlpha = 0.6f;
+        [Range(0.1f, 1f)] public float speechBoxInnerAlpha = 0.86f;   // 예전 0.6
         [Tooltip("속마음 줄일 때 쓸 다른 판 그림 (선택). 비우면 같은 판을 옅게만.")]
         public Sprite notebookInner;
 
@@ -236,6 +259,8 @@ namespace ItIsYou.Data
         [Header("심문 화면 겹 (2026-12-03 — Phase3)")]
         [Tooltip("창밖 풍경. 배경 뒤에서 옆으로 흘러간다(배경의 창은 투명이어야 한다). 비우면 없음.")]
         public Sprite interrogationOutside;
+        [Tooltip("수집 화면의 창밖 풍경 (2026-12-16). 비우면 심문의 창밖 풍경을 같이 쓴다. 심문과 반대 방향으로 흐른다.")]
+        public Sprite collectionOutside;
         [Tooltip("심문 배경(창이 투명한 객실). 비우면 예전 배경.")]
         public Sprite interrogationRoom;
         [Tooltip("테이블 앞면(고양이 · 서류 포함, 나머지는 투명). 세피 앞 · 주인공 손 뒤에 놓인다. 비우면 없음.")]
@@ -260,6 +285,12 @@ namespace ItIsYou.Data
         public Sprite skipIconOn;
         [Tooltip("SKIP 아이콘 — 평소(어두움).")]
         public Sprite skipIconOff;
+
+        [Header("UI 스킨 — 새 정황 컷인 (2026-12-16)")]
+        [Tooltip("새 정황 · 실마리를 얻을 때 띠 안을 지나가는 주인공 그림(배경 투명 PNG). 비어 있으면 Art/UI/CutIn 의 [임시] 그림을 쓴다.")]
+        public Sprite clueCutInCharacter;
+        [Tooltip("컷인 띠 가운데를 가로지르는 밝은 줄(가로로 늘려 쓴다). 비어 있으면 Art/UI/CutIn 의 [임시] 그림을 쓴다.")]
+        public Sprite clueCutInStripe;
 
         [Header("UI 스킨 — 단서 수집")]
         [Tooltip("조사할 수 있는 물건 둘레 표시(흰색 — 상태에 따라 색이 입혀진다, 9-slice).")]
@@ -347,6 +378,8 @@ namespace ItIsYou.Data
         public Texture2D penCursor;
         public Texture2D eyeCursor;
         public Texture2D eyeCursorBlink;
+        [Tooltip("눈 깜빡임 커서 그림들 — 눈을 뜬 그림부터 감은 그림까지 차례로 (2026-12-16 Cursor_Eye1~4). 1>2>3>4>3>2>1 로 감았다 뜨고 잠시 뜬 채로 머문다.")]
+        public List<Texture2D> eyeCursorFrames = new List<Texture2D>();
         public Texture2D reactionCursor;
 
         [Tooltip("커서 그림의 클릭 지점 (왼쪽 위 기준 픽셀).")]
@@ -360,5 +393,6 @@ namespace ItIsYou.Data
         public Sprite CatOnTalk => catTalk != null ? catTalk : catStage;
         public Sprite SepiOnTalk => sepiTalk != null ? sepiTalk : sepiInterrogation;
         public bool HasSepiLive2D => useSepiLive2D && sepiLive2D != null;
+        public bool HasCatLive2D => useCatLive2D && catLive2D != null;
     }
 }

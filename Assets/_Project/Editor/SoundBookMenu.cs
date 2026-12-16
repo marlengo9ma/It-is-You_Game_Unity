@@ -35,6 +35,7 @@ namespace ItIsYou.EditorTools
             book.cues.Add(new SoundBook.SoundCue { note = "카툰 C1 달그락 (효과음)", trigger = SoundTrigger.ComicCut, text = "C1_2A" });
             book.cues.Add(new SoundBook.SoundCue { note = "이동 — 기차역에서 객실로 (걷는 소리)", trigger = SoundTrigger.Move, text = "객실로" });
             book.cues.Add(new SoundBook.SoundCue { note = "이동 — 화장실로 (걷는 소리)", trigger = SoundTrigger.Move, text = "화장실로" });
+            book.cues.Add(new SoundBook.SoundCue { note = "이동 — 옆 칸으로 (걷는 소리)", trigger = SoundTrigger.Move, text = "옆칸으로" });
             book.cues.Add(new SoundBook.SoundCue { note = "기차역 대화", trigger = SoundTrigger.Phase, phase = GamePhase.Prelude, bgm = SoundChange.Change, ambience = SoundChange.Change });
             book.cues.Add(new SoundBook.SoundCue { note = "객실 대화", trigger = SoundTrigger.Phase, phase = GamePhase.PreIncidentTalk, bgm = SoundChange.Change, ambience = SoundChange.Change });
             book.cues.Add(new SoundBook.SoundCue { note = "단서 수집", trigger = SoundTrigger.Phase, phase = GamePhase.ClueCollection, bgm = SoundChange.Change });

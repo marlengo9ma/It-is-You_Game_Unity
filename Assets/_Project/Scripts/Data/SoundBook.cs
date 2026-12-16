@@ -137,5 +137,13 @@ namespace ItIsYou.Data
 
         [Header("UI 효과음 (2026-12-03)")]
         public UiSounds ui = new UiSounds();
+
+        [Header("단서 · 정황을 얻을 때 (2026-12-16)")]
+        [Tooltip("새 정황 · 실마리 · 단서를 얻거나, 이미 가진 단서에 글이 덧붙거나, 강조 구절로 단서를 정리할 때 한 번.")]
+        public AudioClip clueGet;
+        [Range(0f, 1f)] public float clueGetVolume = 0.85f;
+        [Tooltip("새 정황 컷인(띠가 벌어지며 주인공이 지나가는 연출)이 시작될 때 한 번 — '띵'.")]
+        public AudioClip clueCutIn;
+        [Range(0f, 1f)] public float clueCutInVolume = 0.8f;
     }
 }

@@ -1167,6 +1167,9 @@ namespace ItIsYou.Core
         private void OnClueAdded(ClueDefinition clue)
         {
             if (clueTray != null) clueTray.Rebuild(Session.Clues);
+            // 2026-12-16: 새로 얻은 정황 · 실마리(심문에서 얻는 것)는 칸이 반짝인다. 물증은 수집 연출이 따로 있다.
+            if (clueTray != null && clue != null && clue.Kind != ClueKind.Object) clueTray.Pulse(clue.Id);
+            SoundDirector.PlayClueGet();   // 2026-12-16 연필 소리
             ClueCollected?.Invoke(clue);
         }
 
@@ -1174,6 +1177,8 @@ namespace ItIsYou.Core
         private void OnClueDetailAdded(ClueDefinition clue, int count)
         {
             if (clueTray != null) clueTray.Rebuild(Session.Clues);
+            if (clueTray != null && clue != null) clueTray.Pulse(clue.Id);
+            SoundDirector.PlayClueGet();
             ClueCollected?.Invoke(clue);
         }
 

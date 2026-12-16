@@ -36,8 +36,11 @@ namespace ItIsYou.UI
         [Tooltip("장면이 바뀌는 컷(컷의 'Wait For Click' 켜짐)이 나오기 전, 앞 컷을 보여 주며 머무는 시간(초).")]
         [SerializeField] private float readSeconds = 1.6f;
 
-        [Tooltip("페이지의 컷이 다 나온 뒤 다음 페이지로 넘어가기 전 머무는 시간(초).")]
+        [Tooltip("페이지의 컷이 다 나온 뒤 다음 페이지로 넘어가기 전 머무는 시간(초). 아래 '다음 페이지는 클릭으로'를 끄면 쓰인다.")]
         [SerializeField] private float pageHoldSeconds = 2.0f;
+
+        [Tooltip("켜면 한 페이지 안의 컷은 저절로 이어지되, 다음 페이지로는 반드시 화면을 눌러야 넘어간다 (2026-12-14 제작자).")]
+        [SerializeField] private bool clickToNextPage = true;
 
         [Header("자동 진행을 껐을 때")]
         [Tooltip("다 나온 뒤 화면을 눌러야 다음 페이지로 넘어가는가. 끄면 아래 시간만큼 머문 뒤 저절로 넘어간다.")]
@@ -131,11 +134,11 @@ namespace ItIsYou.UI
                 yield return envelope.Run(d);
                 if (d.Skipping) yield break;
             }
-            else if (autoAdvance)
+            else if (autoAdvance && !clickToNextPage)
             {
                 yield return Wait(d, pageHoldSeconds, skippable: true, hint: true);
             }
-            else if (waitClickAtEnd)
+            else if (autoAdvance || waitClickAtEnd)
             {
                 d.SetAdvanceHint(true);
                 d.ClearClicks();

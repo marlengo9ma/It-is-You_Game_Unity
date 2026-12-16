@@ -1,0 +1,410 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "Star",
+			"GroupId": "ParamGroup",
+			"Name": "Star"
+		},
+		{
+			"Id": "pet",
+			"GroupId": "ParamGroup",
+			"Name": "pet"
+		},
+		{
+			"Id": "ArmUp",
+			"GroupId": "ParamGroup",
+			"Name": "Arm Up"
+		},
+		{
+			"Id": "ArmP1",
+			"GroupId": "ParamGroup",
+			"Name": "Arm P1"
+		},
+		{
+			"Id": "ArmP2",
+			"GroupId": "ParamGroup",
+			"Name": "Arm P2"
+		},
+		{
+			"Id": "Exp_Shy",
+			"GroupId": "ParamGroup",
+			"Name": "Shy"
+		},
+		{
+			"Id": "Exp_Pail",
+			"GroupId": "ParamGroup",
+			"Name": "Pail"
+		},
+		{
+			"Id": "Exp_Shock",
+			"GroupId": "ParamGroup",
+			"Name": "Shock"
+		},
+		{
+			"Id": "Exp_Smile",
+			"GroupId": "ParamGroup",
+			"Name": "Smile"
+		},
+		{
+			"Id": "Exp_Um",
+			"GroupId": "ParamGroup",
+			"Name": "Mad"
+		},
+		{
+			"Id": "Exp_cry",
+			"GroupId": "ParamGroup",
+			"Name": "Cry"
+		},
+		{
+			"Id": "Sweat1",
+			"GroupId": "ParamGroup",
+			"Name": "Sweat 1"
+		},
+		{
+			"Id": "Sweat2",
+			"GroupId": "ParamGroup",
+			"Name": "Sweat 2"
+		},
+		{
+			"Id": "SweatAni",
+			"GroupId": "ParamGroup",
+			"Name": "Sweat Ani"
+		},
+		{
+			"Id": "SweatAni2",
+			"GroupId": "ParamGroup",
+			"Name": "Sweat Ani2"
+		},
+		{
+			"Id": "PailEft1",
+			"GroupId": "ParamGroup",
+			"Name": "Pail Eft"
+		},
+		{
+			"Id": "PailEft2",
+			"GroupId": "ParamGroup",
+			"Name": "Pail Eft2"
+		},
+		{
+			"Id": "PailEft3",
+			"GroupId": "ParamGroup",
+			"Name": "Pail Eft3"
+		},
+		{
+			"Id": "LashesL1",
+			"GroupId": "ParamGroup2",
+			"Name": "Lashes L1"
+		},
+		{
+			"Id": "LashesL2",
+			"GroupId": "ParamGroup2",
+			"Name": "Lashes L2"
+		},
+		{
+			"Id": "LashesR1",
+			"GroupId": "ParamGroup2",
+			"Name": "Lashes R1"
+		},
+		{
+			"Id": "LashesR2",
+			"GroupId": "ParamGroup2",
+			"Name": "Lashes R2"
+		},
+		{
+			"Id": "line1",
+			"GroupId": "ParamGroup2",
+			"Name": "-------"
+		},
+		{
+			"Id": "PupilL1",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil L1"
+		},
+		{
+			"Id": "PupilL2",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil L2"
+		},
+		{
+			"Id": "PupilInL1",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil In L1"
+		},
+		{
+			"Id": "PupilInL2",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil In L2"
+		},
+		{
+			"Id": "PupilR1",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil R1"
+		},
+		{
+			"Id": "PupilR2",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil R2"
+		},
+		{
+			"Id": "PupilInR1",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil In R1"
+		},
+		{
+			"Id": "PupilInR2",
+			"GroupId": "ParamGroup2",
+			"Name": "Pupil In R2"
+		},
+		{
+			"Id": "line2",
+			"GroupId": "ParamGroup2",
+			"Name": "-------2"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "ParamGroup5",
+			"Name": "각도 X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "ParamGroup5",
+			"Name": "각도 Y"
+		},
+		{
+			"Id": "ParamAngleX2",
+			"GroupId": "ParamGroup5",
+			"Name": "각도 X2"
+		},
+		{
+			"Id": "ParamAngleY2",
+			"GroupId": "ParamGroup5",
+			"Name": "각도 Y2"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "ParamGroup5",
+			"Name": "각도 Z"
+		},
+		{
+			"Id": "Exp_Um2",
+			"GroupId": "ParamGroup5",
+			"Name": "Mad2"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "ParamGroup5",
+			"Name": "왼쪽 눈 깜빡임"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "ParamGroup5",
+			"Name": "왼쪽 눈 미소"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "ParamGroup5",
+			"Name": "오른쪽 눈 깜빡임"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "ParamGroup5",
+			"Name": "BrowLY"
+		},
+		{
+			"Id": "BrowLForm",
+			"GroupId": "ParamGroup5",
+			"Name": "BrowL Form"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "ParamGroup5",
+			"Name": "BrowRY"
+		},
+		{
+			"Id": "BrowRForm",
+			"GroupId": "ParamGroup5",
+			"Name": "BrowR Form"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "ParamGroup5",
+			"Name": "눈 X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "ParamGroup5",
+			"Name": "눈 Y"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "ParamGroup5",
+			"Name": "호흡"
+		},
+		{
+			"Id": "line1a",
+			"GroupId": "ParamGroup5",
+			"Name": "-----"
+		},
+		{
+			"Id": "ParamMouthForm2",
+			"GroupId": "",
+			"Name": "X"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "입 변형"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "입 여닫기"
+		},
+		{
+			"Id": "sad",
+			"GroupId": "",
+			"Name": ":("
+		},
+		{
+			"Id": "Param",
+			"GroupId": "ParamGroup3",
+			"Name": "Hair"
+		},
+		{
+			"Id": "Param2",
+			"GroupId": "ParamGroup3",
+			"Name": "Hair2"
+		},
+		{
+			"Id": "RHair1",
+			"GroupId": "ParamGroup3",
+			"Name": "R Hair 1"
+		},
+		{
+			"Id": "RHair2",
+			"GroupId": "ParamGroup3",
+			"Name": "R Hair 2"
+		},
+		{
+			"Id": "RHair3",
+			"GroupId": "ParamGroup3",
+			"Name": "R Hair 3"
+		},
+		{
+			"Id": "RHairy1",
+			"GroupId": "ParamGroup3",
+			"Name": "R Hair y1"
+		},
+		{
+			"Id": "RHairy2",
+			"GroupId": "ParamGroup3",
+			"Name": "R Hair y2"
+		},
+		{
+			"Id": "LHair1",
+			"GroupId": "ParamGroup3",
+			"Name": "L Hair 1"
+		},
+		{
+			"Id": "LHair2",
+			"GroupId": "ParamGroup3",
+			"Name": "L Hair 2"
+		},
+		{
+			"Id": "LHair3",
+			"GroupId": "ParamGroup3",
+			"Name": "L Hair 3"
+		},
+		{
+			"Id": "LHairy1",
+			"GroupId": "ParamGroup3",
+			"Name": "L Hair y1"
+		},
+		{
+			"Id": "LHairy2",
+			"GroupId": "ParamGroup3",
+			"Name": "L Hair y2"
+		},
+		{
+			"Id": "Tail1",
+			"GroupId": "ParamGroup4",
+			"Name": "Tail 1"
+		},
+		{
+			"Id": "Tail2",
+			"GroupId": "ParamGroup4",
+			"Name": "Tail 2"
+		},
+		{
+			"Id": "Tail3",
+			"GroupId": "ParamGroup4",
+			"Name": "Tail 3"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroup",
+			"GroupId": "",
+			"Name": "Exp"
+		},
+		{
+			"Id": "ParamGroup2",
+			"GroupId": "",
+			"Name": "Eyes"
+		},
+		{
+			"Id": "ParamGroup5",
+			"GroupId": "",
+			"Name": "Angle"
+		},
+		{
+			"Id": "ParamGroup3",
+			"GroupId": "",
+			"Name": "Hair"
+		},
+		{
+			"Id": "ParamGroup4",
+			"GroupId": "",
+			"Name": "Clo"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "Part9",
+			"Name": "Cat"
+		},
+		{
+			"Id": "Part10",
+			"Name": "꼬리"
+		},
+		{
+			"Id": "Part14",
+			"Name": "이목구비"
+		},
+		{
+			"Id": "Part15",
+			"Name": "눈동자"
+		},
+		{
+			"Id": "Part18",
+			"Name": "전체"
+		},
+		{
+			"Id": "Part16",
+			"Name": "눈"
+		},
+		{
+			"Id": "Part17",
+			"Name": "코입"
+		},
+		{
+			"Id": "Part19",
+			"Name": "얼굴"
+		},
+		{
+			"Id": "Part8",
+			"Name": "귀"
+		}
+	]
+}

@@ -114,6 +114,9 @@ namespace ItIsYou.EditorTools
             }
             var recStore = Record("REC_STORE", "기차내 매점");
             var recGoods = Record("REC_GOODS", "다양한 잡화");
+            // 2026-12-16 제작자 그림 — _I 가 목록 아이콘, 큰 그림이 열람창 그림.
+            FillArt(recStore, "icon", "UI/Store_I.png");   FillArt(recStore, "closeUpImage", "UI/Store.png");
+            FillArt(recGoods, "icon", "UI/Goods_I.png");   FillArt(recGoods, "closeUpImage", "UI/Goods.png");
 
             // 예전 심증 두 개(조수의 말 · 굳는 표정)와 예전 가설 세 개는 새 목록으로 바뀌었다 — 지운다.
             foreach (var old in new[] { "Clue_TES_SAW_IT", "Clue_REA_CAT_FLINCH", "Clue_DED_PEN_UNDER_CAT", "Clue_DED_SEPI_HIDES_CAT", "Clue_DED_SPILL_MOMENT" })
@@ -260,7 +263,7 @@ namespace ItIsYou.EditorTools
             var endD3 = Ending("End_D3", "엉뚱한 근거", "GAME OVER  D-3", EndingKind.GameOver, null, TutorialScript.EndingD3Message, TutorialScript.EndingD3);
             var endD4 = Ending("End_D4", "자존감 하락 — 심문", "GAME OVER  D-4", EndingKind.GameOver, null, TutorialScript.EndingD4Message, TutorialScript.EndingD4, "1130");
             // 판 이름을 올리면 메뉴 1 · 2 에서 대본(TutorialScript.ChapterOneIntro)으로 한 번 다시 채운다 — 2026-12-13 제작자 대본 전체.
-            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro, "ch1-2026-12-13b");
+            var ch1Intro = Ending("End_Ch1Intro", "1챕터 인트로", string.Empty, EndingKind.Interlude, null, null, TutorialScript.ChapterOneIntro, "ch1-2026-12-16");   // 12-16: 옆 칸 이동에 걷는 소리
             ch1Intro.Set("showTitleCard", false);
             var endingsByName = new Dictionary<string, EndingDefinition>
             {
@@ -398,6 +401,7 @@ namespace ItIsYou.EditorTools
             chapter.Set("id", "CH_TUTORIAL")
                    .Set("displayName", "튜토리얼 — 누가 그랬지?")
                    .Set("isTutorial", true)
+                   .Set("walkBlackSeconds", 1.5f)   // 2026-12-16 제작자: 장소 이동 — 1.5초 암전 + 걷는 소리
                    // 무반응: 대사 종료 5초 뒤 타이머 시작 → 15초에 판정. 7초부터 초침 연출.
                    .Set("idleSeconds", 15f)
                    .Set("idleGraceAfterDialogueSeconds", 5f)

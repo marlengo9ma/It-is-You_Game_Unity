@@ -26,7 +26,7 @@ namespace ItIsYou.Data
         [SerializeField] private string walkToRestroom = "화장실로";
 
         [Tooltip("이동 연출에서 검은 화면이 머무는 시간(초).")]
-        [SerializeField] private float walkBlackSeconds = 2f;
+        [SerializeField] private float walkBlackSeconds = 1.5f;
 
         [Header("인트로 대화 (기차역)")]
         [Tooltip("인트로 카툰이 끝난 뒤, 기차에 오르기 전까지의 대화 — 노션 <대화 씬으로 화면 전환> 부터 튜토리얼 챕터 시작점 전까지. 배경은 기차역.")]

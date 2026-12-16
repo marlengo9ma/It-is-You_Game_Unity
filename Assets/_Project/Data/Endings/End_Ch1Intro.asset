@@ -238,7 +238,7 @@ MonoBehaviour:
     screen: 1
     cut: {fileID: 21300000, guid: f7ffe017f68c633488b4fd59297aa967, type: 3}
     effect: 0
-    walk: 
+    walk: "\uC606\uCE78\uC73C\uB85C"
     talk:
       note: "1\uCC55\uD130 \uC778\uD2B8\uB85C \uCEF7\uC52C"
       lines:
@@ -285,4 +285,4 @@ MonoBehaviour:
       endsInterrogation: 0
   showTitleCard: 0
   gameOverMessage: 
-  scriptVersion: ch1-2026-12-13b
+  scriptVersion: ch1-2026-12-16

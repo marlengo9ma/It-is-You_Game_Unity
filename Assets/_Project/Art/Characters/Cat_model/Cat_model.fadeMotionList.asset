@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 403ae2dd693bb1d4b924f6b8d206b053, type: 3}
+  m_Name: Cat_model.fadeMotionList
+  m_EditorClassIdentifier: Live2D.Cubism::Live2D.Cubism.Framework.MotionFade.CubismFadeMotionList
+  MotionInstanceIds: 88dbf9ff5edbf9ff42dbf9ff26dbf9ff0adbf9ffeedaf9ffd2daf9ffb6daf9ff9adaf9ff7edaf9ff62daf9ff46daf9ff2adaf9ff0edaf9fff2d9f9ffd6d9f9ffbad9f9ff9ed9f9ff82d9f9ff66d9f9ff4ad9f9ff2ed9f9ff12d9f9ff
+  CubismFadeMotionObjects:
+  - {fileID: 11400000, guid: 5c577bf38d4d59b4c995699926a15181, type: 2}
+  - {fileID: 11400000, guid: 30f5413a00656394fa10567c840fbfef, type: 2}
+  - {fileID: 11400000, guid: 0177cb00cc041ea47a106a7e24c2294f, type: 2}
+  - {fileID: 11400000, guid: 8ed056f28bd6f1849a76f92c16a99fff, type: 2}
+  - {fileID: 11400000, guid: 6b22ad9c92d69bc45955cb7b39ccc389, type: 2}
+  - {fileID: 11400000, guid: 8e59d95c130bbdb4c93c44ca80102996, type: 2}
+  - {fileID: 11400000, guid: 85094232e6b34104d9094656ffdf4d47, type: 2}
+  - {fileID: 11400000, guid: 72aad290a4d9cce46890c94c0916b4fe, type: 2}
+  - {fileID: 11400000, guid: 0742775362e5bbb4ca5960e9fec0b813, type: 2}
+  - {fileID: 11400000, guid: ee11e4a4d0cd12a4cb8c0c3da8203d78, type: 2}
+  - {fileID: 11400000, guid: 83874d2ebad3ef442bea82ea943a1b25, type: 2}
+  - {fileID: 11400000, guid: e2ff9262ff010dc47b525e6fcafdc6ea, type: 2}
+  - {fileID: 11400000, guid: 603f0dc33ba0db846950db5907056e7d, type: 2}
+  - {fileID: 11400000, guid: 22c6f9db82251db42970b336a65bb923, type: 2}
+  - {fileID: 11400000, guid: 88a3974d6383f1145b23c1bc4e72c99e, type: 2}
+  - {fileID: 11400000, guid: 1e901edd47461574f87051de84c1b5fb, type: 2}
+  - {fileID: 11400000, guid: 6c31d8d610a93db49b64ecaf47599ba9, type: 2}
+  - {fileID: 11400000, guid: 30ce573abaf39894d8037e7d06cb07c5, type: 2}
+  - {fileID: 11400000, guid: 8004a3e695dda064f89d23b9f21948d5, type: 2}
+  - {fileID: 11400000, guid: 9a80d5c75f47f514a8e1dac8d9bb75fe, type: 2}
+  - {fileID: 11400000, guid: 8f77d66b51d0b1e4090038895f315033, type: 2}
+  - {fileID: 11400000, guid: 86c720e8e57e63749b6a80641c1b5432, type: 2}
+  - {fileID: 11400000, guid: 64e4627994677964bb2b984c311a1b9e, type: 2}

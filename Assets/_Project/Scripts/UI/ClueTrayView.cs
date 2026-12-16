@@ -46,6 +46,8 @@ namespace ItIsYou.UI
         [SerializeField] private Image tooltipImage;
         [SerializeField] private TMP_Text tooltipImagePlaceholder;
         [SerializeField] private TMP_Text tooltipTitle;
+        [Tooltip("열람창 모양 — 물증은 그림과 함께, 정황 · 실마리 · 가설은 글만 (2026-12-16).")]
+        [SerializeField] private ReadingWindowLayout readingLayout;
         [SerializeField] private TMP_Text tooltipBody;
         [SerializeField] private ScrollRect tooltipScroll;
 
@@ -220,6 +222,7 @@ namespace ItIsYou.UI
             var promoted = _inventory.IsPromoted(clue.Id);
             var promotable = clue.IsPromotable;
 
+            if (readingLayout != null) readingLayout.SetTextOnly(clue.Kind != ClueKind.Object);
             if (tooltipTitle != null) tooltipTitle.text = clue.ReadName;
 
             if (tooltipBody != null)
@@ -253,6 +256,10 @@ namespace ItIsYou.UI
 
             RenderTooltip();
             RebuildSlotsOnly();
+            // 2026-12-16 제작자: 새 정황을 얻을 때와 같은 연출 — 컷인 뒤 목록 칸이 반짝인다.
+            if (ClueCutIn.Instance != null && !ClueCutIn.Playing) ClueCutIn.Instance.Play();
+            Pulse(_reading.Id);
+            ItIsYou.Core.SoundDirector.PlayClueGet();   // 2026-12-16 연필 소리
             CluePromoted?.Invoke(_reading);
         }
 
@@ -326,6 +333,25 @@ namespace ItIsYou.UI
         }
 
         // ---------------------------------------------------------------- 튜토리얼 하이라이트용 위치
+
+        /// <summary>
+        /// 새로 얻었거나 글이 덧붙은 단서의 칸을 반짝이게 한다 (2026-12-16 제작자).
+        /// 새 정황 컷인이 나오는 중이면 끝난 뒤에 반짝인다.
+        /// </summary>
+        public void Pulse(string clueId)
+        {
+            if (string.IsNullOrEmpty(clueId) || !isActiveAndEnabled) return;
+            StartCoroutine(PulseRoutine(clueId));
+        }
+
+        private System.Collections.IEnumerator PulseRoutine(string clueId)
+        {
+            yield return null;
+            while (ClueCutIn.Playing) yield return null;
+            var rt = SlotRectFor(clueId);
+            var slot = rt != null ? rt.GetComponent<ClueSlot>() : null;
+            if (slot != null) slot.PlayPop();
+        }
 
         /// <summary>목록에서 이 단서가 있는 칸.</summary>
         public RectTransform SlotRectFor(string clueId)

@@ -87,7 +87,7 @@ MonoBehaviour:
     ambience: 0
     ambienceClip: {fileID: 0}
     ambienceVolume: 1
-    se: {fileID: 0}
+    se: {fileID: 8300000, guid: 06a126bdf6c555742879d48c7818f3ca, type: 3}
     seVolume: 1
     fadeIn: -1
     fadeOut: -1
@@ -103,7 +103,7 @@ MonoBehaviour:
     ambience: 0
     ambienceClip: {fileID: 0}
     ambienceVolume: 1
-    se: {fileID: 0}
+    se: {fileID: 8300000, guid: 06a126bdf6c555742879d48c7818f3ca, type: 3}
     seVolume: 1
     fadeIn: -1
     fadeOut: -1
@@ -218,7 +218,7 @@ MonoBehaviour:
     phase: 4
     text: 
     bgm: 1
-    bgmClip: {fileID: 8300000, guid: bfa27fac1d8a1144d8e6f8db1f6d66f3, type: 3}
+    bgmClip: {fileID: 8300000, guid: 5abac2f39763de44eb0ab84d5cfb12e0, type: 3}
     bgmVolume: 1
     ambience: 0
     ambienceClip: {fileID: 0}
@@ -273,6 +273,21 @@ MonoBehaviour:
     fadeIn: -1
     fadeOut: -1
     disabled: 0
+  - note: "\uC774\uB3D9 \u2014 \uC606 \uCE78\uC73C\uB85C (\uAC77\uB294 \uC18C\uB9AC)"
+    trigger: 5
+    phase: 0
+    text: "\uC606\uCE78\uC73C\uB85C"
+    bgm: 0
+    bgmClip: {fileID: 0}
+    bgmVolume: 1
+    ambience: 0
+    ambienceClip: {fileID: 0}
+    ambienceVolume: 1
+    se: {fileID: 8300000, guid: 06a126bdf6c555742879d48c7818f3ca, type: 3}
+    seVolume: 1
+    fadeIn: -1
+    fadeOut: -1
+    disabled: 0
   ui:
     hover: {fileID: 8300000, guid: c6e8b31a8f845c3409a2b958e2b02f52, type: 3}
     click: {fileID: 8300000, guid: 9405e0b686af79c41935ceef3ab134dc, type: 3}
@@ -292,3 +307,7 @@ MonoBehaviour:
     lineAdvanceVolume: 0.6
     typingVolume: 0.45
     skipVolume: 0.5
+  clueGet: {fileID: 8300000, guid: 4864af4cb0d20c248bd23b6d515de33e, type: 3}
+  clueGetVolume: 0.85
+  clueCutIn: {fileID: 8300000, guid: 52576cd2fb953e04ea6ba7ba5845eeb6, type: 3}
+  clueCutInVolume: 1

@@ -64,6 +64,27 @@ namespace ItIsYou.Core
             Instance.OnScene(SceneManager.GetActiveScene());
         }
 
+        private float _lastClueGet = -10f;
+
+        /// <summary>단서 · 정황을 얻었다 — 사운드 표의 '단서 · 정황을 얻을 때' 소리 (2026-12-16). 같은 순간 겹치면 한 번만.</summary>
+        public static void PlayClueGet()
+        {
+            var d = Instance;
+            if (d == null || d._book == null || d._book.clueGet == null || d._se == null) return;
+            if (Time.unscaledTime - d._lastClueGet < 0.4f) return;
+            if (d._dialogue != null && d._dialogue.IsSkipping) return;
+            d._lastClueGet = Time.unscaledTime;
+            d._se.PlayOneShot(d._book.clueGet, Mathf.Clamp01(d._book.clueGetVolume));
+        }
+
+        /// <summary>새 정황 컷인이 시작될 때 — 사운드 표의 '띵' (2026-12-16).</summary>
+        public static void PlayCutIn()
+        {
+            var d = Instance;
+            if (d == null || d._book == null || d._book.clueCutIn == null || d._se == null) return;
+            d._se.PlayOneShot(d._book.clueCutIn, Mathf.Clamp01(d._book.clueCutInVolume));
+        }
+
         private void Build()
         {
             _bgm = MakeTrack("BGM", SoundChannelKind.Bgm);

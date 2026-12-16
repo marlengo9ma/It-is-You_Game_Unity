@@ -26,7 +26,7 @@ namespace ItIsYou.UI
         [Tooltip("밝기 배율. 1 이면 그대로.")]
         [Range(0.3f, 1f)] [SerializeField] private float idleBrightness = 0.62f;
         [Tooltip("크기 배율 — 조금 작아지며 뒤로 빠져 보인다.")]
-        [Range(0.85f, 1f)] [SerializeField] private float idleScale = 0.97f;
+        [Range(0.85f, 1f)] [SerializeField] private float idleScale = 0.985f;   // 2026-12-16 제작자: 크기 차이를 줄임 (예전 0.97)
         [Tooltip("말하는 사람으로 바뀌거나 빠질 때 걸리는 시간(초).")]
         [SerializeField] private float blendSeconds = 0.22f;
         [Tooltip("지문 줄에서도 어둡게 할까.")]

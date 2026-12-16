@@ -157,7 +157,8 @@ namespace ItIsYou.Data
             if (promotable && !promoted)
             {
                 result = HighlightTag.Replace(result, m =>
-                    $"<link=\"{PromoteLinkId}\"><u><color={HighlightColor}>{m.Groups["body"].Value}</color></u></link>");
+                    // 2026-12-16 제작자: 심문의 수집 구간처럼 — 진한 금색 · 굵게 · 밑줄 (글자는 LinkBounce 가 통통 튀게 한다).
+                    $"<link=\"{PromoteLinkId}\"><b><color={CollectableColor}><u>{m.Groups["body"].Value}</u></color></b></link>");
             }
             else
             {

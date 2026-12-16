@@ -17,7 +17,7 @@ MonoBehaviour:
   isTutorial: 1
   walkToTrain: "\uAC1D\uC2E4\uB85C"
   walkToRestroom: "\uD654\uC7A5\uC2E4\uB85C"
-  walkBlackSeconds: 2
+  walkBlackSeconds: 1.5
   preludeTalk:
     note: "\uC778\uD2B8\uB85C \uB300\uD654 \u2014 \uAE30\uCC28\uC5ED"
     lines:

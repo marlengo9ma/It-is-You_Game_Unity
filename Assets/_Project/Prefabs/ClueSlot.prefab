@@ -823,3 +823,6 @@ MonoBehaviour:
   selectedMark: {fileID: 4838488947389638361}
   alwaysShowLabel: 0
   hoverSortingOffset: 5
+  popGlowColor: {r: 1, g: 0.82, b: 0.42, a: 1}
+  popScale: 1.12
+  popSeconds: 0.9

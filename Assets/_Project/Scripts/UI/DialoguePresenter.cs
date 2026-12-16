@@ -40,7 +40,7 @@ namespace ItIsYou.UI
 
         [Tooltip("상대가 말하는 동안 아래 창(주인공)이 남아 있을 때의 투명도. 반대도 같다.")]
         [Range(0f, 1f)]
-        [SerializeField] private float inactiveSurfaceAlpha = 0.55f;
+        [SerializeField] private float inactiveSurfaceAlpha = 0.8f;   // 2026-12-16 제작자: 수첩이 너무 흐려 보여 0.55 → 0.8
 
         [Header("영화식 대사 — 평범한 대화 구간")]
         [Tooltip("틀 없이 화면 아래 그라데이션 위에 이름표 + 본문. 비워 두면 수첩을 쓴다.")]
@@ -86,7 +86,7 @@ namespace ItIsYou.UI
 
         /// <summary>심문 빨리 감기 배속. 설정 창에서 1.5 ~ 4배, 0.5 단위 (2026-11-27).</summary>
         /// <summary>일시 정지 · 설정 · 세이브 창이 떠 있으면 대사가 멈춘다.</summary>
-        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen;
+        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen || ClueCutIn.Playing;
 
         private static float FastForwardRate => Mathf.Max(1f, GameSettings.InterrogationFastForward);
 
@@ -98,6 +98,10 @@ namespace ItIsYou.UI
 
         [Tooltip("정황 수집 창이 끝나기를 기다리는 최대 시간(초). 데이터 실수로 창이 안 닫혀도 대사가 멈추지 않게 하는 안전장치.")]
         [SerializeField] private float reactionWaitLimit = 10f;
+
+        [Tooltip("정황을 집을 수 있는 순간(밑줄 글 · 인물 반응)을 적어도 이만큼(초) 유지한다 (2026-12-16 제작자). " +
+                 "그 동안 배속이 잠시 꺼지고, 넘기기 · SKIP 이 막힌다. 밑줄 글은 글이 다 나온 뒤부터 센다.")]
+        [SerializeField] private float minCollectSeconds = 3f;
 
         [Header("화자 표기")]
         [Tooltip("주인공 이름표. 2026-10-11 제작자 지시로 「나」 → 「당신」.")]
@@ -120,6 +124,9 @@ namespace ItIsYou.UI
 
         /// <summary>리액션 수집 창이 열렸다/닫혔다. (열림 여부, 단서 id)</summary>
         public event Action<bool, string> ReactionWindowChanged;
+
+        /// <summary>지금 줄의 밑줄 글(정황)을 집을 수 있는 순간이 시작됐다/끝났다 (2026-12-16).</summary>
+        public event Action<bool> TextCollectChanged;
 
         /// <summary>한 줄의 출력이 시작됐다. 표정·연출은 이 시점에 건다.</summary>
         public event Action<DialogueLine> LineStarted;
@@ -347,6 +354,33 @@ namespace ItIsYou.UI
         /// <summary>리액션 수집 창이 지금 열려 있는가.</summary>
         public bool ReactionWindowOpen => !string.IsNullOrEmpty(_openReactionClueId);
 
+        // ---- 정황을 집을 수 있는 순간 (2026-12-16) ----
+        private bool _textCollectOpen;
+
+        /// <summary>지금 줄의 밑줄 글을 집을 수 있는 순간인가.</summary>
+        public bool TextCollectOpen => _textCollectOpen;
+
+        /// <summary>정황을 집을 수 있는 순간 — 배속이 꺼지고 넘기기 · SKIP 이 막힌다.</summary>
+        public bool CollectLocked => _textCollectOpen || ReactionWindowOpen;
+
+        /// <summary>지금 줄이 찍히는 글 상자(말풍선 또는 아래 대사창) — 어둡게 할 때 밝게 남긴다.</summary>
+        public RectTransform ActiveTextPanel
+        {
+            get
+            {
+                var g = _useBubble ? bubbleRoot : BottomRoot;
+                return g != null ? g.transform as RectTransform : null;
+            }
+        }
+
+        private void SetTextCollect(bool open)
+        {
+            if (_textCollectOpen == open) return;
+            _textCollectOpen = open;
+            if (open) SetFastForward(false);
+            TextCollectChanged?.Invoke(open);
+        }
+
         /// <summary>
         /// 대사 속 수집 자리(밑줄 · 리액션)를 지금 집을 수 있는가 — 심문이 정한다(2026-11-30).
         /// false 면 밑줄을 긋지 않고 리액션 창도 열지 않는다(그 심증의 문단을 다 모았을 때).
@@ -416,7 +450,8 @@ namespace ItIsYou.UI
             // 심문: 꾹 누르기 / 배속 아이콘 / X·Ctrl / 한 줄 안에서의 두 번째 클릭 — 하나라도 걸리면 배속.
             _holdSeconds = pressed ? _holdSeconds + Time.unscaledDeltaTime : 0f;
             var held = _holdSeconds >= holdToFastForwardSeconds;
-            SetFastForward(_fastForwardToggled || _fastForwardKeyHeld || _lineRush || held);
+            // 정황을 집을 수 있는 순간에는 배속을 잠시 끈다(켜 둔 배속은 그 순간이 지나면 돌아온다) — 2026-12-16.
+            SetFastForward(!CollectLocked && (_fastForwardToggled || _fastForwardKeyHeld || _lineRush || held));
         }
 
         private void Awake()
@@ -448,6 +483,9 @@ namespace ItIsYou.UI
             foreach (var label in new[] { bodyLabel, bubbleBodyLabel, cinematicBodyLabel })
                 if (label != null && label.text != null && label.text.Contains(marker))
                     label.text = DialogueMarkup.MarkCollected(label.text, clueId);
+            // 지금 줄에 더 집을 구간이 없으면 그 순간도 끝난다.
+            var active = ActiveBody;
+            if (_textCollectOpen && (active == null || active.text == null || !active.text.Contains("<link=\""))) SetTextCollect(false);
         }
 
         /// <summary>
@@ -491,6 +529,7 @@ namespace ItIsYou.UI
             _reactionRunning = false;
             _lineRush = false;
             CloseReactionWindow();
+            SetTextCollect(false);
         }
 
         private IEnumerator PlayRoutine(DialogueSequence sequence, float corruption, int recallDepth, int startLine)
@@ -576,6 +615,9 @@ namespace ItIsYou.UI
 
             LineStarted?.Invoke(line);
 
+            // 2026-12-16 제작자: 밑줄 글(정황)이 있는 줄 — 화면이 어두워지고 글 상자만 밝게, 배속 · 넘기기가 멈춘다.
+            if (displayText != null && displayText.Contains("<link=\"")) SetTextCollect(true);
+
             var reactionRoutine = line.HasReaction && line.Reaction.IsCollectableAtRecallDepth(recallDepth) && Available(line.Reaction.ClueId)
                 ? StartCoroutine(ReactionRoutine(line.Reaction))
                 : null;
@@ -589,6 +631,17 @@ namespace ItIsYou.UI
             var wasSeen = HasSeen(line);
             MarkSeen(line);
 
+            // 밑줄 글을 집을 시간 — 글이 다 나온 뒤 적어도 minCollectSeconds. 그 사이 누른 넘기기는 버린다.
+            var collectWaited = 0f;
+            while (_textCollectOpen && collectWaited < minCollectSeconds)
+            {
+                if (!Halted) collectWaited += Time.unscaledDeltaTime;
+                _advanceRequested = false;
+                _lineRush = false;
+                yield return null;
+            }
+            SetTextCollect(false);
+
             // 플레이어가 넘길 때까지 기다린다. 그 동안 리액션 창은 계속 살아 있다.
             if (_allowSkip)
             {
@@ -597,7 +650,7 @@ namespace ItIsYou.UI
                 {
                     if (Halted) { yield return null; continue; }
                     // SKIP: 본 줄은 바로 넘어간다. 안 본 줄은 손을 떼거나 누를 때까지 기다린다.
-                    if (_skipping && wasSeen) break;
+                    if (_skipping && wasSeen && !CollectLocked) break;
                     // AUTO: 설정의 시간만큼 두고 넘어간다.
                     if (_auto)
                     {
@@ -612,7 +665,7 @@ namespace ItIsYou.UI
             {
                 // 심문에서는 넘길 수 없다. 읽을 만큼만 두고 알아서 다음 줄로 간다.
                 // 리액션을 포착할 창이 이 사이에도 살아 있어야 하므로 코루틴은 건드리지 않는다.
-                var hold = interrogationHoldSeconds;
+                var hold = Mathf.Max(0f, interrogationHoldSeconds - collectWaited);
                 var t = 0f;
                 while (t < hold)
                 {
@@ -722,7 +775,7 @@ namespace ItIsYou.UI
 
                 // 배속은 매 글자마다 다시 읽는다. 누르고 있는 도중에 걸려도 바로 빨라지도록.
                 var cps = CharsPerSecond;
-                if (_skipping && HasSeen(_currentLine)) cps *= Mathf.Max(1f, skipMultiplier);
+                if (_skipping && !CollectLocked && HasSeen(_currentLine)) cps *= Mathf.Max(1f, skipMultiplier);
                 var wait = cps <= 0f ? 0f : 1f / cps;
                 // 문장부호에서 숨을 고른다. 어디서 얼마나 쉬는지는 구간이 정한다.
                 if (shown - 1 < total)
@@ -747,6 +800,7 @@ namespace ItIsYou.UI
             OpenReactionWindow(cue.ClueId);
             // 배속 중에 열린 창은 조금 더 길게 — 화면이 빨리 흘러도 포착할 여유가 있도록.
             var window = cue.Window * (_fastForward ? Mathf.Max(1f, reactionWindowFastForwardScale) : 1f);
+            window = Mathf.Max(window, minCollectSeconds);   // 2026-12-16 제작자: 적어도 3초
             var t = 0f;
             while (t < window && _openReactionClueId == cue.ClueId)
             {
@@ -797,7 +851,7 @@ namespace ItIsYou.UI
             if (!_allowSkip && _fastForwardToggled) { SetFastForwardToggled(false); return; }
             if (_allowSkip) { RequestAdvance(); return; }
             if (!_lineFullyShown) _revealRequested = true;
-            else _lineRush = true;
+            else if (!CollectLocked) _lineRush = true;   // 정황을 집을 수 있는 순간에는 서두르지 않는다
         }
 
         private bool TryClickLink(TMP_Text label, PointerEventData eventData)

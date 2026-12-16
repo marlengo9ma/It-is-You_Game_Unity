@@ -53,6 +53,7 @@ namespace ItIsYou.EditorTools
             UiSkin.Reload();
             _live2DOutputs.Clear();
             _live2DViews.Clear();
+            _catLive2DOutputs.Clear(); _catLive2DViews.Clear();
 
             var chapter = TutorialDataBuilder.Build();
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DataRoot + "/GameDatabase.asset");
@@ -416,6 +417,8 @@ namespace ItIsYou.EditorTools
             bubbleTail.raycastTarget = false;
             Art(bubbleBg, _art.speechBubble);
             if (Art(bubbleTail, _art.bubbleTail)) bubbleTail.rectTransform.localRotation = Quaternion.identity;
+            // 2026-12-16 제작자: 꼬리가 말풍선과 맞지 않는 경우가 많아 꼬리는 쓰지 않는다(오브젝트는 남겨 두고 꺼 둔다).
+            bubbleTail.gameObject.SetActive(false);
             bubbleRoot.AddComponent<DialogueClickRelay>();
             // 감정별 말풍선(일반 / 짜증 / 불안 / 기쁨) — 대사 줄의 '말풍선' 칸(자동이면 표정)을 따라 바뀐다.
             if (_art.speechBubble != null)
@@ -562,10 +565,17 @@ namespace ItIsYou.EditorTools
             var collectRt = collectScreen.GetComponent<RectTransform>();
             Anchor(collectRt, V(0, 0), V(1, 1), V(L.Gutter, L.BandBottom), V(L.ClueLeft - L.Gap, L.BandTop));
 
+            // 창밖 풍경 (2026-12-16 제작자 Phase2_BG_ — 창이 투명한 수집 배경) — 심문과 반대 방향으로 흐른다.
+            var collectOutsideSprite = _art.collectionOutside != null ? _art.collectionOutside : _art.interrogationOutside;
+            var collectOutside = collectOutsideSprite != null
+                ? BuildOutside("Outside", collectRt, collectOutsideSprite, CollectOutsideSplit, OutsideSpeed, -OutsideSpeed)
+                : null;
+
             var stage = Img("Stage", collectRt, new Color32(0x1E, 0x22, 0x27, 0xFF));
             Stretch(stage.rectTransform);
             stage.raycastTarget = false;
             var stageHasArt = Art(stage, _art.collectionStage, _art.collectionStagePlace);
+            if (collectOutside != null) collectOutside.gameObject.AddComponent<FollowRect>().Set("target", stage.rectTransform);
             if (stageHasArt)
             {
                 // 무대 그림은 비율을 지킨 채 영역을 꽉 덮는다(넘치는 위아래는 잘림). 핫스팟은 그림 위의 비율 자리라 그림과 함께 움직인다.
@@ -690,14 +700,11 @@ namespace ItIsYou.EditorTools
             Stretch(interStageRt);
 
             // 창밖 풍경 (2026-12-03 제작자 Phase3_OutBG) — 배경 뒤에서 옆으로 흘러간다. 배경(Backdrop)의 자리 · 크기를 늘 따라간다.
-            RawImage interOutside = null;
+            // 2026-12-16 제작자: 인물 기준 왼쪽 창은 반대로 흐른다 · 1.6배 빠르게.
+            RectTransform interOutside = null;
             if (_art.interrogationOutside != null)
-            {
-                interOutside = UI("Outside", interStageRt).AddComponent<RawImage>();
-                interOutside.texture = _art.interrogationOutside.texture;
-                interOutside.raycastTarget = false;
-                interOutside.gameObject.AddComponent<ScrollingImage>();
-            }
+                interOutside = BuildOutside("Outside", interStageRt, _art.interrogationOutside, InterOutsideSplit,
+                    -OutsideSpeed, OutsideSpeed);
 
             var interBg = Img("Backdrop", interStageRt, new Color32(0x1E, 0x22, 0x27, 0xFF));
             Stretch(interBg.rectTransform);
@@ -781,6 +788,30 @@ namespace ItIsYou.EditorTools
                 interTable.raycastTarget = false;
                 interTable.gameObject.AddComponent<FollowRect>().Set("target", interBg.rectTransform);
                 interCat.gameObject.SetActive(false);   // 고양이는 테이블 그림 안에 있다
+            }
+
+            // 2026-12-16 제작자: 고양이 없는 테이블(Phase3_BG_2_NC) 위에 고양이 Live2D 를 앉힌다.
+            // 자리는 예전 테이블 그림(Phase3_BG_2) 속 고양이 자리(그림 1672×944 기준 x 721~1009, y 544~849)에 맞춘 비율.
+            RectTransform interCatLive2D = null;
+            CubismCharacterView interCatView = null;          // 고양이 심문의 캐릭터 뷰(정황 테두리 · 반응) — 2026-12-16
+            CharacterClickTarget interCatClick = null;
+            if (interTable != null && UseCatLive2D)
+            {
+                interCatLive2D = UI("Cat_Live2D", interTable.rectTransform).GetComponent<RectTransform>();
+                interCatLive2D.SetAsFirstSibling();   // 테이블 위, 핫스팟 아래
+                Anchor(interCatLive2D, V(0.3745f, 0.0105f), V(0.6778f, 0.542f), Vector2.zero, Vector2.zero);
+                var catRaw = CatLive2DOutput(interCatLive2D, 1f, 0f);
+                catRaw.raycastTarget = true;   // 고양이를 눌러 정황을 집는다
+                // 정황을 집을 수 있을 때 세피처럼 테두리가 켜진다.
+                var catRawOutline = catRaw.gameObject.AddComponent<Outline>();
+                catRawOutline.effectColor = P.Brass;
+                catRawOutline.effectDistance = new Vector2(4f, -4f);
+                catRawOutline.enabled = false;
+                var catSlotGroup = interCatLive2D.gameObject.AddComponent<CanvasGroup>();
+                interCatView = interCatLive2D.gameObject.AddComponent<CubismCharacterView>();
+                interCatView.Set("characterId", "CAT").Set("reactionOutline", catRawOutline).Set("canvasGroup", catSlotGroup);
+                _catLive2DViews.Add(interCatView);
+                interCatClick = interCatLive2D.gameObject.AddComponent<CharacterClickTarget>();
             }
 
             // 고양이 심문(2026-10-13) — 고양이 판이 그대로 심문 상대의 캐릭터 뷰가 된다. 표정·연출은 세피와 같은 방식.
@@ -981,7 +1012,8 @@ namespace ItIsYou.EditorTools
             // 인물은 좌측 목록 오른쪽의 무대에 앉는다.
             var accuseStage = UI("Stage", accuseRt);
             var accuseStageRt = accuseStage.GetComponent<RectTransform>();
-            Anchor(accuseStageRt, V(0.3f, 0), V(1, 1), Vector2.zero, Vector2.zero);
+            // 2026-12-16 제작자: 인물 선택 화면과 같은 자리(두 사람 사이를 같은 만큼 띄운다) — 무대를 화면 전체로.
+            Stretch(accuseStageRt);
             var accuseCards = BuildSuspectCards(accuseStageRt);
 
             // 좌측 목록 — 가설, 그다음 추론 갈래. 심문의 Choice 열과 같은 자리.
@@ -1059,76 +1091,85 @@ namespace ItIsYou.EditorTools
                 return t;
             }
 
-            // 뒤에 깔린 종이 — 겹쳐 놓은 서류처럼.
-            Sheet("EvidenceBack", V(196, 116), V(812, 980), paperBack);
-            Sheet("LeadsBack2", V(952, 108), V(1600, 972), paperBack);
-            Sheet("LeadsBack", V(944, 126), V(1590, 990), new Color32(0x7C, 0x73, 0x6B, 0xFF));
-            var evPage = Sheet("EvidencePage", V(176, 136), V(792, 1000), paper);
-            var ldPage = Sheet("LeadsPage", V(928, 144), V(1576, 1008), paper);
-
-            // ---- Evidence 장 ----
-            var evBody = UI("Body", evPage.rectTransform).GetComponent<RectTransform>();
-            Anchor(evBody, V(0, 0), V(1, 1), V(32, 96), V(-32, -40));
-            var evEmpty = Text("Empty", evPage.rectTransform, "펼쳐 둘 물품이 없다", T.Choice, paperSoft, TextAlignmentOptions.Center);
-            Stretch(evEmpty.rectTransform);
-            var evPager = Text("Pager", evPage.rectTransform, "1 / 1", 26f, paperInk, TextAlignmentOptions.Center);
-            Anchor(evPager.rectTransform, V(0.5f, 0), V(0.5f, 0), V(-80, 28), V(80, 76));
-            var evPrev = PlainButton("Prev", evPage.rectTransform, "<", 30f);
-            Anchor(evPrev.Item1, V(0.5f, 0), V(0.5f, 0), V(-144, 28), V(-96, 76));
-            var evNext = PlainButton("Next", evPage.rectTransform, ">", 30f);
-            Anchor(evNext.Item1, V(0.5f, 0), V(0.5f, 0), V(96, 28), V(144, 76));
-            foreach (var b in new[] { evPrev, evNext })
+            // 2026-12-16 제작자 시안: 정황(왼쪽) · 물품(오른쪽) 서류철 그림(Art/UI/Paper). 밑에 Back, 그 위에 F1 — 장을 넘기면 F1 ↔ F2.
+            // 자리는 시안(1607×903)에 그림을 맞춰 잰 값을 1920×1080 으로 옮긴 것.
+            Image Folder(string name, Sprite sprite, Vector2 min, Vector2 max)
             {
-                b.Item1.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
-                b.Item1.Find("Label").GetComponent<TMP_Text>().color = paperInk;
+                var f = Img(name, dFrameRt, Color.white);
+                Anchor(f.rectTransform, V(0, 0), V(0, 0), min, max);
+                f.sprite = sprite; f.type = Image.Type.Simple;
+                f.raycastTarget = false;
+                if (sprite == null) f.color = paper;
+                return f;
             }
-            UiSkin.ArrowIcon(evPrev.Item2, next: false, paperInk);
-            UiSkin.ArrowIcon(evNext.Item2, next: true, paperInk);
+            var leadsMin = V(35.8f, -8.4f); var leadsMax = V(963.1f, 1088.4f);
+            var evMin = V(857.8f, 2.5f); var evMax = V(1768.7f, 1080f);
+            Folder("LeadsBack", _art.dossierLeadsBack, leadsMin, leadsMax);
+            var ldPage = Folder("LeadsPage", _art.dossierLeadsF1, leadsMin, leadsMax);
+            Folder("EvidenceBack", _art.dossierEvidenceBack, evMin, evMax);
+            var evPage = Folder("EvidencePage", _art.dossierEvidenceF1, evMin, evMax);
 
-            // ---- Leads 장 — 위에 인물의 인적 사항, 아래에 그 사람에게서 나온 정황 ----
-            var profileRoot = UI("Profile", ldPage.rectTransform);
-            var profileRt = profileRoot.GetComponent<RectTransform>();
-            Anchor(profileRt, V(0, 1), V(1, 1), V(36, -292), V(-36, -40));
-            var portraitFrame = Img("PortraitFrame", profileRt, new Color32(0x3E, 0x33, 0x2C, 0xFF));
-            Anchor(portraitFrame.rectTransform, V(0, 0), V(0, 0), V(0, 0), V(184, 252));
-            portraitFrame.sprite = _uiSprite; portraitFrame.type = Image.Type.Sliced;
-            portraitFrame.raycastTarget = false;
-            var portrait = Img("Portrait", portraitFrame.rectTransform, new Color32(0x4E, 0x40, 0x38, 0xFF));
-            Anchor(portrait.rectTransform, V(0, 0), V(1, 1), V(8, 8), V(-8, -8));
-            portrait.raycastTarget = false;
-            var profileName = Text("Name", profileRt, "", 32f, paperInk, TextAlignmentOptions.TopLeft);
-            profileName.fontStyle = FontStyles.Bold;
-            Anchor(profileName.rectTransform, V(0, 1), V(1, 1), V(212, -52), V(0, -4));
-            var profileText = Text("Text", profileRt, "", 19f, paperSoft, TextAlignmentOptions.TopLeft);
-            profileText.textWrappingMode = TextWrappingModes.Normal;
-            profileText.overflowMode = TextOverflowModes.Ellipsis;
-            profileText.lineSpacing = 6f;
-            Anchor(profileText.rectTransform, V(0, 0), V(1, 1), V(212, 0), V(0, -64));
-            var profileRule = Img("Rule", ldPage.rectTransform, new Color32(0x4A, 0x3E, 0x36, 0xFF));
-            Anchor(profileRule.rectTransform, V(0, 1), V(1, 1), V(36, -312), V(-36, -306));
-            profileRule.raycastTarget = false;
+            // 서류 그림 픽셀(913×1080, 왼쪽 위 기준) → 그림 안의 비율 자리.
+            void PagePx(RectTransform rt, float x0, float y0, float x1, float y1)
+                => Anchor(rt, V(x0 / 913f, 1f - y1 / 1080f), V(x1 / 913f, 1f - y0 / 1080f), Vector2.zero, Vector2.zero);
+
+            // 장 넘기기 — 서류 아래 끝.
+            // 2026-12-16: 서류 안쪽 아래 끝(종이 위) — 화면 테두리 장식에 가리지 않게.
+            (TMP_Text pager, (RectTransform, Button) prev, (RectTransform, Button) next) Pager(RectTransform page, float cx, float y0, float y1)
+            {
+                var label = Text("Pager", page, "1 / 1", 22f, paperInk, TextAlignmentOptions.Center);
+                PagePx(label.rectTransform, cx - 60f, y0, cx + 60f, y1);
+                var pv = PlainButton("Prev", page, "<", 26f); PagePx(pv.Item1, cx - 112f, y0 - 4f, cx - 68f, y1 + 4f);
+                var nx = PlainButton("Next", page, ">", 26f); PagePx(nx.Item1, cx + 68f, y0 - 4f, cx + 112f, y1 + 4f);
+                foreach (var b in new[] { pv, nx })
+                {
+                    b.Item1.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+                    b.Item1.Find("Label").GetComponent<TMP_Text>().color = paperInk;
+                }
+                UiSkin.ArrowIcon(pv.Item2, next: false, paperInk);
+                UiSkin.ArrowIcon(nx.Item2, next: true, paperInk);
+                return (label, pv, nx);
+            }
+
+            var evBody = UI("Body", evPage.rectTransform).GetComponent<RectTransform>();
+            Stretch(evBody);
+            var evEmpty = Text("Empty", evPage.rectTransform, "펼쳐 둘 물품이 없다", T.Choice, paperSoft, TextAlignmentOptions.Center);
+            PagePx(evEmpty.rectTransform, 160f, 420f, 760f, 680f);
+            var evPg = Pager(evPage.rectTransform, 458f, 924f, 956f);
+            var evPager = evPg.pager; var evPrev = evPg.prev; var evNext = evPg.next;
 
             var ldBody = UI("Body", ldPage.rectTransform).GetComponent<RectTransform>();
-            Anchor(ldBody, V(0, 0), V(1, 1), V(28, 96), V(-28, -324));
+            Stretch(ldBody);
             var ldEmpty = Text("Empty", ldPage.rectTransform, "심문에서 얻은 정황이 없다", T.Choice, paperSoft, TextAlignmentOptions.Center);
-            Stretch(ldEmpty.rectTransform);
-            var ldPager = Text("Pager", ldPage.rectTransform, "1 / 1", 26f, paperInk, TextAlignmentOptions.Center);
-            Anchor(ldPager.rectTransform, V(0.5f, 0), V(0.5f, 0), V(-80, 28), V(80, 76));
-            var ldPrev = PlainButton("Prev", ldPage.rectTransform, "<", 30f);
-            Anchor(ldPrev.Item1, V(0.5f, 0), V(0.5f, 0), V(-144, 28), V(-96, 76));
-            var ldNext = PlainButton("Next", ldPage.rectTransform, ">", 30f);
-            Anchor(ldNext.Item1, V(0.5f, 0), V(0.5f, 0), V(96, 28), V(144, 76));
-            foreach (var b in new[] { ldPrev, ldNext })
-            {
-                b.Item1.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
-                b.Item1.Find("Label").GetComponent<TMP_Text>().color = paperInk;
-            }
-            UiSkin.ArrowIcon(ldPrev.Item2, next: false, paperInk);
-            UiSkin.ArrowIcon(ldNext.Item2, next: true, paperInk);
+            PagePx(ldEmpty.rectTransform, 226f, 522f, 726f, 634f);   // 첫 노트 칸 안 (2026-12-16)
+            var ldPg = Pager(ldPage.rectTransform, 420f, 906f, 936f);   // 「NO:」 칸을 피해 왼쪽으로
+            var ldPager = ldPg.pager; var ldPrev = ldPg.prev; var ldNext = ldPg.next;
 
-            // 서류에 꽂힌 꼬리표 — 스케치의 기울어진 Evidence / Leads 판.
-            Plaque("EvidenceTab", "Evidence", V(700, 916), V(860, 970), -6f, new Color32(0x2B, 0x24, 0x1F, 0xFF), deskInk, 22f);
-            Plaque("LeadsTab", "Leads", V(816, 704), V(964, 760), -8f, new Color32(0x2B, 0x24, 0x1F, 0xFF), deskInk, 22f);
+            // 두 서류 사이 — 잇는 선이 이 세로줄을 따라 내려간다.
+            var gutterRt = UI("Gutter", dFrameRt).GetComponent<RectTransform>();
+            Anchor(gutterRt, V(0, 0), V(0, 0), V(934f, 0f), V(936f, 1080f));
+
+            // 서류 칸 자리(그림 픽셀, 왼쪽 위 기준 x · y · 폭 · 높이) — 그림 칸 · 이름 띠 · 내용.
+            DeductionDossierView.PaperSlot Slot(Rect image, Rect title, Rect text)
+                => new DeductionDossierView.PaperSlot { image = image, title = title, text = text };
+            var evSlotsF1 = new List<DeductionDossierView.PaperSlot>
+            {
+                Slot(new Rect(210, 170, 183, 208), new Rect(435, 180, 265, 34), new Rect(435, 226, 270, 150)),
+                Slot(new Rect(555, 446, 176, 199), new Rect(239, 453, 265, 34), new Rect(239, 497, 283, 145)),
+                Slot(new Rect(200, 710, 185, 209), new Rect(433, 718, 265, 35), new Rect(433, 763, 272, 152)),
+            };
+            var evSlotsF2 = new List<DeductionDossierView.PaperSlot>
+            {
+                Slot(new Rect(533, 168, 183, 210), new Rect(226, 180, 265, 34), new Rect(226, 226, 276, 150)),
+                Slot(new Rect(196, 447, 175, 197), new Rect(423, 453, 265, 34), new Rect(423, 497, 282, 145)),
+                Slot(new Rect(541, 709, 187, 209), new Rect(229, 718, 265, 36), new Rect(229, 763, 276, 152)),
+            };
+            var ldSlots = new List<DeductionDossierView.PaperSlot>
+            {
+                // 2026-12-16 제작자: 노트 칸 테두리 안쪽으로 — 좌우 여유를 두고, 아래 칸 · NO 줄에 닿지 않게.
+                Slot(default, new Rect(218, 476, 236, 33), new Rect(226, 522, 500, 112)),
+                Slot(default, new Rect(220, 681, 236, 33), new Rect(228, 727, 498, 120)),
+            };
 
             // ---- 잇는 선 · 「가설 추론」 도장 ----
             var linkLayer = UI("LinkLayer", dFrameRt);
@@ -1163,61 +1204,137 @@ namespace ItIsYou.EditorTools
             stampImg.gameObject.SetActive(false);
 
             var dHint = Text("Hint", dFrameRt, "", 19f, deskSoft, TextAlignmentOptions.Center);
-            Anchor(dHint.rectTransform, V(0, 0), V(0, 0), V(560, 44), V(1360, 96));
+            Anchor(dHint.rectTransform, V(0, 0), V(0, 0), V(640, 6), V(1170, 42));   // 2026-12-16 아래 가운데 — 두 장 넘기기 사이
 
-            // ---- 좌상단: 「추론」 판 · 돌아가기 ----
-            var titlePlaque = Img("TitlePlaque", dFrameRt, new Color32(0xD9, 0xD1, 0xC5, 0xFF));
-            Anchor(titlePlaque.rectTransform, V(0, 0), V(0, 0), V(24, 984), V(424, 1060));
-            titlePlaque.sprite = _uiSprite; titlePlaque.type = Image.Type.Sliced;
-            titlePlaque.raycastTarget = false;
-            var titlePlaqueOutline = titlePlaque.gameObject.AddComponent<Outline>();
-            titlePlaqueOutline.effectColor = new Color32(0x2B, 0x24, 0x1F, 0xFF);
-            titlePlaqueOutline.effectDistance = new Vector2(3f, -3f);
-            var titlePlaqueLabel = Text("Label", titlePlaque.rectTransform, "추     론", 42f, new Color32(0x2B, 0x24, 0x1F, 0xFF), TextAlignmentOptions.Center);
-            titlePlaqueLabel.fontStyle = FontStyles.Bold;
-            Stretch(titlePlaqueLabel.rectTransform);
+            // ---- 종이 질감 · 그림자 (2026-12-16 제작자) — 서류 위, 가장자리 UI · 덧창 아래 ----
+            // Phase3_Tex 는 곱하기, Phase3_Over 는 오버레이(근사)로 겹친다.
+            if (_art.deductionTexMultiply != null)
+            {
+                var texMul = Img("PaperTex_Multiply", dFrameRt, Color.white);
+                Stretch(texMul.rectTransform);
+                texMul.sprite = _art.deductionTexMultiply; texMul.type = Image.Type.Simple;
+                texMul.material = EnsureBlendMaterial("UI_Multiply", "ItIsYou/UI/Multiply");
+                texMul.raycastTarget = false;
+                texMul.color = new Color(1f, 1f, 1f, 0.2f);   // 2026-12-16 제작자: 30% → 화면을 밝게 하며 20%
+            }
+            if (_art.deductionTexOverlay != null)
+            {
+                var texOver = Img("PaperTex_Overlay", dFrameRt, Color.white);
+                Stretch(texOver.rectTransform);
+                texOver.sprite = _art.deductionTexOverlay; texOver.type = Image.Type.Simple;
+                texOver.material = EnsureBlendMaterial("UI_Overlay", "ItIsYou/UI/Overlay");
+                texOver.raycastTarget = false;
+                texOver.color = new Color(1f, 1f, 1f, 0.3f);
+            }
 
-            var backBtn = PlainButton("Back", dFrameRt, "돌아가기", 26f);
-            Anchor(backBtn.Item1, V(0, 0), V(0, 0), V(0, 900), V(216, 964));
-            backBtn.Item1.GetComponent<Image>().color = new Color32(0x5A, 0x2E, 0x34, 0xFF);
-            backBtn.Item1.Find("Label").GetComponent<TMP_Text>().color = deskInk;
+            // 화면 전체를 고르게 조금 밝게 (2026-12-16 제작자) — 오버레이, 세기는 이 판의 알파.
+            var globalLight = Img("GlobalLight", dFrameRt, new Color(1f, 0.98f, 0.94f, 0.35f));
+            Anchor(globalLight.rectTransform, V(0, 0), V(1, 1), V(-2000f, -2000f), V(2000f, 2000f));   // 판 밖(위아래 띠)까지
+            globalLight.sprite = null;
+            globalLight.material = EnsureBlendMaterial("UI_Overlay", "ItIsYou/UI/Overlay");
+            globalLight.raycastTarget = false;
 
-            // ---- 위 가운데: 잉크 ----
-            var inkBlot = Img("InkBlot", dFrameRt, new Color32(0x12, 0x0C, 0x0A, 0xF2));
-            Anchor(inkBlot.rectTransform, V(0, 0), V(0, 0), V(772, 968), V(1148, 1096));
-            inkBlot.sprite = _uiSprite; inkBlot.type = Image.Type.Sliced;
-            inkBlot.raycastTarget = false;
+            // 화면 가운데를 점점 밝게 (2026-12-16 제작자) — 가운데에서 바깥으로 옅어지는 밝은 판을 오버레이로. 세기는 이 판의 알파.
+            var centerLight = Img("CenterLight", dFrameRt, new Color(1f, 0.97f, 0.9f, 0.96f));   // 2026-12-16 2차: 3배 밝게
+            Anchor(centerLight.rectTransform, V(0, 0), V(1, 1), V(160f, 60f), V(-160f, -60f));
+            centerLight.sprite = EnsureCenterLightSprite(); centerLight.type = Image.Type.Simple;
+            centerLight.material = EnsureBlendMaterial("UI_Overlay", "ItIsYou/UI/Overlay");
+            centerLight.raycastTarget = false;
+
+            // 화면 가장자리 그림자 (2026-12-16 제작자) — 서류 · 질감 위, 가장자리 UI 아래. 진하기는 이 판의 알파.
+            var vignette = Img("EdgeShadow", dFrameRt, new Color(0f, 0f, 0f, 0.42f));   // 2026-12-16 2차: 가운데는 그대로, 가장자리만
+            Anchor(vignette.rectTransform, V(0, 0), V(1, 1), V(-6f, -6f), V(6f, 6f));
+            vignette.sprite = EnsureVignetteSprite(); vignette.type = Image.Type.Simple;
+            vignette.raycastTarget = false;
+
+            // 칸(이름 · 내용) 층 — 종이 질감 위. 앞장을 따라 움직인다 (2026-12-16 제작자: 글이 질감에 묻히지 않게).
+            RectTransform RowLayer(string name, Image page)
+            {
+                var layer = UI(name, dFrameRt).GetComponent<RectTransform>();
+                Anchor(layer, page.rectTransform.anchorMin, page.rectTransform.anchorMax, page.rectTransform.offsetMin, page.rectTransform.offsetMax);
+                layer.gameObject.AddComponent<FollowRect>().Set("target", page.rectTransform);
+                return layer;
+            }
+            var leadsRowLayer = RowLayer("LeadsRows", ldPage);
+            var evidenceRowLayer = RowLayer("EvidenceRows", evPage);
+
+            // ---- 좌상단: 시간 판(심문과 같은 띠) — 펜 · 시각 · 「추론」 · 장소 · 날짜 · 남은 잉크 (2026-12-16 시안) ----
+            const float plateS = 1920f / 1672f;
+            var topPlateImg = Img("TopPlate", dFrameRt, new Color32(0x1A, 0x18, 0x16, 0xF0));
+            topPlateImg.raycastTarget = false;
+            if (_art.topBar != null)
+            {
+                topPlateImg.sprite = _art.topBar; topPlateImg.type = Image.Type.Simple; topPlateImg.color = Color.white;
+                var pw = _art.topBar.rect.width * plateS; var ph = _art.topBar.rect.height * plateS;
+                Anchor(topPlateImg.rectTransform, V(0, 0), V(0, 0), V(11f * plateS, 1080f - 7f * plateS - ph), V(11f * plateS + pw, 1080f - 7f * plateS));
+            }
+            else Anchor(topPlateImg.rectTransform, V(0, 0), V(0, 0), V(12, 890), V(620, 1072));
+
+            // 펜 — 커서 그림을 그대로 쓴다(그림 비율대로).
+            if (_art.penCursor != null)
+            {
+                var pen = UI("Pen", dFrameRt).AddComponent<RawImage>();
+                pen.texture = _art.penCursor; pen.raycastTarget = false;
+                var asp = _art.penCursor.width / (float)Mathf.Max(1, _art.penCursor.height);
+                var bw = 72f; var bh = 100f;
+                var fw = asp >= bw / bh ? bw : bh * asp; var fh = asp >= bw / bh ? bw / asp : bh;
+                var cx = 144f; var cy = 990f;
+                Anchor(pen.rectTransform, V(0, 0), V(0, 0), V(cx - fw / 2f, cy - fh / 2f), V(cx + fw / 2f, cy + fh / 2f));
+            }
+
+            var dClock = Text("Clock", dFrameRt, "", 24f, P.Ink, TextAlignmentOptions.BottomLeft);
+            dClock.characterSpacing = 3f;
+            Anchor(dClock.rectTransform, V(0, 0), V(0, 0), V(206, 1014), V(390, 1044));
+            var titleWord = Text("Title", dFrameRt, "추론", 62f, P.Ink, TextAlignmentOptions.MidlineLeft);
+            titleWord.fontStyle = FontStyles.Bold;
+            titleWord.characterSpacing = 12f;
+            Anchor(titleWord.rectTransform, V(0, 0), V(0, 0), V(200, 944), V(392, 1014));
+            var dLocation = Text("Location", dFrameRt, "", 26f, P.Ink, TextAlignmentOptions.BottomLeft);
+            Anchor(dLocation.rectTransform, V(0, 0), V(0, 0), V(394, 982), V(620, 1014));
+            var dDate = Text("Date", dFrameRt, "", 18f, P.InkSoft, TextAlignmentOptions.TopLeft);
+            dDate.characterSpacing = 1f;
+            Anchor(dDate.rectTransform, V(0, 0), V(0, 0), V(390, 952), V(620, 980));
+
+            var inkCaption = Text("InkCaption", dFrameRt, "남은 잉크", 20f, P.InkSoft, TextAlignmentOptions.MidlineLeft);
+            Spaced(inkCaption);
+            Anchor(inkCaption.rectTransform, V(0, 0), V(0, 0), V(204, 912), V(302, 944));
             var inkRow = UI("InkDrops", dFrameRt);
             var inkRowRt = inkRow.GetComponent<RectTransform>();
-            Anchor(inkRowRt, V(0, 0), V(0, 0), V(800, 984), V(1120, 1064));
+            Anchor(inkRowRt, V(0, 0), V(0, 0), V(306, 911), V(466, 945));
             var inkLayout = inkRow.AddComponent<HorizontalLayoutGroup>();
-            inkLayout.spacing = 10f;
-            inkLayout.childAlignment = TextAnchor.MiddleCenter;
+            inkLayout.spacing = 6f;
+            inkLayout.childAlignment = TextAnchor.MiddleLeft;
             inkLayout.childControlWidth = false;
             inkLayout.childControlHeight = false;
             inkLayout.childForceExpandWidth = false;
             inkLayout.childForceExpandHeight = false;
             var dropTemplate = Img("Drop", inkRowRt, Color.white);
-            dropTemplate.rectTransform.sizeDelta = _art.inkDrop != null ? new Vector2(44f, 56f) : new Vector2(40f, 40f);
-            dropTemplate.sprite = _art.inkDrop != null ? _art.inkDrop : AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            dropTemplate.rectTransform.sizeDelta = new Vector2(32f, 32f);
+            dropTemplate.sprite = _art.inkDrop != null ? _art.inkDrop : EnsureInkDiscSprite();
             dropTemplate.type = Image.Type.Simple;
             dropTemplate.preserveAspect = true;
             dropTemplate.raycastTarget = false;
-            var dropOutline = dropTemplate.gameObject.AddComponent<Outline>();
-            dropOutline.effectColor = new Color(1f, 1f, 1f, 0.85f);
-            dropOutline.effectDistance = new Vector2(2f, -2f);
+            if (_art.inkDrop == null)
+            {
+                // 잉크 방울 테두리 — 색이 바뀌어도 테두리는 짙은 그대로.
+                var ring = Img("Ring", dropTemplate.rectTransform, new Color32(0x24, 0x1A, 0x14, 0xFF));
+                Stretch(ring.rectTransform);
+                ring.sprite = EnsureInkRingSprite(); ring.type = Image.Type.Simple;
+                ring.raycastTarget = false;
+            }
             dropTemplate.gameObject.SetActive(false);
+            var inkCount = Text("InkCount", dFrameRt, "", 22f, P.Ink, TextAlignmentOptions.MidlineLeft);
+            Anchor(inkCount.rectTransform, V(0, 0), V(0, 0), V(472, 912), V(560, 944));
             var inkView = inkRow.AddComponent<InkDropsView>();
             inkView.Set("container", inkRowRt).Set("dropPrefab", dropTemplate)
-                   .Set("fullColor", (Color)new Color32(0x52, 0x3C, 0x74, 0xFF))
-                   .Set("driedColor", (Color)new Color32(0xD8, 0xC8, 0xA6, 0xFF));
+                   .Set("fullColor", (Color)new Color32(0x6A, 0x4A, 0x96, 0xFF))
+                   .Set("driedColor", (Color)new Color32(0x9C, 0x96, 0x8E, 0xFF))
+                   .Set("countLabel", inkCount);
 
-            // ---- 우상단: 시계 · 장소 ----
-            var dClock = Text("Clock", dFrameRt, "", 64f, deskInk, TextAlignmentOptions.Right);
-            dClock.characterSpacing = 6f;
-            Anchor(dClock.rectTransform, V(0, 0), V(0, 0), V(1440, 984), V(1880, 1064));
-            var dLocation = Text("Location", dFrameRt, "", 20f, deskSoft, TextAlignmentOptions.Right);
-            Anchor(dLocation.rectTransform, V(0, 0), V(0, 0), V(1440, 944), V(1880, 980));
+            // 돌아가기 — 시간 판 아래 조금 띄워서.
+            var backBtn = PlainButton("Back", dFrameRt, "돌아가기", 26f);
+            Anchor(backBtn.Item1, V(0, 0), V(0, 0), V(6, 797), V(209, 859));
+            AccentButton(backBtn, deskInk);
 
             // ---- 오른쪽 끝: 가설 탭 ----
             // 2026-10-11 2차: 칸은 늘 세 개 — 이 챕터에서 못 쓰는 칸은 빗금. 탭마다 쓰레기통, 맨 아래 「추리를 마친다」.
@@ -1228,6 +1345,9 @@ namespace ItIsYou.EditorTools
             var hatchSprite = EnsureHatchSprite();
             var trashSprite = EnsureTrashSprite();
             var hypTabs = new List<DeductionDossierView.HypothesisTab>();
+            // 2026-12-16 제작자: 가설란을 더 잘 보이게 — 어두운 책상 위에 종이 띠로, 뒤에 부드러운 그림자.
+            Color hypPaper = new Color32(0xEC, 0xE2, 0xCE, 0xFF);
+            Color hypInk = new Color32(0x2A, 0x1E, 0x16, 0xFF);
             for (int i = 0; i < 3; i++)
             {
                 var top = 792f - i * 128f;
@@ -1239,31 +1359,42 @@ namespace ItIsYou.EditorTools
                 Anchor(barFrame.rectTransform, V(0, 0), V(0, 0), V(16, -4), V(312, 64));
                 barFrame.sprite = _uiSprite; barFrame.type = Image.Type.Sliced;
                 barFrame.raycastTarget = false;
-                var bar = Img("Bar", tabRt, paper);
+                var barShadow = Img("Shadow", tabRt, new Color(0f, 0f, 0f, 0.7f));
+                Anchor(barShadow.rectTransform, V(0, 0), V(0, 0), V(6, -16), V(322, 70));
+                barShadow.sprite = EnsureSoftShadowSprite(); barShadow.type = Image.Type.Sliced;
+                barShadow.raycastTarget = false;
+                var bar = Img("Bar", tabRt, hypPaper);
                 Anchor(bar.rectTransform, V(0, 0), V(0, 0), V(20, 0), V(308, 60));
                 bar.sprite = _uiSprite; bar.type = Image.Type.Sliced;
+                var barEdge = bar.gameObject.AddComponent<Outline>();
+                barEdge.effectColor = new Color32(0x8A, 0x6A, 0x32, 0xFF);   // 금빛 테두리
+                barEdge.effectDistance = new Vector2(2f, -2f);
                 var barBtn = bar.gameObject.AddComponent<Button>();
                 barBtn.targetGraphic = bar;
                 var pill = Img("Pill", tabRt, new Color32(0x3A, 0x2F, 0x28, 0xFF));
-                Anchor(pill.rectTransform, V(0, 0), V(0, 0), V(0, 56), V(112, 100));
+                Anchor(pill.rectTransform, V(0, 0), V(0, 0), V(0, 56), V(124, 102));
                 pill.sprite = _uiSprite; pill.type = Image.Type.Sliced;
                 pill.raycastTarget = false;
-                var pillLabel = Text("Label", pill.rectTransform, "가설" + (i + 1), 20f, deskInk, TextAlignmentOptions.Center);
+                if (_art.namePlate != null) { pill.sprite = _art.namePlate; pill.color = Color.white; }
+                // 2026-12-16 2차: 채도 낮은 금색 · 보통 굵기.
+                var pillLabel = Text("Label", pill.rectTransform, "가설 " + (i + 1), 21f, new Color32(0xCF, 0xC0, 0x9C, 0xFF), TextAlignmentOptions.Center);
+                pillLabel.fontStyle = FontStyles.Normal;
                 Stretch(pillLabel.rectTransform);
-                var lens = Img("Lens", bar.rectTransform, paperInk);
+                var lens = Img("Lens", bar.rectTransform, hypInk);
                 Anchor(lens.rectTransform, V(0, 0.5f), V(0, 0.5f), V(10, -18), V(46, 18));
                 lens.sprite = _art.LensIcon != null ? _art.LensIcon : AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
                 lens.preserveAspect = true;
                 lens.raycastTarget = false;
                 lens.enabled = false;
-                var tabTitle = Text("Title", bar.rectTransform, "", 16f, paperInk, TextAlignmentOptions.Left);
+                var tabTitle = Text("Title", bar.rectTransform, "", 18f, hypInk, TextAlignmentOptions.Left);
+                tabTitle.fontStyle = FontStyles.Bold;
                 tabTitle.overflowMode = TextOverflowModes.Ellipsis;
                 tabTitle.textWrappingMode = TextWrappingModes.Normal;
                 tabTitle.lineSpacing = -8f;
                 Anchor(tabTitle.rectTransform, V(0, 0), V(1, 1), V(54, 0), V(-50, 0));
 
                 // 쓰레기통 — 막대 오른쪽 끝. 막대의 버튼보다 위에 있어 먼저 눌린다.
-                var trashImg = Img("Trash", bar.rectTransform, paperInk);
+                var trashImg = Img("Trash", bar.rectTransform, hypInk);
                 Anchor(trashImg.rectTransform, V(1, 0.5f), V(1, 0.5f), V(-44, -17), V(-10, 17));
                 trashImg.sprite = trashSprite;
                 trashImg.type = Image.Type.Simple;
@@ -1277,7 +1408,7 @@ namespace ItIsYou.EditorTools
                 trashBtn.colors = trashColors;
 
                 // 빗금 — 이 챕터에서 쓸 수 없는 칸.
-                var hatch = Img("Hatch", bar.rectTransform, new Color32(0x2B, 0x22, 0x1C, 0xFF));
+                var hatch = Img("Hatch", bar.rectTransform, new Color32(0x5A, 0x4A, 0x3A, 0xFF));
                 Stretch(hatch.rectTransform);
                 hatch.sprite = hatchSprite;
                 hatch.type = Image.Type.Simple;
@@ -1296,6 +1427,7 @@ namespace ItIsYou.EditorTools
             Anchor(endDeductBtn.Item1, V(0, 0), V(0, 0), V(1628, 340), V(1916, 400));
             endDeductBtn.Item1.GetComponent<Image>().color = new Color32(0x5A, 0x2E, 0x34, 0xFF);
             endDeductBtn.Item1.Find("Label").GetComponent<TMP_Text>().color = deskInk;
+            AccentButton(endDeductBtn, deskInk);
 
             // ---- 어둡게 · 가운데 한 줄 · 지우기 막대 ----
             var scrimImg = Img("Scrim", dFrameRt, new Color(0f, 0f, 0f, 0.6f));
@@ -1356,6 +1488,7 @@ namespace ItIsYou.EditorTools
             Anchor(replaceCancel.Item1, V(0, 0), V(0, 0), V(840, 404), V(1080, 468));
             replaceCancel.Item1.GetComponent<Image>().color = new Color32(0x5A, 0x2E, 0x34, 0xFF);
             replaceCancel.Item1.Find("Label").GetComponent<TMP_Text>().color = deskInk;
+            AccentButton(replaceCancel, deskInk);
             replaceRoot.SetActive(false);
 
             // ---- 가설 지우기 경고 (쓰레기통) ----
@@ -1394,10 +1527,36 @@ namespace ItIsYou.EditorTools
                        .Set("evidenceEmpty", evEmpty)
                        .Set("leadsPage", ldPage.rectTransform)
                        .Set("leadsBody", ldBody)
-                       .Set("profileRoot", profileRoot)
-                       .Set("profilePortrait", portrait)
-                       .Set("profileName", profileName)
-                       .Set("profileText", profileText)
+                       .Set("profileRoot", null)
+                       .Set("profilePortrait", null)
+                       .Set("profileName", null)
+                       .Set("profileText", null)
+                       .Set("paperLayout", true)
+                       .Set("leadsFront", ldPage)
+                       .Set("evidenceFront", evPage)
+                       .Set("leadsF1", _art.dossierLeadsF1)
+                       .Set("leadsF2", _art.dossierLeadsF2)
+                       .Set("leadsPageSprites", new List<DeductionDossierView.SuspectPage>
+                       {
+                           new DeductionDossierView.SuspectPage { suspectId = "SEPI", sprite = _art.dossierLeadsF1 },
+                           new DeductionDossierView.SuspectPage { suspectId = "CAT", sprite = _art.dossierLeadsF2 },
+                       })
+                       .Set("evidenceF1", _art.dossierEvidenceF1)
+                       .Set("evidenceF2", _art.dossierEvidenceF2)
+                       .Set("evidenceSlotsF1", evSlotsF1)
+                       .Set("evidenceSlotsF2", evSlotsF2)
+                       .Set("leadSlots", ldSlots)
+                       .Set("frameSprite", _art.hotspotFrame)
+                       .Set("gutter", gutterRt)
+                       .Set("leadsOnLeft", true)
+                       .Set("dateLabel", dDate)
+                       .Set("leadsRowLayer", leadsRowLayer)
+                       .Set("iconSoftEdge", EnsureBlendMaterial("UI_SoftEdge", "ItIsYou/UI/SoftEdge"))
+                       .Set("evidenceRowLayer", evidenceRowLayer)
+                       .Set("excerptMaterial", null)   // 2026-12-16: 한글 보조 글꼴에 밑깔림이 고르게 먹지 않아, 글 뒤 종이빛(TextHalo)으로 대신
+                       .Set("titleMaterial", DossierTextMaterial("Dossier_Title", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.6f, -0.6f), 0.15f, 0.4f, 0.05f))
+                       .Set("paperExcerptSize", 20f)
+                       .Set("paperTitleSize", 21f)
                        .Set("leadsPager", ldPager)
                        .Set("leadsPrev", ldPrev.Item2)
                        .Set("leadsNext", ldNext.Item2)
@@ -1531,7 +1690,13 @@ namespace ItIsYou.EditorTools
             var talkCatTag = Text("Label", talkCat.rectTransform, "검은 고양이\n(아트 대기)", T.Caption,
                 new Color32(0x6E, 0x74, 0x7B, 0xFF), TextAlignmentOptions.Center);
             Stretch(talkCatTag.rectTransform);
-            Art(talkCat, _art.CatOnTalk, _art.catTalkPlace, false, talkCatTag);
+            if (UseCatLive2D)
+            {
+                // 2026-12-16 고양이 Live2D — 판은 투명하게, 그 위에 Live2D 그림.
+                talkCat.color = new Color(1f, 1f, 1f, 0f); talkCatTag.gameObject.SetActive(false);
+                CatLive2DOutput(talkCat.rectTransform, CatTalkZoom, CatTalkSink);
+            }
+            else Art(talkCat, _art.CatOnTalk, _art.catTalkPlace, false, talkCatTag);
             // 서 있는 인물은 대사 묶음마다 켜고 끈다(StandStageView) — 자리마다 CanvasGroup 으로 흐리고 감춘다.
             var talkSepiGroup = talkSepi.gameObject.AddComponent<CanvasGroup>();
             var talkCatGroup = talkCat.gameObject.AddComponent<CanvasGroup>();
@@ -1959,6 +2124,8 @@ namespace ItIsYou.EditorTools
             readingBody.margin = new Vector4(0f, 4f, 16f, 12f);
             readingBody.raycastTarget = true;   // 강조 구간을 눌러야 한다
             readingBody.gameObject.AddComponent<TmpLinkClickRelay>();
+            // 2026-12-16 제작자: 단서로 정리할 수 있는 구절도 심문처럼 한 글자씩 통통 튄다.
+            readingRoot.AddComponent<LinkBounce>().Set("labels", new List<TMP_Text> { readingBody });
 
             var promoteHint = Text("PromoteHint", readingRt, "", T.Caption, P.Brass, TextAlignmentOptions.BottomLeft);
             Anchor(promoteHint.rectTransform, V(0.5f, 0), V(1, 0), V(readL, L.Unit * 5), V(-readR - 160f, L.Unit * 10));
@@ -1966,7 +2133,40 @@ namespace ItIsYou.EditorTools
             var readingClose = PlainButton("Close", readingRt, "닫기", T.Choice);
             Anchor(readingClose.Item1, V(1, 0), V(1, 0), V(-L.Pad * 2 - 144f, L.Unit * 4), V(-L.Pad * 2, L.Unit * 4 + 56f));
 
+            // 글만 보이는 모양 (2026-12-16 제작자) — 정황 · 실마리 · 가설은 왼쪽 그림 없이 팝업 판에 글만.
+            var readingLayout = readingPanel.gameObject.AddComponent<ReadingWindowLayout>();
+            {
+                const float tL = 72f, tR = 72f, tTop = 60f;
+                ReadingWindowLayout.Place P2(Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+                    => new ReadingWindowLayout.Place { anchorMin = aMin, anchorMax = aMax, offsetMin = oMin, offsetMax = oMax };
+                var ruleRt = readingRule.rectTransform;
+                var ruleMidY = (ruleRt.offsetMin.y + ruleRt.offsetMax.y) * 0.5f - (-readTop - 65f);   // 구분선 그림 높이만큼 위아래로 늘린 값 유지
+                var ruleHalf = (ruleRt.offsetMax.y - ruleRt.offsetMin.y) * 0.5f;
+                var scrollRt = readingScroll.scroll.GetComponent<RectTransform>();
+                var entries = new List<ReadingWindowLayout.Entry>
+                {
+                    new ReadingWindowLayout.Entry { target = readingRt, withPicture = ReadingWindowLayout.Place.Of(readingRt),
+                        textOnly = P2(V(0.5f, 0.5f), V(0.5f, 0.5f), V(-480f, -300f), V(480f, 300f)) },
+                    new ReadingWindowLayout.Entry { target = readingTitle.rectTransform, withPicture = ReadingWindowLayout.Place.Of(readingTitle.rectTransform),
+                        textOnly = P2(V(0, 1), V(1, 1), V(tL, -tTop - 52f), V(-tR, -tTop)) },
+                    new ReadingWindowLayout.Entry { target = ruleRt, withPicture = ReadingWindowLayout.Place.Of(ruleRt),
+                        textOnly = P2(V(0, 1), V(1, 1), V(tL, -tTop - 65f + ruleMidY - ruleHalf), V(-tR, -tTop - 65f + ruleMidY + ruleHalf)) },
+                    new ReadingWindowLayout.Entry { target = scrollRt, withPicture = ReadingWindowLayout.Place.Of(scrollRt),
+                        textOnly = P2(V(0, 0), V(1, 1), V(tL, L.Unit * 13), V(-tR + 12f, -tTop - 90f)) },
+                    new ReadingWindowLayout.Entry { target = promoteHint.rectTransform, withPicture = ReadingWindowLayout.Place.Of(promoteHint.rectTransform),
+                        textOnly = P2(V(0, 0), V(1, 0), V(tL, L.Unit * 5), V(-tR - 160f, L.Unit * 10)) },
+                };
+                readingLayout.Set("panel", readingPanel)
+                             .Set("pictureSprite", readingPanel.sprite)
+                             .Set("pictureType", readingPanel.type)
+                             .Set("textOnlySprite", _art.windowPanel)
+                             .Set("textOnlyType", Image.Type.Sliced)
+                             .Set("pictureRoot", readingImg.gameObject)
+                             .Set("entries", entries);
+            }
+
             clueTrayView.Set("tooltipRoot", readingRoot)
+                        .Set("readingLayout", readingLayout)
                         .Set("tooltipImage", readingImg)
                         .Set("tooltipImagePlaceholder", readingPlaceholder)
                         .Set("tooltipTitle", readingTitle)
@@ -2173,8 +2373,11 @@ namespace ItIsYou.EditorTools
             var cursor = systems.AddComponent<CursorController>();
             cursor.Set("penCursor", _art.penCursor).Set("eyeCursor", _art.eyeCursor)
                   .Set("eyeCursorBlink", _art.eyeCursorBlink).Set("reactionCursor", _art.reactionCursor)
+                  .Set("eyeFrames", new List<Texture2D>(_art.eyeCursorFrames ?? new List<Texture2D>()))
                   .Set("penHotspot", _art.penHotspot).Set("eyeHotspot", _art.eyeHotspot).Set("reactionHotspot", _art.reactionHotspot);
             clickTarget.Set("hitArea", charImg).Set("cursor", cursor);
+            if (interCatClick != null)
+                interCatClick.Set("hitArea", interCatLive2D.GetComponentInChildren<RawImage>(true)).Set("cursor", cursor);
 
             var investigation = systems.AddComponent<InvestigationController>();
             investigation.Set("sceneObjects", sceneObjects)
@@ -2254,7 +2457,7 @@ namespace ItIsYou.EditorTools
                 .Set("clueTray", clueTrayView)
                 .Set("cursor", cursor)
                 .Set("cutsceneView", cutsceneView)
-                .Set("characterBindings", BuildCharacterBindings(("SEPI", characterView), ("CAT", catView)));
+                .Set("characterBindings", BuildCharacterBindings(("SEPI", characterView), ("CAT", interCatView != null ? (MonoBehaviour)interCatView : catView)));
             handsView.Set("dialogue", presenter).Set("interrogation", interrogation).Set("flow", flow);
 
             var accusation = accuseScreen.AddComponent<AccusationView>();
@@ -2358,12 +2561,17 @@ namespace ItIsYou.EditorTools
                 new ReactionSpotlight.Target { suspectId = "SEPI", keepLit = charRt,
                     clipBelow = interTable != null ? interTable.rectTransform : null, clipBelowY = 0.21f },
             };
+            // 2026-12-16 고양이가 Live2D 로 따로 그려지면 고양이 심문에서도 고양이만 밝게 남긴다.
+            if (interCatLive2D != null)
+                spotTargets.Add(new ReactionSpotlight.Target { suspectId = "CAT", keepLit = interCatLive2D });
             systems.AddComponent<ReactionSpotlight>()
                    .Set("dialogue", presenter)
                    .Set("interrogation", interrogation)
                    .Set("dim", spotGroup)
                    .Set("bubble", bubbleRt)
                    .Set("targets", spotTargets);
+
+            BuildClueCutIn(root, systems);
 
             ffBtn.Item1.gameObject.AddComponent<FastForwardButton>()
                  .Set("dialogue", presenter)
@@ -2378,6 +2586,7 @@ namespace ItIsYou.EditorTools
                .Set("interrogation", interrogation)
                .Set("dialogue", presenter)
                .Set("characterClickTarget", clickTarget)
+               .Set("catClickTarget", interCatClick)
                .Set("clueTray", clueTrayView)
                .Set("tokenLabel", tokenLabel)
                .Set("tokenIconRow", tokenIcons)
@@ -2493,6 +2702,7 @@ namespace ItIsYou.EditorTools
             }
 
             if (UseLive2D) BuildLive2DStage(presenter, cam);
+            if (UseCatLive2D && _catLive2DOutputs.Count > 0) BuildCatLive2DStage(presenter, cam);
 
             // UI 스킨(아트 세트의 기본 · 강조 버튼 그림)을 입힌다.
             UiSkin.ApplyButtons(root);
@@ -2557,6 +2767,63 @@ namespace ItIsYou.EditorTools
         /// 화면 밖에 세피 모델과 전용 카메라를 세운다. 카메라는 Live2D 레이어만 찍어 투명 배경 그림으로 만들고,
         /// 인물 자리의 RawImage 들이 그 그림을 보여 준다. 기본 카메라는 Live2D 레이어를 찍지 않는다.
         /// </summary>
+        // ---- 고양이 Live2D (2026-12-16) ----
+        private static readonly List<RawImage> _catLive2DOutputs = new List<RawImage>();
+        private static readonly List<CubismCharacterView> _catLive2DViews = new List<CubismCharacterView>();
+        private static bool UseCatLive2D => _art != null && _art.HasCatLive2D && Live2DSetup.HasCubism && Live2DSetup.LayerIndex >= 0;
+        // 고양이 모델은 엎드린 자세라 그림 둘레에 빈 곳이 있다 — 키우고 조금 내려 예전 그림과 비슷한 크기 · 자리로 맞춘다.
+        private const float CatTalkZoom = 1.46f, CatTalkSink = 0.13f, CatSelectZoom = 1.4f, CatSelectSink = 0.13f;
+
+        private static RawImage CatLive2DOutput(RectTransform slot, float zoom, float sink)
+        {
+            var go = UI("Live2D_Cat", slot);
+            Stretch(go.GetComponent<RectTransform>());
+            var raw = go.AddComponent<RawImage>();
+            raw.material = EnsurePremultipliedMaterial();
+            go.AddComponent<Live2DFit>().Set("zoom", zoom).Set("sink", sink);
+            raw.raycastTarget = false;
+            raw.color = Color.white;
+            raw.enabled = false;   // 그림이 준비되면 켜진다
+            _catLive2DOutputs.Add(raw);
+            return raw;
+        }
+
+        /// <summary>고양이 Live2D 무대 — 세피와 따로 찍는다(멀리 떨어진 자리 · 같은 Live2D 레이어).</summary>
+        private static void BuildCatLive2DStage(DialoguePresenter presenter, Camera mainCamera)
+        {
+            var layer = Live2DSetup.LayerIndex;
+            var stageGo = new GameObject("Live2D_Cat");
+            stageGo.transform.position = new Vector3(2000f, 0f, 0f);
+
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(_art.catLive2D);
+            model.transform.SetParent(stageGo.transform, false);
+            model.transform.localPosition = Vector3.zero;
+            SetLayer(model.transform, layer);
+            Live2DSetup.PrepareModel(model);
+
+            var actor = model.GetComponent<Live2DActor>() ?? model.AddComponent<Live2DActor>();
+            actor.Set("characterId", "CAT").Set("speaker", SpeakerId.Cat)
+                 .Set("motions", _art.catLive2DMotions).Set("dialogue", presenter)
+                 .Set("startDelaySeconds", new Vector2(2f, 3f));   // 2026-12-16 세피와 움직임이 겹치지 않게 2~3초 늦게 시작
+            foreach (var v in _catLive2DViews) v.Set("actor", actor);
+
+            var camGo = new GameObject("Live2DCamera", typeof(Camera));
+            camGo.transform.SetParent(stageGo.transform, false);
+            camGo.layer = layer;
+            var cam = camGo.GetComponent<Camera>();
+            cam.orthographic = true;
+            cam.cullingMask = 1 << layer;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            cam.depth = -11f;
+            cam.enabled = false;
+            Live2DSetup.SetCameraRenderer(cam, Live2DSetup.EnsureCubismRenderer());
+            if (mainCamera != null) mainCamera.cullingMask &= ~(1 << layer);
+
+            stageGo.AddComponent<Live2DStage>()
+                   .Set("stageCamera", cam).Set("model", model.transform).Set("outputs", new List<RawImage>(_catLive2DOutputs));
+        }
+
         private static void BuildLive2DStage(DialoguePresenter presenter, Camera mainCamera)
         {
             var layer = Live2DSetup.LayerIndex;
@@ -2993,13 +3260,17 @@ namespace ItIsYou.EditorTools
                 }
                 sepiStand.SetActive(false);
                 stands.Add(new SuspectCard.Stand { suspectId = "SEPI", root = sepiStand });
-                if (_art.CatOnTalk != null)
+                if (_art.CatOnTalk != null || UseCatLive2D)
                 {
                     var catStand = UI("Stand_CAT", cardRt);
                     var catStandRt = catStand.GetComponent<RectTransform>();
                     Anchor(catStandRt, V(-0.62f, 0f), V(1.62f, 0.58f), Vector2.zero, Vector2.zero);   // 2026-12-04 더 크게
-                    var ci = catStand.AddComponent<Image>();
-                    ci.sprite = _art.CatOnTalk; ci.preserveAspect = true; ci.raycastTarget = false;
+                    if (UseCatLive2D) CatLive2DOutput(catStandRt, CatSelectZoom, CatSelectSink);   // 2026-12-16 고양이 Live2D
+                    else
+                    {
+                        var ci = catStand.AddComponent<Image>();
+                        ci.sprite = _art.CatOnTalk; ci.preserveAspect = true; ci.raycastTarget = false;
+                    }
                     catStand.SetActive(false);
                     stands.Add(new SuspectCard.Stand { suspectId = "CAT", root = catStand });
                 }
@@ -3482,6 +3753,224 @@ namespace ItIsYou.EditorTools
             }, Vector4.zero);
 
         private static Vector2 V(float x, float y) => new Vector2(x, y);
+
+        // ---- 추론 화면 보조 (2026-12-16) ----
+
+        /// <summary>붉은 강조 버튼(btn_accent) — 「돌아가기」「추리를 마친다」「교체 취소」.</summary>
+        private static void AccentButton((RectTransform, Button) btn, Color ink)
+        {
+            var img = btn.Item1.GetComponent<Image>();
+            if (_art.accentNormal != null)
+            {
+                img.sprite = _art.accentNormal; img.type = Image.Type.Sliced; img.color = Color.white;
+                var st = btn.Item2.spriteState;
+                st.highlightedSprite = _art.accentHover; st.pressedSprite = _art.accentPressed; st.disabledSprite = _art.accentDisabled;
+                btn.Item2.spriteState = st;
+                btn.Item2.transition = Selectable.Transition.SpriteSwap;
+            }
+            var label = btn.Item1.Find("Label");
+            if (label != null) label.GetComponent<TMP_Text>().color = ink;
+        }
+
+        /// <summary>
+        /// 추론 서류철 글자 재질 — 글꼴 기본 재질에 밑깔림(글로우 · 그림자)을 켜고 획을 살짝 굵게 (2026-12-16 제작자).
+        /// 메뉴 2 를 돌릴 때마다 값을 다시 입힌다.
+        /// </summary>
+        private static Material DossierTextMaterial(string name, Color underlay, Vector2 offset, float dilate, float softness, float faceDilate)
+        {
+            if (_font == null || _font.material == null) return null;
+            var path = "Assets/_Project/Art/Generated/" + name + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Ed.EnsureFolder("Assets/_Project/Art/Generated");
+                mat = new Material(_font.material) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else
+            {
+                mat.shader = _font.material.shader;
+                mat.CopyPropertiesFromMaterial(_font.material);
+            }
+            mat.EnableKeyword("UNDERLAY_ON");
+            mat.SetColor("_UnderlayColor", underlay);
+            mat.SetFloat("_UnderlayOffsetX", offset.x);
+            mat.SetFloat("_UnderlayOffsetY", offset.y);
+            mat.SetFloat("_UnderlayDilate", dilate);
+            mat.SetFloat("_UnderlaySoftness", softness);
+            mat.SetFloat("_FaceDilate", faceDilate);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>곱하기 · 오버레이 같은 섞기 셰이더의 재질 — Art/Generated 에 하나씩.</summary>
+        private static Material EnsureBlendMaterial(string name, string shaderName)
+        {
+            var path = "Assets/_Project/Art/Generated/" + name + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            var shader = Shader.Find(shaderName);
+            if (shader == null) { Debug.LogWarning("[It is You] 셰이더 " + shaderName + " 가 없습니다."); return null; }
+            Ed.EnsureFolder("Assets/_Project/Art/Generated");
+            mat = new Material(shader) { name = name };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        /// <summary>화면 가장자리 그림자 — 가운데는 투명, 가장자리로 갈수록 짙어진다.</summary>
+        private static Sprite EnsureVignetteSprite()
+            => EnsureGeneratedSprite("EdgeVignette_v2.png", 256, 144, (x, y) =>
+            {
+                // 가운데 넓은 부분은 완전히 투명, 화면 끝 12% 남짓에서만 어두워진다.
+                var nx = (x + 0.5f) / 256f * 2f - 1f; var ny = (y + 0.5f) / 144f * 2f - 1f;
+                var edge = Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny));
+                var corner = Mathf.Sqrt(nx * nx + ny * ny) / 1.4142f;
+                var v = Mathf.Max(Mathf.SmoothStep(0.80f, 1.0f, edge), Mathf.SmoothStep(0.72f, 1.0f, corner));
+                return v * v;
+            }, Vector4.zero);
+
+        /// <summary>가운데가 차 있고 바깥으로 점점 사라지는 둥근 판 — 화면 가운데 밝히기.</summary>
+        private static Sprite EnsureCenterLightSprite()
+            => EnsureGeneratedSprite("CenterLight.png", 256, 144, (x, y) =>
+            {
+                var nx = (x + 0.5f) / 256f * 2f - 1f; var ny = (y + 0.5f) / 144f * 2f - 1f;
+                var d = Mathf.Sqrt(nx * nx + ny * ny);
+                var v = 1f - Mathf.SmoothStep(0f, 1f, d);
+                return v * v;
+            }, Vector4.zero);
+
+        /// <summary>부드러운 그림자 판(9-slice).</summary>
+        private static Sprite EnsureSoftShadowSprite()
+            => EnsureGeneratedSprite("SoftShadow.png", 64, 64, (x, y) =>
+            {
+                const float e = 20f;
+                var dx = Mathf.Max(e - x, x - (63 - e), 0f);
+                var dy = Mathf.Max(e - y, y - (63 - e), 0f);
+                var d = Mathf.Sqrt(dx * dx + dy * dy) / e;
+                return Mathf.Pow(Mathf.Clamp01(1f - d), 1.8f);
+            }, new Vector4(22, 22, 22, 22));
+
+        /// <summary>잉크 방울 — 둥근 판(색이 입혀진다).</summary>
+        private static Sprite EnsureInkDiscSprite()
+            => EnsureGeneratedSprite("InkDisc.png", 64, 64, (x, y) =>
+            {
+                var d = Mathf.Sqrt((x - 31.5f) * (x - 31.5f) + (y - 31.5f) * (y - 31.5f));
+                return Mathf.Clamp01(29.5f - d);
+            }, Vector4.zero);
+
+        /// <summary>잉크 방울 테두리.</summary>
+        private static Sprite EnsureInkRingSprite()
+            => EnsureGeneratedSprite("InkRing.png", 64, 64, (x, y) =>
+            {
+                var d = Mathf.Sqrt((x - 31.5f) * (x - 31.5f) + (y - 31.5f) * (y - 31.5f));
+                return Mathf.Clamp01(Mathf.Min(30.5f - d, d - 25.5f));
+            }, Vector4.zero);
+
+        /// <summary>
+        /// 새 정황 컷인 (2026-12-16 제작자) — 화면이 살짝 어두워지고 가운데 띠가 벌어지며 주인공이 지나간다.
+        /// 띠 바탕(갈색) · 가운데 밝은 줄 · 위아래 주황 선 · 주인공 그림으로 이루어진다. 그림은 ArtSet 의 '새 정황 컷인' 칸에서 바꾼다.
+        /// </summary>
+        private static void BuildClueCutIn(RectTransform root, GameObject systems)
+        {
+            const string dir = "Assets/_Project/Art/UI/CutIn/";
+            var charSprite = _art.clueCutInCharacter != null ? _art.clueCutInCharacter
+                : AssetDatabase.LoadAssetAtPath<Sprite>(dir + "CutIn_Character_[임시].png");
+            var stripeSprite = _art.clueCutInStripe != null ? _art.clueCutInStripe
+                : AssetDatabase.LoadAssetAtPath<Sprite>(dir + "CutIn_Stripe_[임시].png");
+
+            var cutRoot = UI("ClueCutIn", root);
+            Stretch((RectTransform)cutRoot.transform);
+            var canvas = cutRoot.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 6;
+            cutRoot.AddComponent<GraphicRaycaster>();
+
+            // 화면을 살짝 어둡게 — 연출 중 클릭도 막는다.
+            var dim = Img("Dim", cutRoot.transform, new Color(0f, 0f, 0f, 1f));
+            Stretch(dim.rectTransform);
+            var dimGroup = dim.gameObject.AddComponent<CanvasGroup>();
+            dimGroup.alpha = 0f;
+
+            var band = UI("Band", cutRoot.transform).GetComponent<RectTransform>();
+            band.anchorMin = V(0f, 0.5f); band.anchorMax = V(1f, 0.5f);
+            band.pivot = V(0.5f, 0.5f);
+            band.sizeDelta = V(0f, 0f);
+            band.anchoredPosition = Vector2.zero;
+            const float line = 8f;
+
+            var fill = Img("Fill", band, new Color32(65, 52, 42, 255));
+            Stretch(fill.rectTransform);
+            fill.raycastTarget = false;
+            var fillGroup = fill.gameObject.AddComponent<CanvasGroup>();
+
+            // 가운데 줄과 주인공은 띠 안쪽에서만 보인다(위아래 선 안쪽).
+            var clip = UI("Clip", band).GetComponent<RectTransform>();
+            Anchor(clip, V(0, 0), V(1, 1), V(0, line), V(0, -line));
+            clip.gameObject.AddComponent<RectMask2D>();
+
+            var stripe = Img("Stripe", clip, stripeSprite != null ? Color.white : new Color32(255, 233, 204, 255));
+            stripe.sprite = stripeSprite;
+            stripe.raycastTarget = false;
+            stripe.rectTransform.anchorMin = V(0f, 0.5f); stripe.rectTransform.anchorMax = V(1f, 0.5f);
+            stripe.rectTransform.sizeDelta = V(0f, stripeSprite != null ? 80f : 58f);
+            stripe.rectTransform.anchoredPosition = V(0f, 36f);
+            var stripeGroup = stripe.gameObject.AddComponent<CanvasGroup>();
+
+            var hero = Img("Character", clip, Color.white);
+            hero.sprite = charSprite;
+            hero.raycastTarget = false;
+            hero.preserveAspect = true;
+            var heroRt = hero.rectTransform;
+            heroRt.anchorMin = heroRt.anchorMax = heroRt.pivot = V(0.5f, 0.5f);
+            heroRt.sizeDelta = charSprite != null ? charSprite.rect.size : V(842f, 587f);
+            heroRt.anchoredPosition = V(-1000f, 0f);
+            if (charSprite == null) hero.color = new Color(1f, 1f, 1f, 0f);
+
+            var orange = new Color32(179, 119, 42, 255);
+            var top = Img("LineTop", band, orange);
+            Anchor(top.rectTransform, V(0, 1), V(1, 1), V(0, -line), V(0, 0));
+            top.raycastTarget = false;
+            var bottom = Img("LineBottom", band, orange);
+            Anchor(bottom.rectTransform, V(0, 0), V(1, 0), V(0, 0), V(0, line));
+            bottom.raycastTarget = false;
+
+            cutRoot.SetActive(false);
+
+            systems.AddComponent<ClueCutIn>()
+                   .Set("root", cutRoot)
+                   .Set("dim", dimGroup)
+                   .Set("band", band)
+                   .Set("character", heroRt)
+                   .Set("fadeOnOpen", new[] { fillGroup, stripeGroup })
+                   .Set("bandHeight", 600f)
+                   .Set("characterStartX", -1000f)   // 2026-12-16 제작자: 왼쪽에서 오른쪽으로
+                   .Set("characterEndX", 1200f);
+        }
+
+        // ---- 창밖 풍경 (2026-12-16) ----
+        private const float OutsideSpeed = 0.08f;          // 예전 0.05 의 1.6배
+        private const float InterOutsideSplit = 0.55f;     // 심문 배경 — 이 비율 왼쪽 창(인물 기준 왼쪽)은 반대로 흐른다
+        private const float CollectOutsideSplit = 0.5f;    // 수집 배경 — 왼쪽 벽 창 / 오른쪽 벽 창
+
+        /// <summary>
+        /// 창밖 풍경 두 쪽 — 배경 그림의 왼쪽 · 오른쪽을 나눠 각각 다른 방향으로 흘린다.
+        /// 묶음(이름 name)은 배경을 따라가고(FollowRect 는 부른 쪽에서 붙인다), 안의 Left · Right 가 흐른다.
+        /// 빠르기는 각 쪽의 Scrolling Image › speed (음수면 반대).
+        /// </summary>
+        private static RectTransform BuildOutside(string name, Transform parent, Sprite sprite, float split, float leftSpeed, float rightSpeed)
+        {
+            var group = UI(name, parent).GetComponent<RectTransform>();
+            foreach (var side in new[] { (n: "Left", x0: 0f, x1: split, s: leftSpeed), (n: "Right", x0: split, x1: 1f, s: rightSpeed) })
+            {
+                var raw = UI(side.n, group).AddComponent<RawImage>();
+                Anchor(raw.rectTransform, V(side.x0, 0f), V(side.x1, 1f), Vector2.zero, Vector2.zero);
+                raw.texture = sprite.texture;
+                raw.uvRect = new Rect(side.x0, 0f, side.x1 - side.x0, 1f);
+                raw.raycastTarget = false;
+                raw.gameObject.AddComponent<ScrollingImage>().Set("speed", side.s);
+            }
+            return group;
+        }
 
         private static GameObject UI(string name, Transform parent)
         {

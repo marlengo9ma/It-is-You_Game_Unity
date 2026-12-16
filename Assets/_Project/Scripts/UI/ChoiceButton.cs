@@ -92,8 +92,9 @@ namespace ItIsYou.UI
             if (unseenContentIcon != null)
                 unseenContentIcon.SetActive(view.TimesUsed > 0 && view.HasUnseenContent);
 
+            // 2026-12-14 제작자: 이미 고른 선택지(다시 들어온 새 선택지 포함)를 흐리게 하지 않는다.
             if (usedDim != null)
-                usedDim.alpha = view.TimesUsed > 0 ? 0.72f : 1f;
+                usedDim.alpha = 1f;
 
             _affordable = view.Affordable && !view.Locked;
             if (button != null) button.interactable = _affordable;

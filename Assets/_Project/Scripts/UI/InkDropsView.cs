@@ -17,6 +17,10 @@ namespace ItIsYou.UI
         [SerializeField] private Image dropPrefab;
         [SerializeField] private Color fullColor = new Color32(0xC4, 0xA7, 0x5C, 0xFF);
         [SerializeField] private Color driedColor = new Color32(0x3A, 0x40, 0x48, 0xFF);
+        [Tooltip("남은 / 전체 글자 (예: 3/4) — 심문의 남은 시간 표기처럼 (2026-12-16 시안). 비우면 없음.")]
+        [SerializeField] private TMPro.TMP_Text countLabel;
+
+        private int _capacity;
 
         private readonly List<Image> _drops = new List<Image>();
 
@@ -31,6 +35,7 @@ namespace ItIsYou.UI
             }
             for (int i = 0; i < _drops.Count; i++)
                 _drops[i].gameObject.SetActive(i < capacity);
+            _capacity = capacity;
         }
 
         public void SetRemaining(int remaining)
@@ -40,6 +45,7 @@ namespace ItIsYou.UI
                 if (!_drops[i].gameObject.activeSelf) continue;
                 _drops[i].color = i < remaining ? fullColor : driedColor;
             }
+            if (countLabel != null) countLabel.text = $"{Mathf.Max(0, remaining)}/{_capacity}";
         }
     }
 }

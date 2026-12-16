@@ -39,7 +39,12 @@ namespace ItIsYou.Characters
         [Tooltip("같은 모션이 이 시간(초) 안에 두 번 불리면 한 번만 재생한다.")]
         [SerializeField] private float duplicateWindow = 0.3f;
 
-        private const int LoopLayer = 0, ActLayer = 1, FxLayer = 2;
+        [Tooltip("처음 움직이기 시작할 때까지 기다리는 시간(초) — 최소 · 최대 사이에서 고른다. " +
+                 "두 인물이 함께 나올 때 움직임이 똑같이 맞물리지 않게 한쪽을 늦춘다 (2026-12-16, 고양이 2~3초).")]
+        [SerializeField] private Vector2 startDelaySeconds = Vector2.zero;
+        private float _startAt = -1f;
+
+        private const int LoopLayer = 0, ActLayer = 1, FxLayer = 2, OverlayLayer = 3;
 
         private int _idleIndex = -1;
         private float _retryAt;
@@ -125,6 +130,7 @@ namespace ItIsYou.Characters
                 a?.Invoke();
             }
             if (_flashEnd > 0f && now >= _flashEnd) { _flashEnd = -1f; _fxWeightTarget = 0f; }
+            if (_startAt > 0f && now < _startAt) return;   // 아직 움직이기 전
             TickController();
             if (CurrentSpecial == null) _actingPausesBlink = false;
             if (_face != null) _face.blinkPaused = _actingPausesBlink;
@@ -219,6 +225,8 @@ namespace ItIsYou.Characters
             if (!_ownLine) return;
 
             SetEmotion(motions != null ? motions.EmotionFor(line.Expression) : Live2DEmotion.Neutral);
+            PlayOverlayFor(line.Expression);   // 2026-12-16 덧붙임 층 (예: 화날 때 꼬리2)
+            if (Time.unscaledTime < _holdActingUntil) return;   // 신호 액팅(쓰담 등)이 아직 재생 중
             if (!string.IsNullOrEmpty(line.AnimationId) && Play(line.AnimationId)) return;
             PlayForExpression(line.Expression);
         }
@@ -332,8 +340,17 @@ namespace ItIsYou.Characters
             var r = motions.FindCue(cue);
             if (r == null) return;
             _lastReact = Time.unscaledTime;
-            Schedule(r.delay, () => React(r.acting, r.flash, r.flashEmotion, r.effect, cue));
+            Schedule(r.delay, () =>
+            {
+                React(r.acting, r.flash, r.flashEmotion, r.effect, cue);
+                // 2026-12-16 손 · 선택지 신호의 액팅(예: 쓰담)은 끝까지 보이게 — 그 사이 다음 대사의 표정 모션이 끊지 않는다.
+                var slot = motions != null && !string.IsNullOrEmpty(r.acting) ? motions.FindSlot(r.acting.Split(',')[0].Trim()) : null;
+                if (slot != null && slot.clip != null)
+                    _holdActingUntil = Time.unscaledTime + slot.clip.length / (slot.speed <= 0f ? 1f : slot.speed);
+            });
         }
+
+        private float _holdActingUntil = -1f;
 
         private void React(string acting, bool flash, Live2DEmotion flashEmotion, string effect, string why)
         {
@@ -411,21 +428,28 @@ namespace ItIsYou.Characters
                 Debug.LogWarning($"[{name}] CubismMotionController 가 없어 모션이 재생되지 않습니다. 메뉴 It is You › 10 으로 다시 준비하세요.", this);
                 return;
             }
-            if (_controller.LayerCount < 3)
+            var needLayers = motions != null && motions.HasOverlay ? 4 : 3;   // 덧붙임 층(2026-12-16)이 있으면 하나 더
+            if (_controller.LayerCount < needLayers)
             {
                 // 층 수는 컨트롤러가 켜질 때 정해진다 — 껐다 켜서 다시 만든다.
                 var was = _controller.enabled;
                 _controller.enabled = false;
-                _controller.LayerCount = 3;
+                _controller.LayerCount = needLayers;
                 _controller.enabled = was;
             }
         }
 
-        private void Start() => SetEmotion(Live2DEmotion.Neutral, force: true);
+        private void Start()
+        {
+            var delay = Mathf.Max(0f, UnityEngine.Random.Range(Mathf.Min(startDelaySeconds.x, startDelaySeconds.y), Mathf.Max(startDelaySeconds.x, startDelaySeconds.y)));
+            if (delay > 0f) { _startAt = Time.unscaledTime + delay; return; }   // 늦게 시작 — 시간이 되면 Update 가 기본 루프를 건다
+            SetEmotion(Live2DEmotion.Neutral, force: true);
+        }
 
         private void TickController()
         {
             if (_controller == null || motions == null) return;
+            TickOverlay();
             if (_controller.LayerCount > FxLayer)
             {
                 _fxWeight = Mathf.MoveTowards(_fxWeight, _fxWeightTarget, Time.unscaledDeltaTime / 0.12f);
@@ -463,6 +487,25 @@ namespace ItIsYou.Characters
 
         private void PlayLoop(AnimationClip clip, float speed) => PlayOn(LoopLayer, clip, true, speed);
 
+        /// <summary>덧붙임 층의 반복 모션 — 멈춰 있으면 다시 건다 (2026-12-16).</summary>
+        private void TickOverlay()
+        {
+            if (motions.overlayLoop == null || _controller.LayerCount <= OverlayLayer) return;
+            if (_controller.IsPlayingAnimation(OverlayLayer)) return;
+            _controller.PlayAnimation(motions.overlayLoop, OverlayLayer, Live2D.Cubism.Framework.Motion.CubismMotionPriority.PriorityIdle,
+                isLoop: true, speed: motions.overlayLoopSpeed <= 0f ? 1f : motions.overlayLoopSpeed);
+        }
+
+        /// <summary>이 표정에 묶인 덧붙임 모션을 한 번 — 끝나면 TickOverlay 가 반복 모션으로 되돌린다.</summary>
+        private void PlayOverlayFor(ExpressionId expression)
+        {
+            if (_controller == null || motions == null || _controller.LayerCount <= OverlayLayer) return;
+            var o = motions.FindOverlay(expression);
+            if (o == null) return;
+            _controller.PlayAnimation(o.clip, OverlayLayer, Live2D.Cubism.Framework.Motion.CubismMotionPriority.PriorityForce,
+                isLoop: false, speed: o.speed <= 0f ? 1f : o.speed);
+        }
+
         private void PlayOn(int layer, AnimationClip clip, bool loop, float speed)
         {
             if (_controller == null || clip == null) return;
@@ -491,6 +534,7 @@ namespace ItIsYou.Characters
 #else
         private void InitController() { }
         private void TickController() { }
+        private void PlayOverlayFor(ExpressionId expression) { }
         private void PlayLoop(AnimationClip clip, float speed) { }
         private void PlayOn(int layer, AnimationClip clip, bool loop, float speed) { }
         private bool PlayActing(Live2DMotionSet.MotionSlot slot) => false;
