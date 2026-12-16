@@ -342,6 +342,8 @@ namespace ItIsYou.Data
         public Sprite gaugeFill;
         [Tooltip("'용의자 ○○ 심문 시작' 제목 띠.")]
         public Sprite interrogationBand;
+        [Tooltip("인물 선택 · 범인 지목 화면의 안내 글 뒤 띠 — 좌우 끝이 옅어지는 검은 띠. 비우면 Art/Generated/PromptBand.png (제목 띠에서 만든 것).")]
+        public Sprite promptBand;
 
         [Header("UI 스킨 — 타이틀 메뉴")]
         [Tooltip("타이틀 메뉴 버튼 — 보통 / 마우스를 올렸을 때(9-slice).")]

@@ -16,8 +16,30 @@ namespace ItIsYou.UI
         [SerializeField] private CanvasGroup group;
         [SerializeField] private float fadeSeconds = 0.4f;
 
-        [Tooltip("완전히 덮인 채로 머무는 시간(초).")]
-        [SerializeField] private float holdSeconds = 0.25f;
+        [Tooltip("완전히 덮인 채로 머무는 시간(초). 2026-12-16 제작자: 화면 구성이 바뀔 때는 1.5~2초 암전 — 새 화면을 덮인 채로 다 채운 뒤에 걷는다.")]
+        [SerializeField] private float holdSeconds = 1.5f;
+
+        /// <summary>
+        /// 화면이 검게 덮여 있다(새 화면을 채우는 중). 대사 · 제목 띠는 이 동안 기다렸다가 걷히기 시작할 때 움직인다.
+        /// </summary>
+        public static bool Covering => _coveringCount > 0;
+        private static int _coveringCount;
+        private bool _covering;
+        private Coroutine _reveal;
+
+        private void SetCovering(bool on)
+        {
+            if (_covering == on) return;
+            _covering = on;
+            _coveringCount += on ? 1 : -1;
+            if (_coveringCount < 0) _coveringCount = 0;
+        }
+
+        private void OnDisable()
+        {
+            SetCovering(false);
+            _reveal = null;
+        }
 
         private void Awake() => Clear();
 
@@ -41,13 +63,34 @@ namespace ItIsYou.UI
         }
 #endif
 
-        /// <summary>덮었다가 걷는다. 사이에 화면을 갈아 끼우려면 <paramref name="between"/> 을 넘긴다.</summary>
+        /// <summary>
+        /// 덮었다가 걷는다. 사이에 화면을 갈아 끼우려면 <paramref name="between"/> 을 넘긴다.
+        /// 2026-12-16 제작자: 갈아 끼운 '뒤에' 검은 화면에서 holdSeconds 머문다. 부른 쪽은 덮인 채로 바로 돌아가
+        /// 새 화면을 채우고(추론 서류 · 인물 자리 등), 걷힘은 뒤에서 따로 진행된다 — 덜 채워진 화면이 비치지 않게.
+        /// </summary>
         public IEnumerator Transition(System.Action between = null)
         {
+            yield return CoverAndSwap(between);
+            _reveal = StartCoroutine(RevealAfter(holdSeconds));
+        }
+
+        private IEnumerator CoverAndSwap(System.Action between)
+        {
+            if (_reveal != null) { StopCoroutine(_reveal); _reveal = null; }
+            SetCovering(true);
             yield return To(1f);
-            if (holdSeconds > 0f) yield return new WaitForSecondsRealtime(holdSeconds);
             between?.Invoke();
+            // 새 화면의 배치 · 그림이 자리 잡을 두 프레임.
+            yield return null;
+            yield return null;
+        }
+
+        private IEnumerator RevealAfter(float seconds)
+        {
+            if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
+            SetCovering(false);
             yield return To(0f);
+            _reveal = null;
         }
 
         /// <summary>이동 연출이 시작됐다(검은 화면이 다 덮인 순간) — 인자는 이동 연출 이름. 사운드 표가 걷는 소리를 낸다.</summary>
@@ -58,11 +101,9 @@ namespace ItIsYou.UI
         /// </summary>
         public IEnumerator Walk(System.Action between, float blackSeconds, string moveName)
         {
-            yield return To(1f);
-            between?.Invoke();
+            yield return CoverAndSwap(between);
             MoveStarted?.Invoke(moveName);
-            if (blackSeconds > 0f) yield return new WaitForSecondsRealtime(blackSeconds);
-            yield return To(0f);
+            _reveal = StartCoroutine(RevealAfter(Mathf.Max(blackSeconds, holdSeconds)));
         }
 
         /// <summary>바로 까맣게 덮는다. 씬이 시작되는 첫 프레임에 부르면 화면이 덮인 채로 뜬다.</summary>

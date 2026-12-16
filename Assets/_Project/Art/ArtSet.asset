@@ -88,9 +88,9 @@ MonoBehaviour:
     scale: 1
     flipX: 0
     preserveAspect: 1
-  handsHold: {fileID: 21300000, guid: 2f0bd2345f7df79478cea983f1954e65, type: 3}
+  handsHold: {fileID: 21300000, guid: bbe77653c81c6d649ae92b7b973cbfd7, type: 3}
   handsGesture:
-  - {fileID: 21300000, guid: dc92adff63d8b10418a9477e5666a22a, type: 3}
+  - {fileID: 21300000, guid: c7915054446544b428783fc74db69fc2, type: 3}
   handsTap: []
   handsMemo: {fileID: 0}
   handsPresent: {fileID: 0}
@@ -184,6 +184,7 @@ MonoBehaviour:
   gaugeTrack: {fileID: 21300000, guid: de01dda3987a72942a62c0a35d6c2030, type: 3}
   gaugeFill: {fileID: 21300000, guid: 4cdc6576b8e721b4aa7d720265139a39, type: 3}
   interrogationBand: {fileID: 21300000, guid: 285f0e299563b7049b28e7cf9c7d96f8, type: 3}
+  promptBand: {fileID: 21300000, guid: 6986b51a1aa1a1943927b2c334a82218, type: 3}
   titleMenuNormal: {fileID: 21300000, guid: 5198be365e2ef3b49a6e73a7b7609821, type: 3}
   titleMenuHover: {fileID: 21300000, guid: ef63dc9065f98c440a4aff4775aa8d4b, type: 3}
   titleMarker: {fileID: 21300000, guid: e15af42eac7f7c1469c8133cd486d903, type: 3}

@@ -329,7 +329,8 @@ namespace ItIsYou.EditorTools
             {
                 var notInterrogation = new List<GamePhase>();
                 foreach (GamePhase p in System.Enum.GetValues(typeof(GamePhase)))
-                    if (p != GamePhase.Interrogation1 && p != GamePhase.Interrogation2) notInterrogation.Add(p);
+                    if (p != GamePhase.Interrogation1 && p != GamePhase.Interrogation2
+                        && p != GamePhase.SuspectSelect) notInterrogation.Add(p);   // 2026-12-16 제작자: 인물 선택 전 대화에서도
                 ffBtn.Item1.gameObject.AddComponent<ScreenFrameView>().Set("hiddenIn", notInterrogation).Set("clickable", true);
             }
             Image ffIcon = null;
@@ -485,13 +486,13 @@ namespace ItIsYou.EditorTools
             var cineTag = Img("NameTag", cineRt, new Color32(0x3F, 0x8A, 0x4E, 0xFF));
             var cineTagRt = cineTag.rectTransform;
             cineTagRt.anchorMin = V(0, 0); cineTagRt.anchorMax = V(0, 0); cineTagRt.pivot = V(0, 0);
-            cineTagRt.anchoredPosition = V(CineTextLeft - 56f, 236f);   // 2026-12-04 글 자리 가장자리보다 살짝 왼쪽 (예전 104, 268)
+            cineTagRt.anchoredPosition = V(CineTextLeft - 82f, 236f);   // 2026-12-04 글 자리 가장자리보다 살짝 왼쪽 (예전 104, 268). 2026-12-16 여백을 넓힌 만큼 왼쪽으로 — 이름 글자 자리는 그대로
             cineTagRt.sizeDelta = V(320f, 64f);
             cineTag.sprite = EnsureBrushSprite(); cineTag.type = Image.Type.Sliced;   // 아트 세트에 붓자국이 없으면 만들어 둔 흰 붓자국
             cineTag.raycastTarget = false;
             Art(cineTag, _art.nameTagBrush, false, keepColor: true);   // 흰 붓자국이 화자 색으로 물든다
             var cineTagLayout = cineTag.gameObject.AddComponent<HorizontalLayoutGroup>();
-            cineTagLayout.padding = new RectOffset(28, 36, 0, 0);
+            cineTagLayout.padding = new RectOffset(54, 62, 0, 0);   // 2026-12-16 제작자: 좌우 여백을 넓게 (예전 28, 36) — 이름표 › Horizontal Layout Group › Padding
             cineTagLayout.spacing = 14f;
             cineTagLayout.childAlignment = TextAnchor.MiddleLeft;
             cineTagLayout.childControlWidth = true;
@@ -1004,6 +1005,7 @@ namespace ItIsYou.EditorTools
 
             var accusePrompt = Text("Prompt", accuseRt, "", T.Body, P.Alarm, TextAlignmentOptions.Center);
             Anchor(accusePrompt.rectTransform, V(0.3f, 1), V(1, 1), V(0, -L.Unit * 14), V(0, -L.Unit * 7));
+            PromptBand(accusePrompt);
 
             var accuseSummary = Text("Summary", accuseRt, "", T.Caption, P.Brass, TextAlignmentOptions.Center);
             Spaced(accuseSummary);
@@ -1015,6 +1017,9 @@ namespace ItIsYou.EditorTools
             // 2026-12-16 제작자: 인물 선택 화면과 같은 자리(두 사람 사이를 같은 만큼 띄운다) — 무대를 화면 전체로.
             Stretch(accuseStageRt);
             var accuseCards = BuildSuspectCards(accuseStageRt);
+            // 2026-12-16 제작자: 인물 뒤로 비치는 글(고를 수 없는 사유 · 고른 가설 요약)은 뺀다.
+            foreach (var c in accuseCards) c.Set("showStateLabel", false);
+            accuseSummary.gameObject.SetActive(false);
 
             // 좌측 목록 — 가설, 그다음 추론 갈래. 심문의 Choice 열과 같은 자리.
             var accuseListRoot = UI("ListPanel", accuseRt);
@@ -1794,8 +1799,11 @@ namespace ItIsYou.EditorTools
 
             var selectPrompt = Text("Prompt", selectRt, "", T.Body, P.Brass, TextAlignmentOptions.Center);
             Anchor(selectPrompt.rectTransform, V(0, 1), V(1, 1), V(0, -L.Unit * 14), V(0, -L.Unit * 7));
+            PromptBand(selectPrompt);
 
             var suspectCards = BuildSuspectCards(selectRt);
+            // 2026-12-16 제작자: '…먼저 사람부터 상대하지.' 같은 사유 글은 대화 중엔 숨기고 고를 차례에만 띄운다.
+            foreach (var c in suspectCards) c.Set("stateLabelOnlyWhenArmed", true);
 
             // 「추론 진행하기」 — 추론에서 「돌아가기」로 넘어왔을 때만. 대사창(수첩) 오른쪽 끝 바로 위.
             var toDeductionBtn = PlainButton("ToDeduction", selectRt, "추론 진행하기", T.Choice);
@@ -2092,6 +2100,18 @@ namespace ItIsYou.EditorTools
                 Anchor(readingImg.rectTransform, V(0.047f, 0.224f), V(0.455f, 0.778f), V(6f, 6f), V(-6f, -6f));
             }
 
+            // 그림 칸 뒤 채움 (2026-12-16 제작자 — 그림 비율이 칸과 달라 가장자리로 팝업 뒤가 뚫려 보였다).
+            // 같은 그림을 칸에 꽉 차게 어둡게 깔고, 그 위에 비율을 지킨 그림이 놓인다.
+            var readingImgBack = UI("ImageBack", readingRt).AddComponent<RawImage>();
+            {
+                var src = readingImg.rectTransform; var dst = readingImgBack.rectTransform;
+                dst.anchorMin = src.anchorMin; dst.anchorMax = src.anchorMax;
+                dst.offsetMin = src.offsetMin - V(3f, 3f); dst.offsetMax = src.offsetMax + V(3f, 3f);
+                readingImgBack.raycastTarget = false;
+                readingImgBack.transform.SetSiblingIndex(readingImg.transform.GetSiblingIndex());
+                readingImgBack.gameObject.AddComponent<ImageCoverBackdrop>().Set("source", readingImg);
+            }
+
             var readingPlaceholder = Text("Placeholder", readingImg.rectTransform, "(이미지 대기)", T.Caption,
                 new Color32(0x6E, 0x74, 0x7B, 0xFF), TextAlignmentOptions.Center);
             readingPlaceholder.textWrappingMode = TextWrappingModes.Normal;
@@ -2366,7 +2386,7 @@ namespace ItIsYou.EditorTools
             var fader = faderImg.gameObject.AddComponent<ScreenFader>();
             fader.Set("group", faderGroup)
                  .Set("fadeSeconds", 0.4f)
-                 .Set("holdSeconds", 0.25f);
+                 .Set("holdSeconds", 1.5f);   // 2026-12-16 제작자: 화면 구성이 바뀔 때 1.5초 암전 (새 화면을 덮인 채로 채운 뒤 걷는다)
 
             // ========================================================== 시스템
 
@@ -3200,6 +3220,37 @@ namespace ItIsYou.EditorTools
         }
 
         /// <summary>자리에 앉은 두 사람. 용의자 선택과 범인 지목이 같은 구성을 쓴다.</summary>
+        /// <summary>
+        /// 안내 글 뒤에 좌우 끝이 옅어지는 검은 띠를 깔고 글을 밝게 (2026-12-16 제작자 — 인물 선택 · 지목 화면에서 글이 배경에 묻혔다).
+        /// 띠 = ArtSet › promptBand (비우면 Art/Generated/PromptBand.png). 글이 비면 띠도 숨는다(TextBackdrop).
+        /// </summary>
+        private static void PromptBand(TMP_Text prompt)
+        {
+            var rt = prompt.rectTransform;
+            // 2026-12-16 제작자: 자리를 고정 — 우측 패널을 뺀 왼쪽 화면의 가운데, 두 화면(인물 선택 · 지목) 같은 자리.
+            // 글은 한 줄로(길면 글자가 줄어든다) — 줄 수에 따라 글이 위아래로 움직이지 않게.
+            Anchor(rt, V(0.16f, 1f), V(0.84f, 1f), V(0f, -L.Unit * 14), V(0f, -L.Unit * 7));
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.textWrappingMode = TextWrappingModes.NoWrap;
+            prompt.enableAutoSizing = true;
+            prompt.fontSizeMax = prompt.fontSize;
+            prompt.fontSizeMin = Mathf.Min(16f, prompt.fontSize);
+            var band = Img("PromptBand", rt.parent, new Color(1f, 1f, 1f, 0.9f));
+            var b = band.rectTransform;
+            Anchor(b, V(0.06f, 1f), V(0.94f, 1f), V(0f, -L.Unit * 14 - 10f), V(0f, -L.Unit * 7 + 10f));
+            band.transform.SetSiblingIndex(rt.GetSiblingIndex());
+            band.raycastTarget = false;
+            var sprite = _art != null && _art.promptBand != null ? _art.promptBand
+                : AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Generated/PromptBand.png");
+            if (sprite != null) { band.sprite = sprite; band.type = Image.Type.Simple; }
+            else band.color = new Color(0f, 0f, 0f, 0.7f);
+            band.gameObject.AddComponent<TextBackdrop>().Set("label", prompt);
+
+            prompt.color = new Color32(0xF2, 0xEA, 0xD8, 0xFF);   // 밝은 크림색
+            var shadowMat = EnsureShadowTextMaterial();
+            if (shadowMat != null) prompt.fontSharedMaterial = shadowMat;
+        }
+
         private static List<SuspectCard> BuildSuspectCards(RectTransform parent)
         {
             var cardSlots = new (string name, float x0, float x1)[]
@@ -3291,6 +3342,8 @@ namespace ItIsYou.EditorTools
                         .Set("stateLabel", cardState)
                         .Set("highlight", cardOutline)
                         .Set("group", cardGroup);
+                // 2026-12-16 제작자: 인물 아래 이름은 뺀다(인물 선택 · 지목 모두). 다시 보이려면 카드의 Name 을 켠다.
+                cardName.gameObject.SetActive(false);
                 cards.Add(cardView);
             }
             return cards;
@@ -3949,7 +4002,7 @@ namespace ItIsYou.EditorTools
 
         // ---- 창밖 풍경 (2026-12-16) ----
         private const float OutsideSpeed = 0.08f;          // 예전 0.05 의 1.6배
-        private const float InterOutsideSplit = 0.55f;     // 심문 배경 — 이 비율 왼쪽 창(인물 기준 왼쪽)은 반대로 흐른다
+        private const float InterOutsideSplit = 0.30f;     // 심문 배경 — 이 비율 왼쪽 창(인물 기준 왼쪽)은 반대로 흐른다. 0.30 = 인물 한가운데 (배경이 화면보다 오른쪽으로 길어서 0.55 는 화면 오른쪽 끝이었다 — 2026-12-16)
         private const float CollectOutsideSplit = 0.5f;    // 수집 배경 — 왼쪽 벽 창 / 오른쪽 벽 창
 
         /// <summary>

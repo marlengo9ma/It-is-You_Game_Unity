@@ -26,6 +26,10 @@ namespace ItIsYou.UI
         [SerializeField] private Image portrait;
         [SerializeField] private TMP_Text nameLabel;
         [SerializeField] private TMP_Text stateLabel;
+        [Tooltip("고를 수 없을 때 인물 아래에 사유 글을 띄울지. 범인 지목 화면은 끈다 (2026-12-16 제작자 — 인물 뒤로 비쳐 어색함).")]
+        [SerializeField] private bool showStateLabel = true;
+        [Tooltip("사유 글을 고를 수 있는 순간(대화가 끝나고 선택을 기다릴 때)에만 띄운다. 대화 중에는 숨긴다 (2026-12-16 제작자).")]
+        [SerializeField] private bool stateLabelOnlyWhenArmed = false;
         [SerializeField] private Outline highlight;
         [SerializeField] private CanvasGroup group;
 
@@ -135,8 +139,8 @@ namespace ItIsYou.UI
             if (stateLabel != null)
             {
                 stateLabel.text = _selectable ? string.Empty : _lockedReason;
-                stateLabel.gameObject.SetActive(!_selectable);
             }
+            RefreshStateLabel();
 
             if (group != null) group.alpha = _selectable ? 1f : lockedAlpha;
         }
@@ -146,6 +150,14 @@ namespace ItIsYou.UI
         {
             _armed = armed;
             if (button != null) button.interactable = armed;
+            RefreshStateLabel();
+        }
+
+        private void RefreshStateLabel()
+        {
+            if (stateLabel == null) return;
+            var on = _suspect != null && !_selectable && showStateLabel && (!stateLabelOnlyWhenArmed || _armed);
+            stateLabel.gameObject.SetActive(on);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

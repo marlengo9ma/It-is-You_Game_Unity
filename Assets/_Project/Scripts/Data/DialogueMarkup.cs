@@ -78,10 +78,48 @@ namespace ItIsYou.Data
         /// <summary>화면에 낼 본문 — 지문 줄은 그대로, 인물 대사는 괄호 지시문을 지운다(효과음 ((…)) 은 남김).</summary>
         public static string ForDisplay(string text, SpeakerId speaker)
         {
-            if (speaker == SpeakerId.Narration) return text;
+            if (speaker == SpeakerId.Narration) return FixQuotes(text);
             // 고양이의 짧은 괄호 — (그르릉) · (하품) — 는 울음소리로 보인다: ((그르릉)) (2026-12-01 제작자).
             if (speaker == SpeakerId.Cat && !string.IsNullOrEmpty(text)) text = CatSound.Replace(text, m => "((" + m.Groups["s"].Value + "))");
-            return StripParentheticals(text);
+            return FixQuotes(StripParentheticals(text));
+        }
+
+        /// <summary>작은따옴표를 앞뒤 글자에 맞춰 바로잡을지. 끄면 시나리오에 적힌 그대로 보인다.</summary>
+        public static bool FixSingleQuotes = true;
+
+        /// <summary>
+        /// 작은따옴표(' ‘ ’)를 자리에 맞는 모양으로 바꾼다 (2026-12-16 제작자 — 시나리오 원문에 ’단서‘ · ‘세피‘ 처럼
+        /// 방향이 섞여 적힌 곳이 있어 화면에서 거꾸로 보였다). 원문 데이터는 그대로 두고 보일 때만 바꾼다.
+        /// 앞이 글의 처음 · 빈칸 · 여는 괄호면 여는 따옴표(‘), 앞이 글자 · 숫자면 닫는 따옴표(’),
+        /// 그 밖(… . ! ? 뒤)은 열린 따옴표가 남아 있으면 닫고 아니면 연다. &lt;태그&gt; 안은 건드리지 않는다.
+        /// </summary>
+        public static string FixQuotes(string text)
+        {
+            if (!FixSingleQuotes || string.IsNullOrEmpty(text)) return text;
+            if (text.IndexOf('\'') < 0 && text.IndexOf('\u2018') < 0 && text.IndexOf('\u2019') < 0) return text;
+            var sb = new System.Text.StringBuilder(text.Length);
+            var prev = '\0';      // 태그를 뺀 바로 앞 글자
+            var depth = 0;         // 열린 채인 따옴표 수 (겹따옴표: ‘만년필의 ‘현재’ 위치는 모른다.’)
+            var inTag = false;
+            foreach (var ch in text)
+            {
+                if (inTag) { sb.Append(ch); if (ch == '>') inTag = false; continue; }
+                if (ch == '<') { inTag = true; sb.Append(ch); continue; }
+                if (ch == '\'' || ch == '\u2018' || ch == '\u2019')
+                {
+                    bool opening;
+                    if (prev == '\0' || char.IsWhiteSpace(prev) || "([{“\"「『《〈<—–-·/".IndexOf(prev) >= 0) opening = true;
+                    else if (char.IsLetterOrDigit(prev)) opening = false;
+                    else opening = depth == 0;
+                    sb.Append(opening ? '\u2018' : '\u2019');
+                    depth = opening ? depth + 1 : System.Math.Max(0, depth - 1);
+                    prev = opening ? '\u2018' : '\u2019';
+                    continue;
+                }
+                sb.Append(ch);
+                prev = ch;
+            }
+            return sb.ToString();
         }
 
         /// <summary>고양이 울음소리로 볼 괄호 — 띄어쓰기 없는 네 글자 이하(예: (그르릉), (하품)). 겹괄호는 이미 효과음이라 건드리지 않는다.</summary>
@@ -120,7 +158,7 @@ namespace ItIsYou.Data
         {
             if (string.IsNullOrEmpty(source)) return string.Empty;
 
-            var result = ClueTag.Replace(source, m =>
+            var result = ClueTag.Replace(FixQuotes(source), m =>
             {
                 var id = m.Groups["id"].Value.Trim();
                 var body = m.Groups["body"].Value;
@@ -152,7 +190,7 @@ namespace ItIsYou.Data
         {
             if (string.IsNullOrEmpty(source)) return string.Empty;
 
-            var result = ClueTag.Replace(source, m => m.Groups["body"].Value);
+            var result = ClueTag.Replace(FixQuotes(source), m => m.Groups["body"].Value);
 
             if (promotable && !promoted)
             {

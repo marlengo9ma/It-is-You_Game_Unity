@@ -86,7 +86,7 @@ namespace ItIsYou.UI
 
         /// <summary>심문 빨리 감기 배속. 설정 창에서 1.5 ~ 4배, 0.5 단위 (2026-11-27).</summary>
         /// <summary>일시 정지 · 설정 · 세이브 창이 떠 있으면 대사가 멈춘다.</summary>
-        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen || ClueCutIn.Playing;
+        private static bool Halted => PauseMenu.IsPaused || SettingsMenu.AnyOpen || SaveSlotView.AnyOpen || ClueCutIn.Playing || ScreenFader.Covering;
 
         private static float FastForwardRate => Mathf.Max(1f, GameSettings.InterrogationFastForward);
 
@@ -207,6 +207,20 @@ namespace ItIsYou.UI
         private bool _reactionRunning;
 
         public bool IsPlaying => _playing != null;
+
+        /// <summary>
+        /// 평범한 대화에서도 배속 아이콘이 먹는가 — 아이콘이 보이는 화면(인물 선택 등)에서만 켜진다 (2026-12-16 제작자).
+        /// FastForwardButton 이 보일 때 매 프레임 켠다.
+        /// </summary>
+        public bool TalkFastForwardAvailable { get; set; }
+
+        [Tooltip("대사창 밖 빈 곳(화면 배경 · 인물 그림)을 눌러도 대사창을 누른 것과 같게 (2026-12-16 제작자).")]
+        [SerializeField] private bool clickEmptySpaceToAdvance = true;
+        [Tooltip("이보다 오래 누르고 떼면 넘기기로 치지 않는다(꾹 누르기는 배속 · SKIP).")]
+        [SerializeField] private float emptyClickMaxSeconds = 0.4f;
+        private bool _emptyPress;
+        private float _emptyPressAt;
+        private readonly List<RaycastResult> _hits = new List<RaycastResult>();
 
         /// <summary>
         /// 상대의 말은 위 말풍선에, 주인공의 말·속마음·지문은 아래 창에.
@@ -439,11 +453,28 @@ namespace ItIsYou.UI
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var pressed = mouse != null && mouse.leftButton.isPressed;
 
+            // 대사창 밖 빈 곳을 짧게 누르면 대사창을 누른 것과 같다 (2026-12-16 제작자).
+            if (clickEmptySpaceToAdvance && mouse != null)
+            {
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    _emptyPress = IsPlaying && PointerOnEmptySpace(mouse.position.ReadValue());
+                    _emptyPressAt = Time.unscaledTime;
+                }
+                if (mouse.leftButton.wasReleasedThisFrame)
+                {
+                    if (_emptyPress && IsPlaying && Time.unscaledTime - _emptyPressAt <= emptyClickMaxSeconds) Click();
+                    _emptyPress = false;
+                }
+            }
+
             if (_allowSkip)
             {
                 // 평범한 대화: 화면을 길게 누르면 SKIP. 버튼을 누르고 있어도 같다.
                 _screenHoldSeconds = pressed ? _screenHoldSeconds + Time.unscaledDeltaTime : 0f;
                 UpdateSkipping();
+                // 배속 아이콘이 보이는 화면(인물 선택 전 대화 등)에서는 아이콘으로 켠 배속이 먹는다 (2026-12-16 제작자).
+                SetFastForward(TalkFastForwardAvailable && _fastForwardToggled && !CollectLocked);
                 return;
             }
 
@@ -826,6 +857,32 @@ namespace ItIsYou.UI
         }
 
         // -------------------------------------------------------------- 입력
+
+        /// <summary>
+        /// 누른 자리가 '빈 곳'인가 — 아무것도 안 맞았거나, 맨 위에 맞은 것이 눌리는 것(버튼 · 대사창 · 인물 클릭 자리 등)이 아니고
+        /// 페이즈 화면(Screen_…) 안의 그림일 때. 팝업 · 우측 단서 패널 · 대사창은 빈 곳이 아니다.
+        /// </summary>
+        private bool PointerOnEmptySpace(Vector2 position)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            var data = new PointerEventData(es) { position = position };
+            _hits.Clear();
+            es.RaycastAll(data, _hits);
+            if (_hits.Count == 0) return true;
+            var top = _hits[0].gameObject;
+            if (top == null) return false;
+            // 눌리는 것 위면 빈 곳이 아니다 — 단, 지금 눌리지 않는 단추(대화 중의 인물 카드 등)는 빈 곳으로 친다.
+            var handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(top) ?? ExecuteEvents.GetEventHandler<IPointerDownHandler>(top);
+            if (handler != null)
+            {
+                var sel = handler.GetComponent<Selectable>();
+                if (sel == null || sel.IsInteractable()) return false;
+            }
+            for (var t = top.transform; t != null; t = t.parent)
+                if (t.name.StartsWith("Screen_")) return true;
+            return false;
+        }
 
         public void OnPointerClick(PointerEventData eventData)
         {

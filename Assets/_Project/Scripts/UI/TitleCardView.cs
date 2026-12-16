@@ -37,6 +37,8 @@ namespace ItIsYou.UI
         public IEnumerator Play(string text)
         {
             if (group == null || string.IsNullOrEmpty(text)) yield break;
+            // 화면 전환의 암전이 걷히기 시작할 때까지 기다린다 (2026-12-16).
+            while (ScreenFader.Covering) yield return null;
 
             _playing = true;
             if (label != null) label.text = text;

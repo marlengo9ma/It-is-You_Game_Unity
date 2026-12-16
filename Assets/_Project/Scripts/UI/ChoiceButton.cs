@@ -86,7 +86,7 @@ namespace ItIsYou.UI
             _onClick = onClick;
             _fadeBase = -1f;
 
-            if (label != null) label.text = Shorten(view.Label, maxCharacters, ellipsis);
+            if (label != null) label.text = Shorten(ItIsYou.Data.DialogueMarkup.FixQuotes(view.Label), maxCharacters, ellipsis);
             if (toneStrip != null) toneStrip.color = toneColor;
 
             if (unseenContentIcon != null)

@@ -39,6 +39,13 @@ namespace ItIsYou.UI
 
         private void OnEnable() => Paint(dialogue != null && dialogue.IsFastForwardToggled);
 
+        private CanvasGroup _group;
+
+        private void OnDisable()
+        {
+            if (dialogue != null) dialogue.TalkFastForwardAvailable = false;
+        }
+
         private void OnClick() => dialogue?.ToggleFastForward();
 
         private bool _painted;
@@ -47,6 +54,9 @@ namespace ItIsYou.UI
         private void Update()
         {
             if (dialogue == null) return;
+            // 아이콘이 보이는 동안에만 평범한 대화에서도 배속이 먹는다 (2026-12-16 제작자 — 인물 선택 전 대화).
+            if (_group == null) _group = GetComponent<CanvasGroup>();
+            dialogue.TalkFastForwardAvailable = _group == null || _group.alpha > 0.5f;
             var on = dialogue.IsFastForwardToggled || dialogue.IsSpeedKeyHeld;
             if (on != _painted) Paint(on);
         }

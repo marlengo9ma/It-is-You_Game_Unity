@@ -32,11 +32,12 @@ namespace ItIsYou.UI
         [SerializeField] private CanvasGroup[] fadeOnOpen;
 
         [Header("시간 (초)")]
-        [SerializeField] private float totalSeconds = 1.8f;
-        [Tooltip("띠가 벌어지는 시간 (1번).")]
-        [SerializeField] private float openSeconds = 0.32f;
-        [Tooltip("띠가 좁아지며 빠지는 시간 (3번).")]
-        [SerializeField] private float closeSeconds = 0.42f;
+        [Tooltip("전체 길이. 2026-12-16 제작자: 1.2초 (처음 1.8 → 0.9 는 너무 빨라 1.2).")]
+        [SerializeField] private float totalSeconds = 1.2f;
+        [Tooltip("띠가 벌어지는 시간 (1번). 처음 0.32.")]
+        [SerializeField] private float openSeconds = 0.21f;
+        [Tooltip("띠가 좁아지며 빠지는 시간 (3번). 처음 0.42.")]
+        [SerializeField] private float closeSeconds = 0.28f;
 
         [Header("모양")]
         [Tooltip("띠가 다 벌어졌을 때의 높이(px, 1920×1080 기준).")]
