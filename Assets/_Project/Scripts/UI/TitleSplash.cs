@@ -149,6 +149,9 @@ namespace ItIsYou.UI
             _player.renderMode = VideoRenderMode.RenderTexture;
             _player.targetTexture = _rt;
             _player.audioOutputMode = VideoAudioOutputMode.Direct;
+            // 2026-12-17 제작자: 웹에서는 소리를 끈 채로 튼다 — 브라우저는 화면을 한 번도 누르기 전에는 소리 있는 영상의
+            // 자동 재생을 막는다(처음 여는 사이트에서 로고가 빈 화면으로 보였다). 소리 설정은 준비(Prepare) 전에 정해야 먹는다.
+            if (Application.platform == RuntimePlatform.WebGLPlayer) _player.audioOutputMode = VideoAudioOutputMode.None;
             SetVideoVolume();
             _player.loopPointReached += _ => _videoEnded = true;
             _player.errorReceived += (_, msg) => { Debug.LogWarning("[It is You] 팀 로고 영상을 틀지 못해 그림 로고로 넘어갑니다 — " + msg); FallbackToImage(); };
